@@ -5,158 +5,51 @@ import * as api from '../services/api';
 const SwarmContext = createContext(null);
 
 const DEFAULT_PATROL_ROUTES = {
-  'UAV-Alpha': [
-    { x: 170, y: 130, z: 8, floor: 1 },
-    { x: 260, y: 140, z: 8, floor: 1 },
-    { x: 220, y: 220, z: 8, floor: 1 },
-    { x: 140, y: 180, z: 8, floor: 1 }
-  ],
-  'UAV-Beta': [
-    { x: 380, y: 130, z: 8, floor: 1 },
-    { x: 480, y: 140, z: 8, floor: 1 },
-    { x: 420, y: 240, z: 8, floor: 1 },
-    { x: 340, y: 190, z: 8, floor: 1 }
-  ],
-  'UAV-Gamma': [
-    { x: 590, y: 130, z: 8, floor: 1 },
-    { x: 670, y: 190, z: 8, floor: 1 },
-    { x: 580, y: 260, z: 8, floor: 1 },
-    { x: 520, y: 160, z: 8, floor: 1 }
-  ],
-  'UAV-Delta': [
-    { x: 400, y: 310, z: 18, floor: 2 },
-    { x: 490, y: 360, z: 18, floor: 2 },
-    { x: 340, y: 400, z: 18, floor: 2 },
-    { x: 280, y: 330, z: 18, floor: 2 }
-  ],
-  'UAV-Epsilon': [
-    { x: 600, y: 310, z: 18, floor: 2 },
-    { x: 680, y: 380, z: 18, floor: 2 },
-    { x: 560, y: 430, z: 18, floor: 2 },
-    { x: 490, y: 340, z: 18, floor: 2 }
-  ],
-  'UAV-Zeta': [
-    { x: 390, y: 310, z: 18, floor: 2 },
-    { x: 410, y: 330, z: 18, floor: 2 },
-    { x: 370, y: 300, z: 18, floor: 2 },
-    { x: 390, y: 310, z: 18, floor: 2 }
-  ]
+  'UAV-Alpha':   [{ x: 170, y: 130, z: 8, floor: 1 }, { x: 260, y: 140, z: 8, floor: 1 }, { x: 220, y: 220, z: 8, floor: 1 }, { x: 140, y: 180, z: 8, floor: 1 }],
+  'UAV-Beta':    [{ x: 380, y: 130, z: 8, floor: 1 }, { x: 480, y: 140, z: 8, floor: 1 }, { x: 420, y: 240, z: 8, floor: 1 }, { x: 340, y: 190, z: 8, floor: 1 }],
+  'UAV-Gamma':   [{ x: 590, y: 130, z: 8, floor: 1 }, { x: 670, y: 190, z: 8, floor: 1 }, { x: 580, y: 260, z: 8, floor: 1 }, { x: 520, y: 160, z: 8, floor: 1 }],
+  'UAV-Delta':   [{ x: 400, y: 310, z: 18, floor: 2 }, { x: 490, y: 360, z: 18, floor: 2 }, { x: 340, y: 400, z: 18, floor: 2 }, { x: 280, y: 330, z: 18, floor: 2 }],
+  'UAV-Epsilon': [{ x: 600, y: 310, z: 18, floor: 2 }, { x: 680, y: 380, z: 18, floor: 2 }, { x: 560, y: 430, z: 18, floor: 2 }, { x: 490, y: 340, z: 18, floor: 2 }],
+  'UAV-Zeta':    [{ x: 390, y: 310, z: 18, floor: 2 }, { x: 410, y: 330, z: 18, floor: 2 }, { x: 370, y: 300, z: 18, floor: 2 }, { x: 390, y: 310, z: 18, floor: 2 }],
+  'UAV-Eta':     [{ x: 220, y: 460, z: 28, floor: 3 }, { x: 320, y: 500, z: 28, floor: 3 }, { x: 240, y: 540, z: 28, floor: 3 }, { x: 160, y: 490, z: 28, floor: 3 }],
+  'UAV-Theta':   [{ x: 520, y: 460, z: 28, floor: 3 }, { x: 620, y: 510, z: 28, floor: 3 }, { x: 560, y: 540, z: 28, floor: 3 }, { x: 460, y: 490, z: 28, floor: 3 }],
+  'UAV-Iota':    [{ x: 180, y: 200, z: 8,  floor: 1 }, { x: 300, y: 150, z: 8,  floor: 1 }, { x: 350, y: 250, z: 8,  floor: 1 }, { x: 200, y: 280, z: 8,  floor: 1 }],
+  'UAV-Kappa':   [{ x: 500, y: 200, z: 8,  floor: 1 }, { x: 620, y: 160, z: 8,  floor: 1 }, { x: 660, y: 280, z: 8,  floor: 1 }, { x: 540, y: 300, z: 8,  floor: 1 }],
+  'UAV-Lambda':  [{ x: 300, y: 420, z: 18, floor: 2 }, { x: 420, y: 450, z: 18, floor: 2 }, { x: 380, y: 500, z: 18, floor: 2 }, { x: 260, y: 470, z: 18, floor: 2 }],
+  'UAV-Mu':      [{ x: 580, y: 420, z: 18, floor: 2 }, { x: 660, y: 460, z: 18, floor: 2 }, { x: 620, y: 520, z: 18, floor: 2 }, { x: 530, y: 480, z: 18, floor: 2 }],
 };
+
+// Master drone template pool — supports 3–12 UAVs with unique positions, colors, patrol floors
+const ALL_DRONE_TEMPLATES = [
+  { drone_id: 'UAV-Alpha',   x: 170, y: 130, z: 8,  floor: 1, assigned_color: '#EF4444', battery: 98, current_role: 'Search and exploration', trajectory: [{ x: 130, y: 100 }, { x: 170, y: 130 }] },
+  { drone_id: 'UAV-Beta',    x: 380, y: 130, z: 8,  floor: 1, assigned_color: '#10B981', battery: 97, current_role: 'Search and exploration', trajectory: [{ x: 340, y: 110 }, { x: 380, y: 130 }] },
+  { drone_id: 'UAV-Gamma',   x: 590, y: 130, z: 8,  floor: 1, assigned_color: '#3B82F6', battery: 96, current_role: 'Search and exploration', trajectory: [{ x: 550, y: 110 }, { x: 590, y: 130 }] },
+  { drone_id: 'UAV-Delta',   x: 400, y: 310, z: 18, floor: 2, assigned_color: '#00F0FF', battery: 95, current_role: 'Search and exploration', trajectory: [{ x: 360, y: 280 }, { x: 400, y: 310 }] },
+  { drone_id: 'UAV-Epsilon', x: 600, y: 310, z: 18, floor: 2, assigned_color: '#F59E0B', battery: 94, current_role: 'Search and exploration', trajectory: [{ x: 560, y: 280 }, { x: 600, y: 310 }] },
+  { drone_id: 'UAV-Zeta',    x: 390, y: 310, z: 18, floor: 2, assigned_color: '#8B5CF6', battery: 99, current_role: 'Communication relay',    trajectory: [{ x: 390, y: 290 }, { x: 390, y: 310 }], battery_drain_rate: 0.10, role_adapted: true, capabilities: { c_RGB: 0.3, c_Thermal: 0.3, c_LiDAR: 0.8, c_Communication: 1.0, c_Mobility: 0.9 } },
+  { drone_id: 'UAV-Eta',     x: 220, y: 460, z: 28, floor: 3, assigned_color: '#14B8A6', battery: 93, current_role: 'Search and exploration', trajectory: [{ x: 180, y: 430 }, { x: 220, y: 460 }] },
+  { drone_id: 'UAV-Theta',   x: 520, y: 460, z: 28, floor: 3, assigned_color: '#F97316', battery: 92, current_role: 'Search and exploration', trajectory: [{ x: 480, y: 430 }, { x: 520, y: 460 }] },
+  { drone_id: 'UAV-Iota',    x: 180, y: 200, z: 8,  floor: 1, assigned_color: '#A855F7', battery: 91, current_role: 'Search and exploration', trajectory: [{ x: 150, y: 170 }, { x: 180, y: 200 }] },
+  { drone_id: 'UAV-Kappa',   x: 500, y: 200, z: 8,  floor: 1, assigned_color: '#84CC16', battery: 90, current_role: 'Search and exploration', trajectory: [{ x: 460, y: 170 }, { x: 500, y: 200 }] },
+  { drone_id: 'UAV-Lambda',  x: 300, y: 420, z: 18, floor: 2, assigned_color: '#E11D48', battery: 89, current_role: 'Search and exploration', trajectory: [{ x: 260, y: 390 }, { x: 300, y: 420 }] },
+  { drone_id: 'UAV-Mu',      x: 580, y: 420, z: 18, floor: 2, assigned_color: '#0284C7', battery: 88, current_role: 'Search and exploration', trajectory: [{ x: 540, y: 390 }, { x: 580, y: 420 }] },
+];
 
 function createDefaultSimulationState(count = 6, complexity = 'MEDIUM') {
   const numFloors = complexity === 'HIGH' ? 5 : complexity === 'LOW' ? 2 : 3;
+  const clampedCount = Math.max(3, Math.min(12, count));
 
-  const initialDrones = [
-    {
-      drone_id: 'UAV-Alpha',
-      x: 170,
-      y: 130,
-      z: 8,
-      floor: 1,
-      current_role: 'Search and exploration',
-      initial_role: 'Search and exploration',
-      operational_status: 'HEALTHY',
-      battery: 98,
-      battery_drain_rate: 0.35,
-      diagnostic_confidence: 0.98,
-      assigned_color: '#EF4444',
-      speed: 16.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
-      trajectory: [{ x: 130, y: 100 }, { x: 170, y: 130 }]
-    },
-    {
-      drone_id: 'UAV-Beta',
-      x: 380,
-      y: 130,
-      z: 8,
-      floor: 1,
-      current_role: 'Search and exploration',
-      initial_role: 'Search and exploration',
-      operational_status: 'HEALTHY',
-      battery: 97,
-      battery_drain_rate: 0.35,
-      diagnostic_confidence: 0.98,
-      assigned_color: '#10B981',
-      speed: 16.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
-      trajectory: [{ x: 340, y: 110 }, { x: 380, y: 130 }]
-    },
-    {
-      drone_id: 'UAV-Gamma',
-      x: 590,
-      y: 130,
-      z: 8,
-      floor: 1,
-      current_role: 'Search and exploration',
-      initial_role: 'Search and exploration',
-      operational_status: 'HEALTHY',
-      battery: 96,
-      battery_drain_rate: 0.35,
-      diagnostic_confidence: 0.98,
-      assigned_color: '#3B82F6',
-      speed: 16.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
-      trajectory: [{ x: 550, y: 110 }, { x: 590, y: 130 }]
-    },
-    {
-      drone_id: 'UAV-Delta',
-      x: 400,
-      y: 310,
-      z: 18,
-      floor: 2,
-      current_role: 'Search and exploration',
-      initial_role: 'Search and exploration',
-      operational_status: 'HEALTHY',
-      battery: 95,
-      battery_drain_rate: 0.35,
-      diagnostic_confidence: 0.97,
-      assigned_color: '#00F0FF',
-      speed: 16.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
-      trajectory: [{ x: 360, y: 280 }, { x: 400, y: 310 }]
-    },
-    {
-      drone_id: 'UAV-Epsilon',
-      x: 600,
-      y: 310,
-      z: 18,
-      floor: 2,
-      current_role: 'Search and exploration',
-      initial_role: 'Search and exploration',
-      operational_status: 'HEALTHY',
-      battery: 94,
-      battery_drain_rate: 0.35,
-      diagnostic_confidence: 0.96,
-      assigned_color: '#F59E0B',
-      speed: 16.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
-      trajectory: [{ x: 560, y: 280 }, { x: 600, y: 310 }]
-    },
-    {
-      drone_id: 'UAV-Zeta',
-      x: 390,
-      y: 310,
-      z: 18,
-      floor: 2,
-      current_role: 'Communication relay',
-      initial_role: 'Communication relay',
-      operational_status: 'HEALTHY',
-      battery: 99,
-      battery_drain_rate: 0.10,
-      role_adapted: true,
-      diagnostic_confidence: 0.99,
-      assigned_color: '#8B5CF6',
-      speed: 8.0,
-      wpt_idx: 0,
-      capabilities: { c_RGB: 0.3, c_Thermal: 0.3, c_LiDAR: 0.8, c_Communication: 1.0, c_Mobility: 0.9 },
-      trajectory: [{ x: 390, y: 290 }, { x: 390, y: 310 }]
-    }
-  ].slice(0, count);
+  const initialDrones = ALL_DRONE_TEMPLATES.slice(0, clampedCount).map((tmpl) => ({
+    operational_status: 'HEALTHY',
+    battery_drain_rate: 0.35,
+    diagnostic_confidence: 0.98,
+    speed: 16.0,
+    wpt_idx: 0,
+    initial_role: tmpl.current_role,
+    role_adapted: tmpl.role_adapted || false,
+    capabilities: tmpl.capabilities || { c_RGB: 1.0, c_Thermal: 1.0, c_LiDAR: 1.0, c_Communication: 1.0, c_Mobility: 1.0 },
+    ...tmpl,
+  }));
 
   const initialVictims = [
     {
@@ -242,13 +135,13 @@ function createDefaultSimulationState(count = 6, complexity = 'MEDIUM') {
     },
     topology: {
       nodes: initialDrones.map(d => ({ id: d.drone_id, x: d.x, y: d.y, floor: d.floor })),
-      edges: [
-        { source: 'UAV-Alpha', target: 'UAV-Beta', distance: 110, loss_prob: 0.04, is_stairwell_bridge: false },
-        { source: 'UAV-Beta', target: 'UAV-Gamma', distance: 120, loss_prob: 0.05, is_stairwell_bridge: false },
-        { source: 'UAV-Beta', target: 'UAV-Zeta', distance: 95, loss_prob: 0.06, is_stairwell_bridge: true },
-        { source: 'UAV-Delta', target: 'UAV-Zeta', distance: 80, loss_prob: 0.03, is_stairwell_bridge: true },
-        { source: 'UAV-Delta', target: 'UAV-Epsilon', distance: 115, loss_prob: 0.05, is_stairwell_bridge: false }
-      ]
+      edges: initialDrones.slice(0, -1).map((d, i) => ({
+        source: d.drone_id,
+        target: initialDrones[i + 1].drone_id,
+        distance: Math.round(Math.hypot(d.x - initialDrones[i+1].x, d.y - initialDrones[i+1].y)),
+        loss_prob: 0.04,
+        is_stairwell_bridge: d.floor !== initialDrones[i + 1].floor
+      }))
     },
     recent_events: [
       {
@@ -270,7 +163,7 @@ function createDefaultSimulationState(count = 6, complexity = 'MEDIUM') {
 
 function stepLocalSimulation(prevState, complexity = 'MEDIUM') {
   if (!prevState || !prevState.drones) {
-    return createDefaultSimulationState(6, complexity);
+    return createDefaultSimulationState(prevState?.drones?.length || 6, complexity);
   }
 
   const dt = 0.5;
