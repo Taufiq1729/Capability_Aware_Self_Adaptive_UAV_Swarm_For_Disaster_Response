@@ -24,8 +24,14 @@ class SafetyConstrainedRoleSelector:
         """
         feasibility = {}
 
-        # Battery emergency check or severe propulsion failure
-        if battery_pct < 18.0 or cap.get("c_Energy", 1.0) < 0.18 or cap.get("c_Mobility", 1.0) < 0.22:
+        # Battery emergency check, severe propulsion failure, or communication link failure
+        # Communication fault bars Relay and all active roles -> direct RTL to takeoff location
+        if (
+            battery_pct < 18.0
+            or cap.get("c_Energy", 1.0) < 0.18
+            or cap.get("c_Mobility", 1.0) < 0.22
+            or cap.get("c_Communication", 1.0) < 0.55
+        ):
             return {
                 "Search and exploration": False,
                 "Victim detection": False,
@@ -117,6 +123,14 @@ class SafetyConstrainedRoleSelector:
                 "Return to Home / Land",
                 ["Return to Home / Land"],
                 f"Low battery emergency ({battery_pct:.1f}% < 18%): Local safety abort triggered (Return to Home)"
+            )
+
+        # Communication fault check (< 0.55): Relay barred -> Return directly to takeoff location
+        if cap.get("c_Communication", 1.0) < 0.55:
+            return (
+                "Return to Home / Land",
+                ["Return to Home / Land"],
+                f"Communication fault (c_Communication={cap.get('c_Communication', 0.0):.2f} < 0.55): Relay barred. Returning directly to takeoff location."
             )
 
         # If no active mission roles are feasible, trigger RTL

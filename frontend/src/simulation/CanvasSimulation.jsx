@@ -21,7 +21,8 @@ export const CanvasSimulation = ({
   onSelectDrone,
   showCoverage = true,
   showCommLinks = true,
-  showSmoke = true
+  showSmoke = true,
+  showPheromones = true
 }) => {
   const canvasRef = useRef(null);
   const [viewMode, setViewMode] = useState('CUTAWAY'); // 'CUTAWAY', 'BLUEPRINT', 'ELEVATION'
@@ -261,6 +262,34 @@ export const CanvasSimulation = ({
             ctx.restore();
           }
         });
+      }
+
+      // =========================================================================
+      // 5.5 DIRECTIONAL PHEROMONE GRADIENT FIELD (Shalash 2026)
+      // =========================================================================
+      if (showPheromones && simState?.pheromone_grid && viewMode !== 'ELEVATION') {
+        const grid = simState.pheromone_grid;
+        const rows = grid.length;
+        const cols = grid[0]?.length || 16;
+        const cw = width / cols;
+        const ch = height / rows;
+        ctx.save();
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = grid[r][c];
+            if (cell.explored > 0.05) {
+              ctx.fillStyle = `rgba(6, 182, 212, ${Math.min(0.22, cell.explored * 0.2)})`;
+              ctx.fillRect(c * cw, r * ch, cw, ch);
+            }
+            if (cell.victim_cue > 0.05) {
+              ctx.fillStyle = `rgba(245, 158, 11, ${Math.min(0.28, cell.victim_cue * 0.28)})`;
+              ctx.beginPath();
+              ctx.arc((c + 0.5) * cw, (r + 0.5) * ch, Math.min(cw, ch) * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
       }
 
       // =========================================================================

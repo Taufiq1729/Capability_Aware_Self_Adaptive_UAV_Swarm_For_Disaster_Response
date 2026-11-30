@@ -765,10 +765,10 @@ export const ThreeBuildingSimulation = ({
 
           // Continuous smooth position interpolation at 60 FPS
           if (droneGroup.userData.targetPos) {
-            droneGroup.position.x = THREE.MathUtils.lerp(droneGroup.position.x, droneGroup.userData.targetPos.x, 0.08);
-            droneGroup.position.z = THREE.MathUtils.lerp(droneGroup.position.z, droneGroup.userData.targetPos.z, 0.08);
+            droneGroup.position.x = THREE.MathUtils.lerp(droneGroup.position.x, droneGroup.userData.targetPos.x, 0.15);
+            droneGroup.position.z = THREE.MathUtils.lerp(droneGroup.position.z, droneGroup.userData.targetPos.z, 0.15);
             const targetY = droneGroup.userData.targetPos.y + Math.sin(t * 4 + droneGroup.userData.index) * 0.015;
-            droneGroup.position.y = THREE.MathUtils.lerp(droneGroup.position.y, targetY, 0.10);
+            droneGroup.position.y = THREE.MathUtils.lerp(droneGroup.position.y, targetY, 0.15);
           } else {
             droneGroup.position.y += Math.sin(t * 4 + droneGroup.userData.index) * 0.012;
           }
@@ -893,6 +893,10 @@ export const ThreeBuildingSimulation = ({
       isRunning = false;
       window.removeEventListener('resize', handleResize);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      droneMeshesRef.current = {};
+      victimObjectsRef.current = {};
+      trajectoryLinesRef.current = {};
+      sceneRef.current = null;
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -1147,6 +1151,9 @@ export const ThreeBuildingSimulation = ({
         droneMeshes[droneId] = droneGroup;
       } else {
         const group = droneMeshes[droneId];
+        if (group.parent !== scene) {
+          scene.add(group);
+        }
         if (!group.userData.targetPos) {
           group.userData.targetPos = new THREE.Vector3(worldX, worldY, worldZ);
         } else {
@@ -2922,72 +2929,145 @@ function createQuadcopterMesh(colorHex, idx, droneId, role, floor = 1, battery =
   groundPing.position.y = -5.0;
   group.add(groundPing);
 
-  // 5. Central Drone Fuselage (Scaled & High Visibility)
-  const bodyGeo = new THREE.SphereGeometry(1.6, 16, 12);
-  bodyGeo.scale(1.25, 0.45, 1.25);
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0x0F172A,
-    roughness: 0.25,
-    metalness: 0.85
+  // 5. DJI Phantom-Style White/Pearl-Gray Sculpted Fuselage
+  const phantomWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xF1F5F9,
+    roughness: 0.28,
+    metalness: 0.15
   });
-  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+  const phantomTrimMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colorHex),
+    roughness: 0.35,
+    metalness: 0.2
+  });
+  const darkMetalMat = new THREE.MeshStandardMaterial({
+    color: 0x1E293B,
+    roughness: 0.35,
+    metalness: 0.75
+  });
+
+  // Main upper shell (rounded aerodynamic dome)
+  const bodyGeo = new THREE.SphereGeometry(1.45, 20, 14);
+  bodyGeo.scale(1.3, 0.58, 1.3);
+  const bodyMesh = new THREE.Mesh(bodyGeo, phantomWhiteMat);
+  bodyMesh.position.y = 0.25;
   bodyMesh.castShadow = true;
   group.add(bodyMesh);
 
-  // Neon Body Rim
-  const rimGeo = new THREE.TorusGeometry(1.9, 0.1, 8, 32);
+  // Lower chassis belly
+  const bellyGeo = new THREE.BoxGeometry(1.9, 0.55, 1.9);
+  const bellyMesh = new THREE.Mesh(bellyGeo, phantomWhiteMat);
+  bellyMesh.position.y = -0.15;
+  group.add(bellyMesh);
+
+  // Colored Tactical Status Stripe / Canopy Accent
+  const rimGeo = new THREE.TorusGeometry(1.72, 0.11, 8, 32);
   const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colorHex) });
   const rimMesh = new THREE.Mesh(rimGeo, rimMat);
   rimMesh.rotation.x = Math.PI / 2;
+  rimMesh.position.y = 0.15;
   group.add(rimMesh);
 
-  // 6. Glowing Colored Top Navigational Dome
-  const domeGeo = new THREE.SphereGeometry(0.85, 16, 12);
-  const domeMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(colorHex)
-  });
-  const domeMesh = new THREE.Mesh(domeGeo, domeMat);
-  domeMesh.position.y = 0.45;
-  group.add(domeMesh);
+  // 6. Tall Phantom Landing Skids (Left & Right Struts + Horizontal Feet)
+  const strutGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.85, 8);
+  const skidFootGeo = new THREE.CylinderGeometry(0.11, 0.11, 3.2, 8);
+  [-1.25, 1.25].forEach((sideZ) => {
+    const legF = new THREE.Mesh(strutGeo, phantomWhiteMat);
+    legF.position.set(0.85, -1.05, sideZ);
+    legF.rotation.x = sideZ > 0 ? 0.12 : -0.12;
+    group.add(legF);
 
-  // 7. X-Frame Quadcopter Arms
-  const armMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.3 });
-  const armGeo = new THREE.CylinderGeometry(0.18, 0.18, 5.6, 8);
-  const arm1 = new THREE.Mesh(armGeo, armMat);
+    const legR = new THREE.Mesh(strutGeo, phantomWhiteMat);
+    legR.position.set(-0.85, -1.05, sideZ);
+    legR.rotation.x = sideZ > 0 ? 0.12 : -0.12;
+    group.add(legR);
+
+    const foot = new THREE.Mesh(skidFootGeo, phantomWhiteMat);
+    foot.rotation.z = Math.PI / 2;
+    foot.position.set(0, -1.92, sideZ * 1.08);
+    group.add(foot);
+  });
+
+  // 6B. Underbelly 3-Axis Gimbal & Optical/Thermal Camera
+  const gimbalMount = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 0.65), darkMetalMat);
+  gimbalMount.position.set(0.15, -0.58, 0);
+  group.add(gimbalMount);
+
+  const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.75), darkMetalMat);
+  camHousing.position.set(0.25, -0.98, 0);
+  group.add(camHousing);
+
+  const camLens = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.28, 16),
+    new THREE.MeshBasicMaterial({ color: 0x06B6D4 })
+  );
+  camLens.rotation.z = Math.PI / 2;
+  camLens.position.set(0.65, -0.98, 0);
+  group.add(camLens);
+
+  // 7. Sculpted White Phantom X-Frame Arms + Colored Arm Bands
+  const armGeo = new THREE.CylinderGeometry(0.24, 0.28, 5.8, 10);
+  const arm1 = new THREE.Mesh(armGeo, phantomWhiteMat);
   arm1.rotation.z = Math.PI / 2;
   arm1.rotation.y = Math.PI / 4;
+  arm1.position.y = 0.15;
   group.add(arm1);
 
-  const arm2 = new THREE.Mesh(armGeo, armMat);
+  const arm2 = new THREE.Mesh(armGeo, phantomWhiteMat);
   arm2.rotation.z = Math.PI / 2;
   arm2.rotation.y = -Math.PI / 4;
+  arm2.position.y = 0.15;
   group.add(arm2);
 
-  // 8. 4 Rotor Guards & Spinning Propeller Blades
-  const ringGeo = new THREE.TorusGeometry(1.4, 0.10, 8, 24);
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colorHex) });
+  // 8. 4 Motor Pods, Glowing Under-Arm Orange/Amber LEDs & Spinning Propellers
+  const ringGeo = new THREE.TorusGeometry(1.45, 0.08, 8, 24);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(colorHex),
+    transparent: true,
+    opacity: 0.75
+  });
 
   const rotorBlades = [];
-  const armDist = 2.0;
+  const armDist = 2.1;
   const rotorPositions = [
-    [armDist, armDist],
-    [-armDist, armDist],
-    [armDist, -armDist],
-    [-armDist, -armDist]
+    [armDist, armDist, true],
+    [-armDist, armDist, false],
+    [armDist, -armDist, true],
+    [-armDist, -armDist, false]
   ];
 
-  rotorPositions.forEach(([rx, rz]) => {
+  rotorPositions.forEach(([rx, rz, isFront]) => {
+    // Motor pod cylinder
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.52, 12), phantomWhiteMat);
+    pod.position.set(rx, 0.26, rz);
+    group.add(pod);
+
+    // Colored stripe band near motor pod
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.14, 12), phantomTrimMat);
+    band.position.set(rx, 0.24, rz);
+    group.add(band);
+
+    // Glowing orange-amber LED under front arms (green/color under rear)
+    const led = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 8, 8),
+      new THREE.MeshBasicMaterial({ color: isFront ? 0xFF6B00 : 0x10B981 })
+    );
+    led.position.set(rx, -0.02, rz);
+    group.add(led);
+
+    // Rotor guard ring
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(rx, 0.15, rz);
+    ring.position.set(rx, 0.55, rz);
     group.add(ring);
 
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.35, 8), bodyMat);
-    hub.position.set(rx, 0.2, rz);
+    // Spinning propeller hub & twin blades
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), darkMetalMat);
+    hub.position.set(rx, 0.58, rz);
     group.add(hub);
 
-    const bladeGeo = new THREE.BoxGeometry(2.4, 0.05, 0.28);
-    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    const bladeGeo = new THREE.BoxGeometry(2.6, 0.04, 0.26);
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xE2E8F0 });
     const blade = new THREE.Mesh(bladeGeo, bladeMat);
     hub.add(blade);
     rotorBlades.push(hub);
