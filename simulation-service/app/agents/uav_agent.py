@@ -23,9 +23,12 @@ class UAVAgent:
         current_floor: int = 1
     ):
         self.drone_id = drone_id
+        self.home_x = init_x
+        self.home_y = init_y
         self.x = init_x
         self.y = init_y
         self.z = float(current_floor * 8.0)
+        self.home_z = self.z
         self.current_floor = current_floor
         self.assigned_color = assigned_color
         
@@ -90,8 +93,13 @@ class UAVAgent:
         """
         c_mob = self.latest_capabilities.get("c_Mobility", 1.0)
         
-        # If in Relay mode, drone maintains low-speed eco hover at mesh relay position
-        if self.current_role == "Communication relay":
+        # If returning home (e.g. communication fault or low battery), fly directly to takeoff location
+        if self.current_role == "Return to Home / Land":
+            self.target_x = self.home_x
+            self.target_y = self.home_y
+            self.target_z = self.home_z
+            effective_speed = max(4.0, self.speed * max(0.3, c_mob))
+        elif self.current_role == "Communication relay":
             effective_speed = max(1.2, 4.0 * c_mob) # Eco hover loiter speed
         else:
             effective_speed = max(2.5, self.speed * c_mob)
@@ -108,7 +116,7 @@ class UAVAgent:
             dz = self.target_z - self.z
             if abs(dz) > 0.1:
                 self.z += (dz / max(1.0, abs(dz))) * min(abs(dz), effective_speed * 0.4 * dt)
-                self.current_floor = 2 if self.z >= 10.0 else 1
+                self.current_floor = max(1, min(5, round(self.z / 7.0)))
         else:
             # Reached waypoint; advance systematically along building patrol route
             if self.current_role == "Communication relay":
@@ -202,6 +210,17 @@ class UAVAgent:
         self.current_role = new_role
         self.feasible_roles = feasible_roles
 
+        # Conlon et al. (2024) ET-GOA Level of Autonomy (LOA) classification
+        c_comm = self.latest_capabilities.get("c_Communication", 1.0)
+        if self.current_role == "Return to Home / Land" or self.operational_status == "CRITICAL":
+            autonomy_level = "LOA-1: EMERGENCY RTL"
+        elif c_comm < 0.45:
+            autonomy_level = "LOA-2: SAFE LOCAL FALLBACK"
+        elif self.current_role != self.initial_role:
+            autonomy_level = "LOA-3: ROLE-ADAPTED"
+        else:
+            autonomy_level = "LOA-4: FULL AUTONOMY"
+
         return {
             "drone_id": self.drone_id,
             "droneId": self.drone_id,
@@ -228,6 +247,9 @@ class UAVAgent:
             "feasible_roles": self.feasible_roles,
             "role_changed": role_changed,
             "adaptation_reason": reason,
+            "autonomy_level": autonomy_level,
+            "mqa_surprise": anomaly_res.get("mqa_surprise", 0.0),
+            "bspline_residual": anomaly_res.get("bspline_residual", 0.0),
             "role_history": self.role_history,
             "trajectory": self.trajectory[-35:] # Send last 35 points for network efficiency
         }

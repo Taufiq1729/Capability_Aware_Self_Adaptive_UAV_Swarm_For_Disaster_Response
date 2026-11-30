@@ -222,19 +222,19 @@ const BUILDING_META = {
   LOW: {
     title: '3D DISASTER 2-STOREY RESIDENTIAL HOUSE',
     numFloors: 2,
-    overviewCam: new THREE.Vector3(20, 100, 155),
+    overviewCam: new THREE.Vector3(0, 52, 64),
     overviewTarget: new THREE.Vector3(0, 5, 0)
   },
   MEDIUM: {
     title: '3D DISASTER 3-STOREY COMMERCIAL ANNEX',
     numFloors: 3,
-    overviewCam: new THREE.Vector3(20, 115, 165),
+    overviewCam: new THREE.Vector3(0, 68, 80),
     overviewTarget: new THREE.Vector3(0, 10, 0)
   },
   HIGH: {
     title: '3D DISASTER 5-STOREY DISASTER COMPLEX',
     numFloors: 5,
-    overviewCam: new THREE.Vector3(20, 135, 185),
+    overviewCam: new THREE.Vector3(0, 95, 110),
     overviewTarget: new THREE.Vector3(0, 20, 0)
   }
 };
@@ -246,205 +246,69 @@ const getFloorBaseY = (floor) => {
 };
 
 // Fallback initial drone fleet if simulation service has not connected yet
-// City-wide drone spread: positions across different zones of the disaster city
-// worldX = x - 200 (range -200..+200), worldZ = y - 200 (range -200..+200)
-// These are raw world-space positions (not scaled building coords)
 const DEFAULT_INITIAL_DRONES = [
   {
     drone_id: 'UAV-Alpha',
-    x: 400, y: 300, z: 10, floor: 1,
+    x: 170,
+    y: 130,
+    z: 8,
+    floor: 1,
     current_role: 'Search and exploration',
     battery: 98,
-    _wx: -55, _wy: 12, _wz: -40,   // NW quadrant - collapsed building zone
-    trajectory: [{ x: 350, y: 260 }, { x: 400, y: 300 }]
+    trajectory: [{ x: 130, y: 100 }, { x: 170, y: 130 }]
   },
   {
     drone_id: 'UAV-Beta',
-    x: 400, y: 300, z: 10, floor: 1,
-    current_role: 'Victim rescue',
+    x: 380,
+    y: 130,
+    z: 8,
+    floor: 1,
+    current_role: 'Search and exploration',
     battery: 97,
-    _wx: 50, _wy: 10, _wz: -38,    // NE quadrant - fire zone
-    trajectory: [{ x: 440, y: 260 }, { x: 400, y: 300 }]
+    trajectory: [{ x: 340, y: 110 }, { x: 380, y: 130 }]
   },
   {
     drone_id: 'UAV-Gamma',
-    x: 400, y: 300, z: 10, floor: 1,
+    x: 590,
+    y: 130,
+    z: 8,
+    floor: 1,
     current_role: 'Search and exploration',
     battery: 96,
-    _wx: -48, _wy: 14, _wz: 42,    // SW quadrant - residential zone
-    trajectory: [{ x: 350, y: 340 }, { x: 400, y: 300 }]
+    trajectory: [{ x: 550, y: 110 }, { x: 590, y: 130 }]
   },
   {
     drone_id: 'UAV-Delta',
-    x: 400, y: 300, z: 18, floor: 2,
-    current_role: 'Communication relay',
+    x: 400,
+    y: 310,
+    z: 18,
+    floor: 2,
+    current_role: 'Search and exploration',
     battery: 95,
-    _wx: 0, _wy: 28, _wz: 0,       // Center high altitude - relay position
-    trajectory: [{ x: 400, y: 300 }, { x: 400, y: 300 }]
+    trajectory: [{ x: 360, y: 280 }, { x: 400, y: 310 }]
   },
   {
     drone_id: 'UAV-Epsilon',
-    x: 400, y: 300, z: 10, floor: 1,
-    current_role: 'Victim rescue',
+    x: 600,
+    y: 310,
+    z: 18,
+    floor: 2,
+    current_role: 'Search and exploration',
     battery: 94,
-    _wx: 52, _wy: 11, _wz: 45,     // SE quadrant - flood zone
-    trajectory: [{ x: 440, y: 340 }, { x: 400, y: 300 }]
+    trajectory: [{ x: 560, y: 280 }, { x: 600, y: 310 }]
   },
   {
     drone_id: 'UAV-Zeta',
-    x: 400, y: 300, z: 10, floor: 1,
-    current_role: 'Search and exploration',
+    x: 390,
+    y: 480,
+    z: 18,
+    floor: 2,
+    current_role: 'Communication relay',
     battery: 99,
-    _wx: 0, _wy: 9, _wz: -65,      // North - industrial zone
-    trajectory: [{ x: 400, y: 240 }, { x: 400, y: 300 }]
+    role_adapted: true,
+    trajectory: [{ x: 390, y: 450 }, { x: 390, y: 480 }]
   }
 ];
-
-// ── DISASTER SCENARIO DEFINITIONS ──────────────────────────────────────────
-const DISASTER_SCENARIOS = {
-  NONE: { label: 'No Disaster', icon: '🏙️', color: '#64748b' },
-  COLLAPSE: {
-    label: 'Building Collapse',
-    icon: '🏚️',
-    color: '#F59E0B',
-    zones: [
-      { wx: -55, wz: -40, radius: 22, label: 'Collapse Zone A' },
-      { wx: 15,  wz: -20, radius: 14, label: 'Partial Collapse B' }
-    ],
-    victims: [
-      { id: 'v_c1', name: 'Trapped under rubble', wx: -58, wz: -44, floor: 1, vital_temp_c: 36.1, pulse_bpm: 55, triage_tag: 'RED' },
-      { id: 'v_c2', name: 'Victim in stairwell', wx: -48, wz: -35, floor: 2, vital_temp_c: 36.5, pulse_bpm: 72, triage_tag: 'YELLOW' },
-      { id: 'v_c3', name: 'Resident - 1st floor', wx: -60, wz: -30, floor: 1, vital_temp_c: 36.8, pulse_bpm: 80, triage_tag: 'GREEN' },
-      { id: 'v_c4', name: 'Child trapped',        wx: 18,  wz: -22, floor: 1, vital_temp_c: 35.9, pulse_bpm: 48, triage_tag: 'RED' },
-      { id: 'v_c5', name: 'Elderly victim',       wx: 12,  wz: -16, floor: 1, vital_temp_c: 36.2, pulse_bpm: 61, triage_tag: 'YELLOW' }
-    ]
-  },
-  FIRE: {
-    label: 'Fire Incident',
-    icon: '🔥',
-    color: '#EF4444',
-    zones: [
-      { wx: 50, wz: -38, radius: 18, label: 'Fire Origin' },
-      { wx: 35, wz: -55, radius: 10, label: 'Smoke Zone' }
-    ],
-    victims: [
-      { id: 'v_f1', name: 'Trapped in burning room', wx: 52, wz: -40, floor: 1, vital_temp_c: 38.5, pulse_bpm: 110, triage_tag: 'RED' },
-      { id: 'v_f2', name: 'Smoke inhalation',        wx: 44, wz: -32, floor: 1, vital_temp_c: 37.9, pulse_bpm: 95,  triage_tag: 'YELLOW' },
-      { id: 'v_f3', name: 'Evacuee at rooftop',      wx: 55, wz: -44, floor: 2, vital_temp_c: 37.1, pulse_bpm: 88,  triage_tag: 'GREEN' },
-      { id: 'v_f4', name: 'Child - 2nd floor',       wx: 38, wz: -50, floor: 2, vital_temp_c: 38.2, pulse_bpm: 102, triage_tag: 'RED' }
-    ]
-  },
-  FLOOD: {
-    label: 'Flash Flood',
-    icon: '🌊',
-    color: '#3B82F6',
-    zones: [
-      { wx: 50, wz: 45, radius: 28, label: 'Flood Basin' },
-      { wx: -20, wz: 55, radius: 15, label: 'Rising Water' }
-    ],
-    victims: [
-      { id: 'v_w1', name: 'Stranded on roof',      wx: 50, wz: 45, floor: 2, vital_temp_c: 36.4, pulse_bpm: 92, triage_tag: 'YELLOW' },
-      { id: 'v_w2', name: 'Trapped in vehicle',    wx: 55, wz: 52, floor: 1, vital_temp_c: 36.1, pulse_bpm: 85, triage_tag: 'YELLOW' },
-      { id: 'v_w3', name: 'Child on rooftop',      wx: 44, wz: 40, floor: 2, vital_temp_c: 36.8, pulse_bpm: 78, triage_tag: 'GREEN' },
-      { id: 'v_w4', name: 'Injured resident',      wx: -18, wz: 58, floor: 1, vital_temp_c: 35.8, pulse_bpm: 50, triage_tag: 'RED' },
-      { id: 'v_w5', name: 'Elderly - swept away',  wx: -24, wz: 50, floor: 1, vital_temp_c: 35.5, pulse_bpm: 44, triage_tag: 'RED' }
-    ]
-  },
-  EARTHQUAKE: {
-    label: 'Earthquake',
-    icon: '📳',
-    color: '#8B5CF6',
-    zones: [
-      { wx: -55, wz: -40, radius: 20, label: 'Zone A' },
-      { wx: 50,  wz: -38, radius: 16, label: 'Zone B' },
-      { wx: -48, wz: 42,  radius: 14, label: 'Zone C' },
-      { wx: 52,  wz: 45,  radius: 14, label: 'Zone D' }
-    ],
-    victims: [
-      { id: 'v_e1', name: 'Under rubble NW', wx: -58, wz: -44, floor: 1, vital_temp_c: 35.9, pulse_bpm: 50, triage_tag: 'RED' },
-      { id: 'v_e2', name: 'Injured NE',      wx: 48,  wz: -36, floor: 1, vital_temp_c: 36.8, pulse_bpm: 88, triage_tag: 'YELLOW' },
-      { id: 'v_e3', name: 'Trapped SW',      wx: -50, wz: 44,  floor: 1, vital_temp_c: 36.2, pulse_bpm: 62, triage_tag: 'RED' },
-      { id: 'v_e4', name: 'Survivor SE',     wx: 54,  wz: 48,  floor: 1, vital_temp_c: 37.0, pulse_bpm: 80, triage_tag: 'GREEN' },
-      { id: 'v_e5', name: 'Child - center',  wx: 0,   wz: 0,   floor: 1, vital_temp_c: 36.5, pulse_bpm: 70, triage_tag: 'YELLOW' },
-      { id: 'v_e6', name: 'Elderly - park',  wx: 20,  wz: 20,  floor: 1, vital_temp_c: 35.7, pulse_bpm: 48, triage_tag: 'RED' }
-    ]
-  }
-};
-
-// ═════════════════════════════════════════════════════════════════════════
-// GRID-SEARCH AI SYSTEM
-// The city map is divided into an NxM grid. Each drone claims a unique cell,
-// does a lawnmower sweep of that rectangle, then moves on to the nearest
-// unclaimed cell.  "Supervised" knowledge: once a cell is marked SEARCHED,
-// no drone will re-enter it unless a disaster reset clears the board.
-// ═════════════════════════════════════════════════════════════════════════
-
-// Grid covers the city: X [-160..160], Z [-140..140] in 8×7 = 56 cells
-const GRID_COLS  = 8;
-const GRID_ROWS  = 7;
-const GRID_X0    = -160;
-const GRID_Z0    = -140;
-const GRID_CW    = 40;    // cell width
-const GRID_CH    = 40;    // cell height (depth)
-const GRID_FLY_Y = 12;    // altitude drones fly during grid search
-
-// Shared mutable state (module-level, lives for the browser session)
-const gridCellStatus = {};  // key="col_row" → 'free' | 'claimed:DRONE_ID' | 'searched'
-
-function gridCellKey(col, row) { return `${col}_${row}`; }
-
-function getGridCellCenter(col, row) {
-  return new THREE.Vector3(
-    GRID_X0 + col * GRID_CW + GRID_CW / 2,
-    GRID_FLY_Y,
-    GRID_Z0 + row * GRID_CH + GRID_CH / 2
-  );
-}
-
-/** Four-corner lawnmower sweep waypoints for a grid cell */
-function getCellSweepWaypoints(col, row) {
-  const x0 = GRID_X0 + col * GRID_CW + 3;
-  const x1 = x0 + GRID_CW - 6;
-  const z0 = GRID_Z0 + row * GRID_CH + 3;
-  const z1 = z0 + GRID_CH - 6;
-  const y  = GRID_FLY_Y;
-  return [
-    new THREE.Vector3(x0, y, z0),
-    new THREE.Vector3(x1, y, z0),
-    new THREE.Vector3(x1, y, z1),
-    new THREE.Vector3(x0, y, z1),
-  ];
-}
-
-/** Find the nearest unclaimed cell to a world position, claim it for droneId */
-function claimNearestFreeCell(wx, wz, droneId) {
-  let best = null, bestDist = Infinity;
-  for (let c = 0; c < GRID_COLS; c++) {
-    for (let r = 0; r < GRID_ROWS; r++) {
-      const key = gridCellKey(c, r);
-      if (!gridCellStatus[key] || gridCellStatus[key] === 'free') {
-        const cx = GRID_X0 + c * GRID_CW + GRID_CW / 2;
-        const cz = GRID_Z0 + r * GRID_CH + GRID_CH / 2;
-        const d  = (cx - wx) ** 2 + (cz - wz) ** 2;
-        if (d < bestDist) { bestDist = d; best = { c, r, key }; }
-      }
-    }
-  }
-  if (best) {
-    gridCellStatus[best.key] = `claimed:${droneId}`;
-    return best;
-  }
-  return null;   // all cells searched — reset for continuous operation
-}
-
-/** Reset grid so drones start fresh (called on disaster change or manual reset) */
-function resetSearchGrid() {
-  for (let c = 0; c < GRID_COLS; c++) {
-    for (let r = 0; r < GRID_ROWS; r++) {
-      gridCellStatus[gridCellKey(c, r)] = 'free';
-    }
-  }
-}
 
 export const ThreeBuildingSimulation = ({
   simState,
@@ -458,13 +322,11 @@ export const ThreeBuildingSimulation = ({
   const mountRef = useRef(null);
   const [activeFpvDrone, setActiveFpvDrone] = useState(selectedDroneId);
   const [cameraPreset, setCameraPreset] = useState('OVERVIEW');
-  const [floorView, setFloorView] = useState('ALL');
-  const [dragMode, setDragMode] = useState('PAN');
+  const [floorView, setFloorView] = useState('ALL'); // 'ALL' or floor number '1', '2', etc.
+  const [dragMode, setDragMode] = useState('PAN'); // 'PAN' (Drag to scroll) vs 'ORBIT' (Rotate)
   const [isFpvExpanded, setIsFpvExpanded] = useState(false);
   const [showTaskMatrix, setShowTaskMatrix] = useState(true);
-  const [openDropdown, setOpenDropdown] = useState(null);
-  const [disasterScenario, setDisasterScenario] = useState('NONE');  // NEW
-  const [aiPatrolEnabled, setAiPatrolEnabled] = useState(true);       // NEW
+  const [openDropdown, setOpenDropdown] = useState(null); // 'STOREYS' | 'ROOMS' | 'FPV' | null
   const toolbarRef = useRef(null);
 
   // Active complexity resolution
@@ -503,13 +365,6 @@ export const ThreeBuildingSimulation = ({
   const stairwellShaftRef = useRef(null);
   const timeRef = useRef(0);
   const targetLerpRef = useRef({ active: false, target: new THREE.Vector3(), camPos: new THREE.Vector3() });
-
-  // Disaster / AI patrol refs
-  const disasterZoneMeshesRef = useRef([]);     // glowing zone rings
-  const aiPatrolTimersRef = useRef({});          // per-drone patrol waypoint state
-  const disasterScenarioRef = useRef('NONE');    // mirror of state for animate loop
-  const cityMeshesRef = useRef([]);              // city building/road meshes
-  const gridOverlayMeshesRef = useRef([]);       // grid cell visualisation meshes
 
   // Building root group and modular floor groups
   const buildingRootGroupRef = useRef(new THREE.Group());
@@ -696,15 +551,14 @@ export const ThreeBuildingSimulation = ({
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 580;
 
-    // 1. Scene & Dramatic Dusk-Disaster Sky
+    // 1. Scene & Atmospheric Overcast Sky
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    resetSearchGrid();  // initialise all grid cells to 'free' on mount
-    scene.background = new THREE.Color('#0a1628');
-    scene.fog = new THREE.FogExp2('#0a1628', 0.0018);
+    scene.background = new THREE.Color('#7A99BA');
+    scene.fog = new THREE.FogExp2('#7A99BA', 0.0055);
 
-    // 2. Main Perspective Camera (wider FOV for bigger feel)
-    const mainCamera = new THREE.PerspectiveCamera(52, width / height, 0.5, 900);
+    // 2. Main Perspective Camera
+    const mainCamera = new THREE.PerspectiveCamera(46, width / height, 0.5, 450);
     mainCameraRef.current = mainCamera;
     mainCamera.position.copy(activeMeta.overviewCam);
     mainCamera.lookAt(activeMeta.overviewTarget);
@@ -736,26 +590,25 @@ export const ThreeBuildingSimulation = ({
     controls.screenSpacePanning = true;
     controls.panSpeed = 1.4;
     controls.minDistance = 4;
-    controls.maxDistance = 420;
-    controls.maxPolarAngle = Math.PI * 0.82;   // allow looking upward ~148° for full 3D rotation
+    controls.maxDistance = 280;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.target.copy(activeMeta.overviewTarget);
 
     controls.mouseButtons = {
-      LEFT: THREE.MOUSE.ROTATE,    // Left drag = 3D orbit/rotate (like a game)
-      MIDDLE: THREE.MOUSE.DOLLY,   // Scroll/middle = zoom
-      RIGHT: THREE.MOUSE.PAN       // Right drag = pan
+      LEFT: THREE.MOUSE.PAN,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE
     };
 
     controls.addEventListener('start', () => {
       targetLerpRef.current.active = false;
     });
 
-    // 6. Lighting — dramatic dark-sky / disaster-zone palette
-    const ambientLight = new THREE.AmbientLight(0x1e2d4a, 0.70);
+    // 6. Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
     scene.add(ambientLight);
 
-    // Low orange "emergency floodlight" sun
-    const sunLight = new THREE.DirectionalLight(0xff8844, 1.15);
+    const sunLight = new THREE.DirectionalLight(0xfffaee, 1.35);
     sunLight.position.set(55, 95, 50);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -769,20 +622,9 @@ export const ThreeBuildingSimulation = ({
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    // Blue night-sky bounce fill from opposite side
-    const fillLight = new THREE.DirectionalLight(0x224488, 0.45);
+    const fillLight = new THREE.DirectionalLight(0x8cb0d0, 0.55);
     fillLight.position.set(-50, 45, -50);
     scene.add(fillLight);
-
-    // Distant fire/explosion glow (red-orange point light)
-    const fireGlow = new THREE.PointLight(0xff4400, 1.4, 220);
-    fireGlow.position.set(-70, 18, -50);
-    scene.add(fireGlow);
-
-    // Soft cool rim light from behind building
-    const rimLight = new THREE.DirectionalLight(0x4488cc, 0.35);
-    rimLight.position.set(0, 20, -120);
-    scene.add(rimLight);
 
     // Textures & Procedural Materials
     const brickTex = createProceduralBrickTexture();
@@ -818,142 +660,8 @@ export const ThreeBuildingSimulation = ({
       generatorMat: new THREE.MeshStandardMaterial({ color: 0xD97706, roughness: 0.5, metalness: 0.4 })
     };
 
-    // Attach building root group (the main disaster target building stays at centre)
+    // Attach building root group
     scene.add(buildingRootGroupRef.current);
-
-    // ══════════════════════════════════════════════════════════════════════
-    // CITY TERRAIN — large open-world district layout
-    // ══════════════════════════════════════════════════════════════════════
-
-    // 1. GREEN GRASS BASE
-    // IMPORTANT: rotateX FIRST so we can use getX/getZ for world-space noise
-    const terrainGeo = new THREE.PlaneGeometry(500, 400, 60, 60);
-    terrainGeo.rotateX(-Math.PI / 2);            // rotate into XZ plane first
-    const tPositions = terrainGeo.attributes.position;
-    for (let i = 0; i < tPositions.count; i++) {
-      const x = tPositions.getX(i);              // now correct world X
-      const z = tPositions.getZ(i);              // now correct world Z
-      const dist = Math.sqrt(x * x + z * z);
-      const hill = Math.max(0, (dist - 100) * 0.025);
-      const bump = Math.sin(x * 0.05) * Math.cos(z * 0.06) * 0.9
-                 + Math.sin(x * 0.12 + z * 0.09) * 0.3;
-      tPositions.setY(i, bump + hill);           // setY = world height after rotation
-    }
-    terrainGeo.computeVertexNormals();
-    const terrainMat = new THREE.MeshStandardMaterial({ color: 0x3d7a3d, roughness: 0.95, metalness: 0.0 });
-    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    terrainMesh.position.y = -1.0;
-    terrainMesh.receiveShadow = true;
-    scene.add(terrainMesh);
-
-    // 2. ROAD NETWORK
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.9, metalness: 0.05 });
-    const roadLineMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee });
-    const roads = [
-      { x: 0,   z: 0,   w: 420, d: 8, axis: 'x' },   // main E-W
-      { x: 0,   z: 0,   w: 8,   d: 360, axis: 'z' },  // main N-S
-      { x: -60, z: 0,   w: 7,   d: 360, axis: 'z' },  // west ave
-      { x:  60, z: 0,   w: 7,   d: 360, axis: 'z' },  // east ave
-      { x: 0,   z: -50, w: 420, d: 7,   axis: 'x' },  // north cross
-      { x: 0,   z:  50, w: 420, d: 7,   axis: 'x' },  // south cross
-    ];
-    roads.forEach(r => {
-      const rGeo = new THREE.PlaneGeometry(r.w, r.d);
-      const rm = new THREE.Mesh(rGeo, roadMat);
-      rm.rotation.x = -Math.PI / 2;
-      rm.position.set(r.x, -0.98, r.z);
-      scene.add(rm);
-      cityMeshesRef.current.push(rm);
-      // Centre-line dashes
-      const len = r.axis === 'x' ? r.w : r.d;
-      for (let d = -len / 2 + 10; d < len / 2 - 10; d += 12) {
-        const dash = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.35), roadLineMat);
-        dash.rotation.x = -Math.PI / 2;
-        if (r.axis === 'x') {
-          dash.rotation.z = Math.PI / 2;
-          dash.position.set(r.x, -0.97, r.z + d);
-        } else {
-          dash.position.set(r.x + d, -0.97, r.z);
-        }
-        scene.add(dash);
-      }
-    });
-
-    // 3. CITY BUILDINGS — spread across 4 district quadrants + centre
-    const cityBuildDefs = [
-      // NW district (collapse zone area)
-      { x: -55, z: -40, w: 18, h: 24, d: 14, color: 0x8a9bb0 },
-      { x: -68, z: -55, w: 10, h: 14, d: 10, color: 0x7a8c9e },
-      { x: -42, z: -58, w: 14, h: 18, d: 12, color: 0x9aacbc },
-      { x: -78, z: -38, w: 8,  h: 10, d: 8,  color: 0x6b7c8c },
-      // NE district (fire zone area)
-      { x:  50, z: -38, w: 16, h: 20, d: 12, color: 0xb0724a },
-      { x:  65, z: -55, w: 12, h: 16, d: 10, color: 0xa06040 },
-      { x:  38, z: -58, w: 10, h: 12, d: 8,  color: 0xb88060 },
-      { x:  75, z: -35, w: 8,  h: 8,  d: 8,  color: 0x906050 },
-      // SW district (residential)
-      { x: -48, z:  42, w: 12, h: 10, d: 10, color: 0xe8d5a0 },
-      { x: -60, z:  55, w: 10, h: 8,  d: 8,  color: 0xd4c090 },
-      { x: -35, z:  58, w: 14, h: 12, d: 10, color: 0xeaddb0 },
-      { x: -72, z:  42, w: 8,  h: 6,  d: 8,  color: 0xd0c08c },
-      // SE district (flood zone)
-      { x:  52, z:  45, w: 14, h: 10, d: 12, color: 0x6080c0 },
-      { x:  65, z:  60, w: 12, h: 14, d: 10, color: 0x7090c8 },
-      { x:  38, z:  60, w: 10, h: 8,  d: 8,  color: 0x5878b4 },
-      { x:  75, z:  42, w: 8,  h: 6,  d: 8,  color: 0x486aaa },
-      // Centre district
-      { x: -20, z: -18, w: 10, h: 14, d: 8,  color: 0x94a3b8 },
-      { x:  22, z: -18, w: 10, h: 12, d: 8,  color: 0x8899ae },
-      { x: -20, z:  18, w: 10, h: 10, d: 8,  color: 0xa0b0c0 },
-      { x:  22, z:  18, w: 10, h: 10, d: 8,  color: 0x90a0b2 },
-    ];
-    cityBuildDefs.forEach(b => {
-      const mat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.75, metalness: 0.1 });
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
-      mesh.position.set(b.x, b.h / 2 - 1, b.z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      scene.add(mesh);
-      cityMeshesRef.current.push(mesh);
-      // Rooftop ledge
-      const ledge = new THREE.Mesh(
-        new THREE.BoxGeometry(b.w + 0.6, 0.5, b.d + 0.6),
-        new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.9 })
-      );
-      ledge.position.set(b.x, b.h - 0.75, b.z);
-      scene.add(ledge);
-    });
-
-    // 4. TREES — shared geometry for performance
-    const trunkGeo  = new THREE.CylinderGeometry(0.3, 0.45, 5, 6);
-    const leavesGeo = new THREE.ConeGeometry(2.8, 5, 7);
-    const trunkMat  = new THREE.MeshStandardMaterial({ color: 0x5c3d1a, roughness: 0.9 });
-    const leafMat   = new THREE.MeshStandardMaterial({ color: 0x2d7a2d, roughness: 0.8 });
-    const treeDefs  = [
-      [-30,-30], [-25,-65], [ 30,-65], [ 80,-30], [ 80, 30],
-      [ 30, 65], [-30, 65], [-80, 30], [-80,-30], [-80,-60],
-      [ 80,-60], [ 80, 60], [-80, 60], [ 10,-80], [-10,-80],
-      [ 10, 80], [-10, 80], [-40, 0],  [ 40, 0],  [ 0, -30],
-    ];
-    treeDefs.forEach(([tx, tz]) => {
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.set(tx, 1.5, tz);
-      scene.add(trunk);
-      const leaves = new THREE.Mesh(leavesGeo, leafMat);
-      leaves.position.set(tx, 6.5, tz);
-      scene.add(leaves);
-    });
-
-    // 5. WATER BODY — lake at south-east
-    const waterMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(80, 50),
-      new THREE.MeshStandardMaterial({ color: 0x1a6fa8, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.80 })
-    );
-    waterMesh.rotation.x = -Math.PI / 2;
-    waterMesh.position.set(90, -0.85, 60);
-    scene.add(waterMesh);
-
-    // NOTE: No BackSide skybox sphere — scene.background colour already shows the sky
 
     // Dust particles
     const dustCount = 200;
@@ -1045,207 +753,76 @@ export const ThreeBuildingSimulation = ({
         }
       }
 
-      // Animate drone quadcopters — cinematic physics-based flight
+      // Animate drone quadcopters
       const droneMeshes = droneMeshesRef.current;
       Object.keys(droneMeshes).forEach((id) => {
         const droneGroup = droneMeshes[id];
-        if (!droneGroup || !droneGroup.userData) return;
+        if (droneGroup && droneGroup.userData) {
+          const rotors = droneGroup.userData.rotors || [];
+          rotors.forEach((rotor, rIdx) => {
+            rotor.rotation.y += 0.48 * (rIdx % 2 === 0 ? 1 : -1);
+          });
 
-        const ud = droneGroup.userData;
-        const idx = ud.index || 0;
-
-        // ── 1. Smooth position interpolation (cinematic ease) ──
-        if (ud.targetPos) {
-          const dx = ud.targetPos.x - droneGroup.position.x;
-          const dz = ud.targetPos.z - droneGroup.position.z;
-          const horizDist = Math.sqrt(dx * dx + dz * dz);
-
-          // Realistic hover oscillation: varies per drone, natural frequency
-          const bobAmp = 0.18 + Math.sin(idx * 2.1) * 0.06;
-          const bobFreq = 1.8 + idx * 0.15;
-          const hover = Math.sin(t * bobFreq + idx * 1.3) * bobAmp;
-
-          // Higher lerp factor when far away (responsive), slower when near (smooth hover)
-          const lerpXZ = horizDist > 2.0 ? 0.055 : 0.03;
-          const lerpY  = 0.06;
-
-          droneGroup.position.x += dx * lerpXZ;
-          droneGroup.position.z += dz * lerpXZ;
-          droneGroup.position.y = THREE.MathUtils.lerp(
-            droneGroup.position.y,
-            ud.targetPos.y + hover,
-            lerpY
-          );
-
-          // ── 2. Yaw: face direction of travel ──
-          if (horizDist > 0.3) {
-            const targetYaw = Math.atan2(dx, dz);
-            // Smooth yaw — always take shortest angular path
-            let yawDiff = targetYaw - droneGroup.rotation.y;
-            while (yawDiff > Math.PI)  yawDiff -= 2 * Math.PI;
-            while (yawDiff < -Math.PI) yawDiff += 2 * Math.PI;
-            droneGroup.rotation.y += yawDiff * 0.07;
+          // Continuous smooth position interpolation at 60 FPS
+          if (droneGroup.userData.targetPos) {
+            droneGroup.position.x = THREE.MathUtils.lerp(droneGroup.position.x, droneGroup.userData.targetPos.x, 0.15);
+            droneGroup.position.z = THREE.MathUtils.lerp(droneGroup.position.z, droneGroup.userData.targetPos.z, 0.15);
+            const targetY = droneGroup.userData.targetPos.y + Math.sin(t * 4 + droneGroup.userData.index) * 0.015;
+            droneGroup.position.y = THREE.MathUtils.lerp(droneGroup.position.y, targetY, 0.15);
           } else {
-            // Idle — slowly drift back to level
-            droneGroup.rotation.y += (0 - droneGroup.rotation.y) * 0.02;
+            droneGroup.position.y += Math.sin(t * 4 + droneGroup.userData.index) * 0.012;
           }
 
-          // ── 3. Bank / Roll into turns (lean direction of travel) ──
-          const speed = horizDist;
-          const maxBank = 0.22;
-          // Bank is computed along the drone's right axis (strafe component)
-          const fwdX = Math.sin(droneGroup.rotation.y);
-          const fwdZ = Math.cos(droneGroup.rotation.y);
-          const strafeComponent = dx * (-fwdZ) + dz * fwdX;
-          const targetBank = THREE.MathUtils.clamp(strafeComponent * 0.07, -maxBank, maxBank);
-          droneGroup.rotation.z = THREE.MathUtils.lerp(droneGroup.rotation.z, targetBank, 0.06);
-
-          // ── 4. Pitch forward when moving ──
-          const pitchAmount = THREE.MathUtils.clamp(speed * 0.025, -0.14, 0.14);
-          droneGroup.rotation.x = THREE.MathUtils.lerp(droneGroup.rotation.x, -pitchAmount, 0.06);
-
-          // ── 5. Rotor speed tied to movement speed (faster when flying) ──
-          const rpmBase = 0.42 + Math.min(speed * 0.08, 0.35);
-          const rotors = ud.rotors || [];
-          rotors.forEach((rotor, rIdx) => {
-            rotor.rotation.y += rpmBase * (rIdx % 2 === 0 ? 1 : -1);
-          });
-        } else {
-          // No target — idle hover
-          const rotors = ud.rotors || [];
-          rotors.forEach((rotor, rIdx) => {
-            rotor.rotation.y += 0.42 * (rIdx % 2 === 0 ? 1 : -1);
-          });
-          droneGroup.position.y += Math.sin(t * 1.9 + idx * 1.3) * 0.014;
-        }
-
-        // ── 6. Halo pulse (breathing rhythm) ──
-        const halo = ud.halo;
-        if (halo) {
-          const haloPulse = 1.0 + Math.sin(t * 2.8 + idx) * 0.10;
-          halo.scale.set(haloPulse, haloPulse, haloPulse);
-          halo.material.opacity = 0.45 + Math.sin(t * 2.8 + idx) * 0.15;
-        }
-
-        // ── 7. Ascending pulse ring on beacon pillar ──
-        const pRing = ud.pulseRing;
-        if (pRing) {
-          const prog = ((t * 0.65 + idx * 0.22) % 1.0);
-          pRing.position.y = prog * 28.0;
-          pRing.material.opacity = 0.80 * (1.0 - prog);
-        }
-
-        // ── 8. Expanding ground ping ──
-        const gPing = ud.groundPing;
-        if (gPing) {
-          const pingScale = 0.7 + ((t * 1.3 + idx * 0.35) % 1.6);
-          gPing.scale.set(pingScale, pingScale, 1.0);
-          gPing.material.opacity = Math.max(0, 0.65 - (pingScale - 0.7) * 0.45);
-        }
-
-        // ── 9. Diamond marker spin ──
-        const diamond = ud.diamond;
-        if (diamond) diamond.rotation.y += 0.045;
-
-        // ── 10. Role-swap ring burst: expand + fade ring on role change ──
-        if (ud.roleSwapBurst && ud.roleSwapBurst.active) {
-          const burst = ud.roleSwapBurst;
-          burst.elapsed += 0.016;
-          const prog = burst.elapsed / burst.duration;
-          if (prog >= 1.0) {
-            if (burst.ring) droneGroup.remove(burst.ring);
-            burst.active = false;
-          } else {
-            const s = 1.0 + prog * 5.5;
-            burst.ring.scale.set(s, s, s);
-            burst.ring.material.opacity = (1.0 - prog) * 0.9;
+          if (droneGroup.userData.targetRot !== undefined) {
+            droneGroup.rotation.y = THREE.MathUtils.lerp(droneGroup.rotation.y, droneGroup.userData.targetRot, 0.08);
           }
-        }
+          if (droneGroup.userData.targetBank !== undefined) {
+            droneGroup.rotation.z = THREE.MathUtils.lerp(droneGroup.rotation.z, droneGroup.userData.targetBank, 0.08);
+          }
 
-        // ── 11. AI Grid-Search Patrol: advance waypoints, claim next cell when done ──
-        if (ud.patrolWaypoints && ud.patrolWaypoints.length > 0 && ud.targetPos) {
-          const wpIdx = ud.patrolWpIdx || 0;
-          const wp    = ud.patrolWaypoints[wpIdx];
-          if (wp) {
-            const dist2d = Math.sqrt(
-              (droneGroup.position.x - wp.x) ** 2 +
-              (droneGroup.position.z - wp.z) ** 2
-            );
-            if (dist2d < 2.5) {
-              ud.patrolTimer = (ud.patrolTimer || 0) + 0.016;
-              if (ud.patrolTimer > 1.2) {
-                ud.patrolTimer = 0;
-                const nextIdx = wpIdx + 1;
+          const halo = droneGroup.userData.halo;
+          if (halo) {
+            const haloPulse = 1.0 + Math.sin(t * 3.5 + droneGroup.userData.index) * 0.12;
+            halo.scale.set(haloPulse, haloPulse, haloPulse);
+          }
 
-                if (nextIdx < ud.patrolWaypoints.length) {
-                  // Move to next waypoint in this cell's sweep
-                  ud.patrolWpIdx = nextIdx;
-                  ud.targetPos.copy(ud.patrolWaypoints[nextIdx]);
-                } else {
-                  // ── Cell sweep complete: mark searched, claim next cell ──
-                  if (ud.gridCell) {
-                    const doneKey = gridCellKey(ud.gridCell.c, ud.gridCell.r);
-                    gridCellStatus[doneKey] = 'searched';
-                    // Colour the overlay mesh green to show it's been covered
-                    const cellIdx = ud.gridCell.r * GRID_COLS + ud.gridCell.c;
-                    const overlay = gridOverlayMeshesRef.current[cellIdx];
-                    if (overlay && overlay.material) {
-                      overlay.material.color.setHex(0x00ff88);
-                      overlay.material.opacity = 0.45;
-                    }
-                  }
-                  // Claim the nearest unclaimed cell
-                  const nextCell = claimNearestFreeCell(droneGroup.position.x, droneGroup.position.z, ud.id);
-                  if (nextCell) {
-                    ud.gridCell       = nextCell;
-                    ud.patrolWaypoints = getCellSweepWaypoints(nextCell.c, nextCell.r);
-                    ud.patrolWpIdx    = 0;
-                    ud.targetPos.copy(ud.patrolWaypoints[0]);
-                  } else {
-                    // All cells done — reset the grid for continuous operation
-                    resetSearchGrid();
-                    const freshCell = claimNearestFreeCell(droneGroup.position.x, droneGroup.position.z, ud.id);
-                    if (freshCell) {
-                      ud.gridCell       = freshCell;
-                      ud.patrolWaypoints = getCellSweepWaypoints(freshCell.c, freshCell.r);
-                      ud.patrolWpIdx    = 0;
-                      ud.targetPos.copy(ud.patrolWaypoints[0]);
-                      // Reset overlay colours
-                      gridOverlayMeshesRef.current.forEach(m => {
-                        if (m.material) { m.material.color.setHex(0x00ffcc); m.material.opacity = 0.22; }
-                      });
-                    }
-                  }
-                }
-              }
-            }
+          // Pulse ring ascending along vertical beacon pillar
+          const pRing = droneGroup.userData.pulseRing;
+          if (pRing) {
+            const prog = ((t * 0.7 + droneGroup.userData.index * 0.2) % 1.0);
+            pRing.position.y = prog * 28.0;
+            pRing.material.opacity = 0.85 * (1.0 - prog);
+          }
+
+          // Expanding ground scanning ping
+          const gPing = droneGroup.userData.groundPing;
+          if (gPing) {
+            const pingScale = 0.8 + ((t * 1.5 + droneGroup.userData.index * 0.3) % 1.5);
+            gPing.scale.set(pingScale, pingScale, 1.0);
+            gPing.material.opacity = Math.max(0, 0.7 - (pingScale - 0.8) * 0.5);
+          }
+
+          // Rotating top diamond beacon
+          const diamond = droneGroup.userData.diamond;
+          if (diamond) {
+            diamond.rotation.y += 0.04;
           }
         }
       });
 
-      // FPV Chase Camera — cinematic third-person view, drone visible at bottom of frame
+      // Update FPV Camera (Tactical Chase View to see Drone Movement clearly)
       const activeMesh = droneMeshes[activeFpvDrone];
-      if (activeMesh && fpvCamera) {
-        // Position camera 10 units behind, 4 units above the drone
-        // "behind" = opposite to drone's forward direction
-        const droneFwd = new THREE.Vector3(
-          Math.sin(activeMesh.rotation.y),
-          0,
-          Math.cos(activeMesh.rotation.y)
-        );
-        const chaseDist  = 10.0;
-        const chaseUp    = 4.5;
-        const lookAhead  = 6.0;  // look slightly forward of drone
+      if (activeMesh) {
+        const chaseDist = 3.6;
+        const chaseHeight = 1.8;
+        const offset = new THREE.Vector3(0, chaseHeight, chaseDist);
+        offset.applyEuler(activeMesh.rotation);
 
-        fpvCamera.position.set(
-          activeMesh.position.x - droneFwd.x * chaseDist,
-          activeMesh.position.y + chaseUp,
-          activeMesh.position.z - droneFwd.z * chaseDist
-        );
+        fpvCamera.position.copy(activeMesh.position).add(offset);
         fpvCamera.lookAt(
-          activeMesh.position.x + droneFwd.x * lookAhead,
-          activeMesh.position.y - 1.0,
-          activeMesh.position.z + droneFwd.z * lookAhead
+          activeMesh.position.x,
+          activeMesh.position.y + 0.35,
+          activeMesh.position.z
         );
       }
 
@@ -1260,10 +837,10 @@ export const ThreeBuildingSimulation = ({
         renderer.clear();
         renderer.render(scene, mainCamera);
 
-        // PASS 2: FPV Chase PiP — cinematic drone-cam, dark sky preserved
+        // PASS 2: FPV PiP
         if (showFpvPip && activeMesh && fpvCamera) {
-          const pipW = Math.round(isFpvExpanded ? Math.min(curW * 0.55, 480) : Math.min(curW * 0.38, 310));
-          const pipH = Math.round(pipW * (9 / 16));  // 16:9 aspect
+          const pipW = Math.round(isFpvExpanded ? Math.min(curW * 0.55, 420) : Math.min(curW * 0.32, 230));
+          const pipH = Math.round(pipW * (140 / 220));
           const pipX = curW - pipW - 14;
           const pipY = 14;
 
@@ -1273,12 +850,20 @@ export const ThreeBuildingSimulation = ({
               renderer.setScissor(pipX, pipY, pipW, pipH);
               renderer.setViewport(pipX, pipY, pipW, pipH);
 
-              // Keep the same dark-sky atmosphere in FPV (no white background!)
+              // Set bright white background for FPV PiP so drone movement is crystal clear
+              const prevBg = scene.background;
+              const prevFog = scene.fog;
+              scene.background = new THREE.Color(0xffffff);
+              scene.fog = null;
+
               fpvCamera.aspect = pipW / pipH;
-              fpvCamera.fov = 72;
               fpvCamera.updateProjectionMatrix();
               renderer.clearDepth();
               renderer.render(scene, fpvCamera);
+
+              // Restore scene background and fog for main pass
+              scene.background = prevBg;
+              scene.fog = prevFog;
             } catch (fpvErr) {
               console.warn('PiP render warning:', fpvErr);
             } finally {
@@ -1308,6 +893,10 @@ export const ThreeBuildingSimulation = ({
       isRunning = false;
       window.removeEventListener('resize', handleResize);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      droneMeshesRef.current = {};
+      victimObjectsRef.current = {};
+      trajectoryLinesRef.current = {};
+      sceneRef.current = null;
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -1505,7 +1094,7 @@ export const ThreeBuildingSimulation = ({
   }, [simState, activeComplexity]);
 
   // =========================================================================
-  // 4. DYNAMIC DRONE POSITIONS — city-wide spread with AI patrol waypoints
+  // 4. DYNAMIC DRONE POSITIONS & TRAJECTORIES ACROSS ALL FLOORS
   // =========================================================================
   useEffect(() => {
     const scene = sceneRef.current;
@@ -1518,25 +1107,7 @@ export const ThreeBuildingSimulation = ({
     const droneMeshes = droneMeshesRef.current;
     const trajLines = trajectoryLinesRef.current;
 
-    // Helper: convert simulation coords → world coords (city scale)
-    // If drone has _wx/_wz (city preset positions) use those; else map from simulation x/y
-    const toWorld = (drone, idx) => {
-      if (drone._wx !== undefined) {
-        return {
-          wx: drone._wx,
-          wy: drone._wy || (8 + idx * 2),
-          wz: drone._wz || 0
-        };
-      }
-      // Backend simulation coords (0-800 range) → city world space (-80..+80)
-      return {
-        wx: ((drone.x - 400) / 400) * 80,
-        wy: (getFloorBaseY(Math.max(1, Math.min(5, drone.floor || 1))) + 6) + (drone.z ? (drone.z / 36) * 3 : 0),
-        wz: ((drone.y - 300) / 300) * 60
-      };
-    };
-
-    // Clean up stale drone meshes
+    // Clean up meshes for drones removed when fleet size changes
     const activeDroneIdSet = new Set(drones.map(d => d.drone_id));
     Object.keys(droneMeshes).forEach(id => {
       if (!activeDroneIdSet.has(id)) {
@@ -1555,55 +1126,67 @@ export const ThreeBuildingSimulation = ({
       const droneId = drone.drone_id;
       const colorHex = DRONE_COLORS[idx % DRONE_COLORS.length];
       const floorLevel = Math.max(1, Math.min(5, drone.floor || 1));
-      const { wx, wy, wz } = toWorld(drone, idx);
+      const baseAlt = getFloorBaseY(floorLevel) + 5.5;
+
+      const worldX = ((drone.x - 400) / 400) * 33;
+      const worldZ = ((drone.y - 300) / 300) * 23;
+      const worldY = baseAlt + (drone.z ? (drone.z / 36) * 2.0 : 0);
 
       if (!droneMeshes[droneId]) {
         const droneGroup = createQuadcopterMesh(colorHex, idx, droneId, drone.current_role, floorLevel, drone.battery || 98);
-        droneGroup.position.set(wx, wy, wz);
-
-        // ── Auto-assign grid cell immediately on spawn ──
-        const spawnCell = claimNearestFreeCell(wx, wz, droneId);
-        const initWaypoints = spawnCell ? getCellSweepWaypoints(spawnCell.c, spawnCell.r) : null;
-
+        droneGroup.position.set(worldX, worldY, worldZ);
         droneGroup.userData = {
           ...droneGroup.userData,
           id: droneId,
           index: idx,
           color: colorHex,
-          targetPos: initWaypoints
-            ? initWaypoints[0].clone()
-            : new THREE.Vector3(wx, wy, wz),
+          targetPos: new THREE.Vector3(worldX, worldY, worldZ),
+          targetRot: 0,
+          targetBank: 0,
           role: drone.current_role,
           floor: floorLevel,
-          battery: drone.battery || 98,
-          // AI grid-search patrol state
-          gridCell: spawnCell || null,
-          patrolWaypoints: initWaypoints,
-          patrolWpIdx: 0,
-          patrolTimer: 0
+          battery: drone.battery || 98
         };
         scene.add(droneGroup);
         droneMeshes[droneId] = droneGroup;
       } else {
         const group = droneMeshes[droneId];
+        if (group.parent !== scene) {
+          scene.add(group);
+        }
         if (!group.userData.targetPos) {
-          group.userData.targetPos = new THREE.Vector3(wx, wy, wz);
+          group.userData.targetPos = new THREE.Vector3(worldX, worldY, worldZ);
         } else {
-          group.userData.targetPos.set(wx, wy, wz);
+          group.userData.targetPos.set(worldX, worldY, worldZ);
         }
 
-        // If very large jump (reset), snap directly
-        if (group.position.distanceTo(group.userData.targetPos) > 40.0) {
+        const moveDelta = group.userData.targetPos.clone().sub(group.position);
+        if (moveDelta.length() > 0.05) {
+          group.userData.targetRot = Math.atan2(-moveDelta.z, moveDelta.x);
+          const bankAngle = Math.min(0.28, moveDelta.length() * 0.16);
+          group.userData.targetBank = -bankAngle;
+        }
+
+        // If very large jump (teleport/reset), snap directly
+        if (group.position.distanceTo(group.userData.targetPos) > 18.0) {
           group.position.copy(group.userData.targetPos);
         }
 
-        group.visible = true;
+        // Floor filtering visibility
+        if (floorView !== 'ALL' && drone.floor && drone.floor !== parseInt(floorView, 10)) {
+          group.visible = false;
+        } else {
+          group.visible = true;
+        }
 
-        // Update badge if role changed
-        if (group.userData.role !== drone.current_role ||
-            Math.abs((group.userData.battery || 100) - (drone.battery || 100)) > 3) {
-          const prevRole = group.userData.role;
+        // Update badge sprite if role, floor, or battery changed
+        if (
+          group.userData.role !== drone.current_role ||
+          group.userData.floor !== floorLevel ||
+          Math.abs((group.userData.battery || 100) - (drone.battery || 100)) > 3
+        ) {
           group.userData.role = drone.current_role;
+          group.userData.floor = floorLevel;
           group.userData.battery = drone.battery || 98;
           if (group.userData.badgeSprite) {
             group.remove(group.userData.badgeSprite);
@@ -1613,225 +1196,45 @@ export const ThreeBuildingSimulation = ({
           const newBadge = createDroneHudBadge(droneId, drone.current_role, colorHex, drone.battery || 98, floorLevel);
           group.add(newBadge);
           group.userData.badgeSprite = newBadge;
-
-          // Role-swap burst ring
-          if (prevRole !== drone.current_role) {
-            const burstGeo = new THREE.TorusGeometry(2.0, 0.22, 8, 32);
-            const burstMat = new THREE.MeshBasicMaterial({
-              color: new THREE.Color(colorHex),
-              transparent: true,
-              opacity: 0.9
-            });
-            const burstRing = new THREE.Mesh(burstGeo, burstMat);
-            burstRing.rotation.x = Math.PI / 2;
-            group.add(burstRing);
-            group.userData.roleSwapBurst = { active: true, ring: burstRing, elapsed: 0, duration: 1.4 };
-          }
         }
       }
 
-      // Trajectory trail (city-scale coords)
+      // Update Distinct Color Trajectory Trails
       const traj = drone.trajectory || [];
       if (showTrajectories && traj.length > 1) {
         const points = traj.map((pt) => {
-          const ptWx = pt._wx !== undefined ? pt._wx : ((pt.x - 400) / 400) * 80;
-          const ptWz = pt._wz !== undefined ? pt._wz : ((pt.y - 300) / 300) * 60;
-          const ptFloor = Math.max(1, Math.min(5, pt.floor || 1));
-          return new THREE.Vector3(ptWx, getFloorBaseY(ptFloor) + 5, ptWz);
+          const px = ((pt.x - 400) / 400) * 33;
+          const pz = ((pt.y - 300) / 300) * 23;
+          const ptFloor = Math.max(1, Math.min(5, pt.floor || (pt.z && pt.z >= 10.0 ? 2 : 1)));
+          const pFloorY = getFloorBaseY(ptFloor) + 4.2;
+          return new THREE.Vector3(px, pFloorY, pz);
         });
-        points.push(new THREE.Vector3(wx, wy - 0.4, wz));
+
+        points.push(new THREE.Vector3(worldX, worldY - 0.4, worldZ));
 
         if (!trajLines[droneId]) {
           const curve = new THREE.CatmullRomCurve3(points);
-          const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(30, points.length * 4)));
-          const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(colorHex), transparent: true, opacity: 0.85 });
+          const curvePoints = curve.getPoints(Math.max(30, points.length * 4));
+          const lineGeo = new THREE.BufferGeometry().setFromPoints(curvePoints);
+          const lineMat = new THREE.LineBasicMaterial({
+            color: new THREE.Color(colorHex),
+            linewidth: 4,
+            transparent: true,
+            opacity: 0.95
+          });
           const line = new THREE.Line(lineGeo, lineMat);
           scene.add(line);
           trajLines[droneId] = line;
         } else {
           const line = trajLines[droneId];
           const curve = new THREE.CatmullRomCurve3(points);
+          const curvePoints = curve.getPoints(Math.max(30, points.length * 4));
           line.geometry.dispose();
-          line.geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(30, points.length * 4)));
+          line.geometry = new THREE.BufferGeometry().setFromPoints(curvePoints);
         }
       }
     });
   }, [simState, showTrajectories, activeComplexity]);
-
-  // =========================================================================
-  // 5. DISASTER SCENARIO — zone rings, visual effects & AI patrol waypoints
-  // =========================================================================
-  useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    disasterScenarioRef.current = disasterScenario;
-
-    // Clear old disaster zone meshes
-    disasterZoneMeshesRef.current.forEach(m => scene.remove(m));
-    disasterZoneMeshesRef.current = [];
-
-    const scenario = DISASTER_SCENARIOS[disasterScenario];
-    if (!scenario || disasterScenario === 'NONE') return;
-
-    const zoneColor = new THREE.Color(scenario.color);
-
-    // Draw glowing zone rings on the ground
-    scenario.zones.forEach(zone => {
-      // Ground ring
-      const ringGeo = new THREE.RingGeometry(zone.radius - 1.5, zone.radius, 48);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: zoneColor, transparent: true, opacity: 0.55, side: THREE.DoubleSide
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.set(zone.wx, -0.85, zone.wz);
-      ring.userData.isDisasterZone = true;
-      ring.userData.baseOpacity = 0.55;
-      scene.add(ring);
-      disasterZoneMeshesRef.current.push(ring);
-
-      // Filled semi-transparent zone
-      const fillGeo = new THREE.CircleGeometry(zone.radius - 1.5, 48);
-      const fillMat = new THREE.MeshBasicMaterial({
-        color: zoneColor, transparent: true, opacity: 0.12, side: THREE.DoubleSide
-      });
-      const fill = new THREE.Mesh(fillGeo, fillMat);
-      fill.rotation.x = -Math.PI / 2;
-      fill.position.set(zone.wx, -0.84, zone.wz);
-      scene.add(fill);
-      disasterZoneMeshesRef.current.push(fill);
-
-      // Fire/flood/collapse visual: vertical hazard column
-      if (disasterScenario === 'FIRE') {
-        const fireGeo = new THREE.CylinderGeometry(2, zone.radius * 0.4, 18, 16, 1, true);
-        const fireMat = new THREE.MeshBasicMaterial({
-          color: 0xff4400, transparent: true, opacity: 0.28, side: THREE.DoubleSide
-        });
-        const fireMesh = new THREE.Mesh(fireGeo, fireMat);
-        fireMesh.position.set(zone.wx, 8, zone.wz);
-        fireMesh.userData.isFireFX = true;
-        scene.add(fireMesh);
-        disasterZoneMeshesRef.current.push(fireMesh);
-      }
-      if (disasterScenario === 'FLOOD') {
-        const waterGeo = new THREE.CircleGeometry(zone.radius, 36);
-        const waterMat = new THREE.MeshStandardMaterial({
-          color: 0x1a7ab8, transparent: true, opacity: 0.65, metalness: 0.2, roughness: 0.1
-        });
-        const waterFill = new THREE.Mesh(waterGeo, waterMat);
-        waterFill.rotation.x = -Math.PI / 2;
-        waterFill.position.set(zone.wx, 0.2, zone.wz);
-        scene.add(waterFill);
-        disasterZoneMeshesRef.current.push(waterFill);
-      }
-      if (disasterScenario === 'COLLAPSE' || disasterScenario === 'EARTHQUAKE') {
-        // Scatter rubble blocks
-        for (let r = 0; r < 8; r++) {
-          const angle = (r / 8) * Math.PI * 2;
-          const dist = zone.radius * 0.5 * Math.random();
-          const rubbleGeo = new THREE.BoxGeometry(1.5 + Math.random() * 2, 0.8 + Math.random(), 1.2 + Math.random());
-          const rubbleMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.95 });
-          const rubble = new THREE.Mesh(rubbleGeo, rubbleMat);
-          rubble.position.set(
-            zone.wx + Math.cos(angle) * dist,
-            0,
-            zone.wz + Math.sin(angle) * dist
-          );
-          rubble.rotation.set(Math.random() * 0.5, Math.random() * Math.PI, Math.random() * 0.4);
-          scene.add(rubble);
-          disasterZoneMeshesRef.current.push(rubble);
-        }
-      }
-
-      // Zone label sprite
-      const labelCanvas = document.createElement('canvas');
-      labelCanvas.width = 256; labelCanvas.height = 60;
-      const lctx = labelCanvas.getContext('2d');
-      lctx.fillStyle = scenario.color;
-      lctx.font = 'bold 22px monospace';
-      lctx.textAlign = 'center';
-      lctx.fillText(`${scenario.icon} ${zone.label}`, 128, 40);
-      const labelTex = new THREE.CanvasTexture(labelCanvas);
-      const labelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false }));
-      labelSprite.scale.set(16, 4, 1);
-      labelSprite.position.set(zone.wx, 6, zone.wz);
-      labelSprite.renderOrder = 998;
-      scene.add(labelSprite);
-      disasterZoneMeshesRef.current.push(labelSprite);
-    });
-
-    // ── Grid-search AI: reset grid and assign first cell to each drone ──
-    resetSearchGrid();
-    const droneMeshes = droneMeshesRef.current;
-    Object.entries(droneMeshes).forEach(([id, group]) => {
-      if (!group) return;
-      const role = (group.userData.role || '').toLowerCase();
-      const pos  = group.position;
-
-      if (role.includes('relay')) {
-        // Relay drones: fixed high-altitude triangle for comms
-        const ridx = Object.keys(droneMeshes).indexOf(id);
-        const angle = (ridx / 3) * Math.PI * 2;
-        group.userData.patrolWaypoints = [
-          new THREE.Vector3(Math.cos(angle) * 20, 32, Math.sin(angle) * 20),
-          new THREE.Vector3(Math.cos(angle + 1) * 20, 30, Math.sin(angle + 1) * 20),
-        ];
-        group.userData.patrolWpIdx = 0;
-        group.userData.patrolTimer = 0;
-        group.userData.gridCell   = null;
-      } else if (role.includes('rescue')) {
-        // Rescue drones: head straight to nearest victim in the scenario
-        const victims = scenario.victims || [];
-        const victim  = victims[Object.keys(droneMeshes).indexOf(id) % Math.max(1, victims.length)];
-        if (victim) {
-          group.userData.patrolWaypoints = [
-            new THREE.Vector3(victim.wx, 12, victim.wz),
-            new THREE.Vector3(victim.wx, 2.0, victim.wz),   // descend to victim
-            new THREE.Vector3(victim.wx + 5, 12, victim.wz + 5),
-            new THREE.Vector3(0, 15, 0),
-          ];
-          group.userData.patrolWpIdx = 0;
-          group.userData.patrolTimer = 0;
-          group.userData.gridCell   = null;
-        }
-      } else {
-        // Search drones: grid-sweep AI
-        const cell = claimNearestFreeCell(pos.x, pos.z, id);
-        if (cell) {
-          group.userData.gridCell       = cell;
-          group.userData.patrolWaypoints = getCellSweepWaypoints(cell.c, cell.r);
-          group.userData.patrolWpIdx    = 0;
-          group.userData.patrolTimer    = 0;
-          if (group.userData.targetPos) {
-            group.userData.targetPos.copy(group.userData.patrolWaypoints[0]);
-          } else {
-            group.userData.targetPos = group.userData.patrolWaypoints[0].clone();
-          }
-        }
-      }
-    });
-
-    // Draw grid overlay so the user can see the search cells
-    gridOverlayMeshesRef.current.forEach(m => scene.remove(m));
-    gridOverlayMeshesRef.current = [];
-    for (let c = 0; c < GRID_COLS; c++) {
-      for (let r = 0; r < GRID_ROWS; r++) {
-        const cx = GRID_X0 + c * GRID_CW + GRID_CW / 2;
-        const cz = GRID_Z0 + r * GRID_CH + GRID_CH / 2;
-        const outline = new THREE.LineLoop(
-          new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(cx - GRID_CW / 2 + 1, 0.1, cz - GRID_CH / 2 + 1),
-            new THREE.Vector3(cx + GRID_CW / 2 - 1, 0.1, cz - GRID_CH / 2 + 1),
-            new THREE.Vector3(cx + GRID_CW / 2 - 1, 0.1, cz + GRID_CH / 2 - 1),
-            new THREE.Vector3(cx - GRID_CW / 2 + 1, 0.1, cz + GRID_CH / 2 - 1),
-          ]),
-          new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.22 })
-        );
-        scene.add(outline);
-        gridOverlayMeshesRef.current.push(outline);
-      }
-    }
-  }, [disasterScenario]);
 
   const activeDroneObj = (simState?.drones || DEFAULT_INITIAL_DRONES).find((d) => d.drone_id === activeFpvDrone);
   const activeRole = activeDroneObj?.current_role || 'Search and exploration';
@@ -1898,50 +1301,6 @@ export const ThreeBuildingSimulation = ({
 
         {/* HUD Controls Group: Storeys, Zoom Room, FPV, Task Matrix */}
         <div className="flex flex-wrap items-center gap-2">
-
-          {/* ── DISASTER SCENARIO Selector ── */}
-          <div className="relative">
-            <button
-              onClick={() => setOpenDropdown(openDropdown === 'DISASTER' ? null : 'DISASTER')}
-              className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
-                disasterScenario !== 'NONE'
-                  ? 'bg-red-950 text-red-300 border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.35)] animate-pulse'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
-              }`}
-              title="Select Disaster Scenario — AI drones respond autonomously"
-            >
-              <span>{DISASTER_SCENARIOS[disasterScenario]?.icon || '🏙️'}</span>
-              <span>DISASTER: {DISASTER_SCENARIOS[disasterScenario]?.label || 'None'}</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'DISASTER' ? 'rotate-180 text-red-400' : 'text-slate-500'}`} />
-            </button>
-            {openDropdown === 'DISASTER' && (
-              <div className="absolute top-full mt-1.5 left-0 min-w-[200px] bg-slate-950/98 backdrop-blur-xl border border-red-500/40 rounded-xl p-1.5 shadow-2xl z-50 space-y-1">
-                <div className="px-2 py-1 text-[9px] text-slate-500 font-bold uppercase tracking-widest">Select Disaster Type</div>
-                {Object.entries(DISASTER_SCENARIOS).map(([key, sc]) => (
-                  <button
-                    key={key}
-                    onClick={() => { setDisasterScenario(key); setOpenDropdown(null); }}
-                    className={`w-full text-left px-2.5 py-2 rounded-lg text-[10px] font-bold flex items-center space-x-2 transition cursor-pointer ${
-                      disasterScenario === key
-                        ? 'bg-red-500 text-white font-extrabold'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span className="text-sm">{sc.icon}</span>
-                    <div>
-                      <div>{sc.label}</div>
-                      {key !== 'NONE' && (
-                        <div className="text-[8px] opacity-60 font-normal">
-                          {(DISASTER_SCENARIOS[key]?.victims?.length || 0)} victims · AI drones auto-respond
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* STOREYS HUD Dropdown */}
           <div className="relative">
             <button
@@ -2083,7 +1442,7 @@ export const ThreeBuildingSimulation = ({
       <div
         ref={mountRef}
         onDoubleClick={handleCanvasDoubleClick}
-        style={{ width: '100%', height: 'min(85vh, 860px)' }}
+        style={{ width: '100%', height: '580px' }}
         className={`relative block ${
           dragMode === 'PAN' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
         }`}
@@ -3497,32 +2856,25 @@ function createDroneHudBadge(droneId, role, colorHex, battery = 98, floor = 1) {
 
 function createQuadcopterMesh(colorHex, idx, droneId, role, floor = 1, battery = 98) {
   const group = new THREE.Group();
-  const droneColor = new THREE.Color(colorHex);
-  // NOTE: No group.scale here — all geometry is sized correctly in world units
-  //       so lerp-based position animation stays accurate.
 
-  // ═══════════════════════════════════════════════════════════════
-  // 1. OUTER RADAR / HALO RING  (larger, semi-transparent)
-  // ═══════════════════════════════════════════════════════════════
-  const haloGeo = new THREE.TorusGeometry(4.2, 0.18, 16, 48);
+  // 1. High-Visibility Pulsing Colored Halo Ring (Outer Radar Ring)
+  const haloGeo = new THREE.TorusGeometry(3.6, 0.22, 16, 32);
   const haloMat = new THREE.MeshBasicMaterial({
-    color: droneColor,
+    color: new THREE.Color(colorHex),
     transparent: true,
-    opacity: 0.60
+    opacity: 0.85
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
   haloMesh.rotation.x = Math.PI / 2;
   group.add(haloMesh);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 2. VERTICAL BEACON PILLAR + ASCENDING PULSE RING + DIAMOND CAP
-  // ═══════════════════════════════════════════════════════════════
+  // 2. Vertical Tactical Locator Laser Beam Pillar
   const beamHeight = 28.0;
-  const beamGeo = new THREE.CylinderGeometry(0.22, 0.22, beamHeight, 12);
+  const beamGeo = new THREE.CylinderGeometry(0.25, 0.25, beamHeight, 16);
   const beamMat = new THREE.MeshBasicMaterial({
-    color: droneColor,
+    color: new THREE.Color(colorHex),
     transparent: true,
-    opacity: 0.35,
+    opacity: 0.38,
     depthTest: false
   });
   const beamMesh = new THREE.Mesh(beamGeo, beamMat);
@@ -3530,9 +2882,10 @@ function createQuadcopterMesh(colorHex, idx, droneId, role, floor = 1, battery =
   beamMesh.renderOrder = 995;
   group.add(beamMesh);
 
-  const pulseGeo = new THREE.TorusGeometry(0.65, 0.11, 8, 24);
+  // Ascending pulse ring on beacon pillar
+  const pulseGeo = new THREE.TorusGeometry(0.7, 0.12, 8, 24);
   const pulseMat = new THREE.MeshBasicMaterial({
-    color: droneColor,
+    color: new THREE.Color(colorHex),
     transparent: true,
     opacity: 0.85,
     depthTest: false
@@ -3542,217 +2895,188 @@ function createQuadcopterMesh(colorHex, idx, droneId, role, floor = 1, battery =
   pulseRing.renderOrder = 996;
   group.add(pulseRing);
 
-  const diamondGeo = new THREE.OctahedronGeometry(0.9, 0);
-  const diamondMat = new THREE.MeshBasicMaterial({ color: droneColor });
+  // Top diamond locator marker
+  const diamondGeo = new THREE.OctahedronGeometry(0.85, 0);
+  const diamondMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colorHex) });
   const diamond = new THREE.Mesh(diamondGeo, diamondMat);
   diamond.position.y = beamHeight;
   diamond.renderOrder = 997;
   group.add(diamond);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 3. DOWNWARD SENSOR SCAN CONE
-  // ═══════════════════════════════════════════════════════════════
-  const scanConeGeo = new THREE.ConeGeometry(4.8, 7.0, 16, 1, true);
+  // 3. Downward Active Sensor Scanning Light Cone
+  const scanConeGeo = new THREE.ConeGeometry(4.2, 6.5, 16, 1, true);
   const scanConeMat = new THREE.MeshBasicMaterial({
-    color: droneColor,
+    color: new THREE.Color(colorHex),
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.22,
     side: THREE.DoubleSide,
     depthWrite: false
   });
   const scanCone = new THREE.Mesh(scanConeGeo, scanConeMat);
-  scanCone.position.y = -3.5;
+  scanCone.position.y = -3.2;
   group.add(scanCone);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 4. GROUND PING RING
-  // ═══════════════════════════════════════════════════════════════
-  const groundPingGeo = new THREE.RingGeometry(0.9, 4.2, 40);
+  // 4. Ground Scanning Ping Ring
+  const groundPingGeo = new THREE.RingGeometry(0.8, 3.8, 32);
   const groundPingMat = new THREE.MeshBasicMaterial({
-    color: droneColor,
+    color: new THREE.Color(colorHex),
     transparent: true,
-    opacity: 0.50,
+    opacity: 0.55,
     side: THREE.DoubleSide
   });
   const groundPing = new THREE.Mesh(groundPingGeo, groundPingMat);
   groundPing.rotation.x = -Math.PI / 2;
-  groundPing.position.y = -5.5;
+  groundPing.position.y = -5.0;
   group.add(groundPing);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 5. FUSELAGE — flat disk body + raised central pod
-  // ═══════════════════════════════════════════════════════════════
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0x0d1520,
-    roughness: 0.20,
-    metalness: 0.90,
-    envMapIntensity: 1.0
+  // 5. DJI Phantom-Style White/Pearl-Gray Sculpted Fuselage
+  const phantomWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xF1F5F9,
+    roughness: 0.28,
+    metalness: 0.15
+  });
+  const phantomTrimMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colorHex),
+    roughness: 0.35,
+    metalness: 0.2
+  });
+  const darkMetalMat = new THREE.MeshStandardMaterial({
+    color: 0x1E293B,
+    roughness: 0.35,
+    metalness: 0.75
   });
 
-  // Main flat disk
-  const diskGeo = new THREE.CylinderGeometry(2.1, 2.1, 0.45, 20);
-  const diskMesh = new THREE.Mesh(diskGeo, bodyMat);
-  diskMesh.castShadow = true;
-  group.add(diskMesh);
+  // Main upper shell (rounded aerodynamic dome)
+  const bodyGeo = new THREE.SphereGeometry(1.45, 20, 14);
+  bodyGeo.scale(1.3, 0.58, 1.3);
+  const bodyMesh = new THREE.Mesh(bodyGeo, phantomWhiteMat);
+  bodyMesh.position.y = 0.25;
+  bodyMesh.castShadow = true;
+  group.add(bodyMesh);
 
-  // Raised central pod (hexagonal, faceted)
-  const podGeo = new THREE.CylinderGeometry(1.0, 1.25, 0.6, 6);
-  const podMat = new THREE.MeshStandardMaterial({
-    color: 0x111e30,
-    roughness: 0.15,
-    metalness: 0.95
-  });
-  const podMesh = new THREE.Mesh(podGeo, podMat);
-  podMesh.position.y = 0.5;
-  group.add(podMesh);
+  // Lower chassis belly
+  const bellyGeo = new THREE.BoxGeometry(1.9, 0.55, 1.9);
+  const bellyMesh = new THREE.Mesh(bellyGeo, phantomWhiteMat);
+  bellyMesh.position.y = -0.15;
+  group.add(bellyMesh);
 
-  // Neon equatorial rim stripe
-  const rimGeo = new THREE.TorusGeometry(2.1, 0.09, 8, 36);
-  const rimMat = new THREE.MeshBasicMaterial({ color: droneColor });
+  // Colored Tactical Status Stripe / Canopy Accent
+  const rimGeo = new THREE.TorusGeometry(1.72, 0.11, 8, 32);
+  const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colorHex) });
   const rimMesh = new THREE.Mesh(rimGeo, rimMat);
   rimMesh.rotation.x = Math.PI / 2;
-  rimMesh.position.y = 0;
+  rimMesh.position.y = 0.15;
   group.add(rimMesh);
 
-  // Glowing nav dome on top
-  const domeGeo = new THREE.SphereGeometry(0.72, 16, 10);
-  const domeMat = new THREE.MeshStandardMaterial({
-    color: droneColor,
-    emissive: droneColor,
-    emissiveIntensity: 1.2,
-    roughness: 0.1,
-    metalness: 0.3
-  });
-  const domeMesh = new THREE.Mesh(domeGeo, domeMat);
-  domeMesh.position.y = 0.82;
-  group.add(domeMesh);
+  // 6. Tall Phantom Landing Skids (Left & Right Struts + Horizontal Feet)
+  const strutGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.85, 8);
+  const skidFootGeo = new THREE.CylinderGeometry(0.11, 0.11, 3.2, 8);
+  [-1.25, 1.25].forEach((sideZ) => {
+    const legF = new THREE.Mesh(strutGeo, phantomWhiteMat);
+    legF.position.set(0.85, -1.05, sideZ);
+    legF.rotation.x = sideZ > 0 ? 0.12 : -0.12;
+    group.add(legF);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 6. CAMERA GIMBAL hanging below center
-  // ═══════════════════════════════════════════════════════════════
-  const gimbalMat = new THREE.MeshStandardMaterial({ color: 0x1a2535, roughness: 0.4, metalness: 0.8 });
-  const gimbalArm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 6), gimbalMat);
-  gimbalArm.position.y = -0.5;
-  group.add(gimbalArm);
+    const legR = new THREE.Mesh(strutGeo, phantomWhiteMat);
+    legR.position.set(-0.85, -1.05, sideZ);
+    legR.rotation.x = sideZ > 0 ? 0.12 : -0.12;
+    group.add(legR);
 
-  const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.36), gimbalMat);
-  camBody.position.y = -0.82;
-  group.add(camBody);
-
-  const lensMat = new THREE.MeshStandardMaterial({ color: 0x0a0e14, roughness: 0.05, metalness: 0.95 });
-  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.12, 12), lensMat);
-  lens.rotation.x = Math.PI / 2;
-  lens.position.set(0, -0.82, 0.22);
-  group.add(lens);
-
-  // ═══════════════════════════════════════════════════════════════
-  // 7. X-ARMS — 4 diagonal arms, each 6 units long (tip to tip = 12)
-  //    armDist below = 2.9 (half arm length ≈ 3), motors placed at ±2.9
-  // ═══════════════════════════════════════════════════════════════
-  const armMat = new THREE.MeshStandardMaterial({ color: 0x1a2535, roughness: 0.35, metalness: 0.75 });
-  const ARM_HALF = 3.0;   // half-length of each arm from center
-  const ARM_ANGLES = [Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4];
-
-  ARM_ANGLES.forEach(angle => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, ARM_HALF * 2), armMat);
-    arm.rotation.y = angle;
-    arm.castShadow = true;
-    group.add(arm);
-  });
-
-  // ═══════════════════════════════════════════════════════════════
-  // 8. MOTOR PODS + ROTOR GUARDS + SPINNING PROPS
-  // ═══════════════════════════════════════════════════════════════
-  const motorMat = new THREE.MeshStandardMaterial({
-    color: droneColor,
-    emissive: droneColor,
-    emissiveIntensity: 0.9,
-    roughness: 0.2,
-    metalness: 0.7
-  });
-  const propBladeMat = new THREE.MeshStandardMaterial({
-    color: 0xd0d8e8,
-    roughness: 0.4,
-    metalness: 0.3,
-    transparent: true,
-    opacity: 0.88
-  });
-  const guardMat = new THREE.MeshBasicMaterial({ color: droneColor });
-
-  const rotorBlades = [];
-  // Motor tip positions: at ARM_HALF units from center, along each diagonal
-  const SQ2 = ARM_HALF / Math.SQRT2;
-  const motorPositions = [
-    [ SQ2,  SQ2],
-    [-SQ2,  SQ2],
-    [ SQ2, -SQ2],
-    [-SQ2, -SQ2]
-  ];
-
-  motorPositions.forEach(([rx, rz]) => {
-    // Motor can (emissive cylinder)
-    const motorCan = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.52, 10), motorMat);
-    motorCan.position.set(rx, 0.18, rz);
-    group.add(motorCan);
-
-    // Rotor guard ring
-    const guard = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.08, 8, 28), guardMat);
-    guard.rotation.x = Math.PI / 2;
-    guard.position.set(rx, 0.22, rz);
-    group.add(guard);
-
-    // Hub
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.30, 8), bodyMat);
-    hub.position.set(rx, 0.38, rz);
-    group.add(hub);
-
-    // 2-blade prop (longer, thinner)
-    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.045, 0.32), propBladeMat);
-    hub.add(blade1);
-    // second blade perpendicular
-    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.045, 0.32), propBladeMat);
-    blade2.rotation.y = Math.PI / 2;
-    hub.add(blade2);
-
-    rotorBlades.push(hub);
-  });
-
-  // ═══════════════════════════════════════════════════════════════
-  // 9. LANDING GEAR — 4 small legs below body
-  // ═══════════════════════════════════════════════════════════════
-  const gearMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.6 });
-  const legDist = 1.5;
-  const legPositions = [
-    [ legDist,  legDist],
-    [-legDist,  legDist],
-    [ legDist, -legDist],
-    [-legDist, -legDist]
-  ];
-  legPositions.forEach(([lx, lz]) => {
-    // Vertical strut
-    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.75, 6), gearMat);
-    strut.position.set(lx, -0.6, lz);
-    group.add(strut);
-    // Foot pad
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 8), gearMat);
-    foot.position.set(lx, -0.98, lz);
+    const foot = new THREE.Mesh(skidFootGeo, phantomWhiteMat);
+    foot.rotation.z = Math.PI / 2;
+    foot.position.set(0, -1.92, sideZ * 1.08);
     group.add(foot);
   });
 
-  // ═══════════════════════════════════════════════════════════════
-  // 10. DOWNWARD LED SPOTLIGHT  (emits drone-colored pool below)
-  // ═══════════════════════════════════════════════════════════════
-  const ledLight = new THREE.PointLight(droneColor, 0.5, 14);
-  ledLight.position.set(0, -1.0, 0);
-  group.add(ledLight);
+  // 6B. Underbelly 3-Axis Gimbal & Optical/Thermal Camera
+  const gimbalMount = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 0.65), darkMetalMat);
+  gimbalMount.position.set(0.15, -0.58, 0);
+  group.add(gimbalMount);
 
-  // ═══════════════════════════════════════════════════════════════
-  // 11. FLOATING TACTICAL HUD BADGE
-  // ═══════════════════════════════════════════════════════════════
+  const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.75), darkMetalMat);
+  camHousing.position.set(0.25, -0.98, 0);
+  group.add(camHousing);
+
+  const camLens = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.28, 16),
+    new THREE.MeshBasicMaterial({ color: 0x06B6D4 })
+  );
+  camLens.rotation.z = Math.PI / 2;
+  camLens.position.set(0.65, -0.98, 0);
+  group.add(camLens);
+
+  // 7. Sculpted White Phantom X-Frame Arms + Colored Arm Bands
+  const armGeo = new THREE.CylinderGeometry(0.24, 0.28, 5.8, 10);
+  const arm1 = new THREE.Mesh(armGeo, phantomWhiteMat);
+  arm1.rotation.z = Math.PI / 2;
+  arm1.rotation.y = Math.PI / 4;
+  arm1.position.y = 0.15;
+  group.add(arm1);
+
+  const arm2 = new THREE.Mesh(armGeo, phantomWhiteMat);
+  arm2.rotation.z = Math.PI / 2;
+  arm2.rotation.y = -Math.PI / 4;
+  arm2.position.y = 0.15;
+  group.add(arm2);
+
+  // 8. 4 Motor Pods, Glowing Under-Arm Orange/Amber LEDs & Spinning Propellers
+  const ringGeo = new THREE.TorusGeometry(1.45, 0.08, 8, 24);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(colorHex),
+    transparent: true,
+    opacity: 0.75
+  });
+
+  const rotorBlades = [];
+  const armDist = 2.1;
+  const rotorPositions = [
+    [armDist, armDist, true],
+    [-armDist, armDist, false],
+    [armDist, -armDist, true],
+    [-armDist, -armDist, false]
+  ];
+
+  rotorPositions.forEach(([rx, rz, isFront]) => {
+    // Motor pod cylinder
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.52, 12), phantomWhiteMat);
+    pod.position.set(rx, 0.26, rz);
+    group.add(pod);
+
+    // Colored stripe band near motor pod
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.14, 12), phantomTrimMat);
+    band.position.set(rx, 0.24, rz);
+    group.add(band);
+
+    // Glowing orange-amber LED under front arms (green/color under rear)
+    const led = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 8, 8),
+      new THREE.MeshBasicMaterial({ color: isFront ? 0xFF6B00 : 0x10B981 })
+    );
+    led.position.set(rx, -0.02, rz);
+    group.add(led);
+
+    // Rotor guard ring
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(rx, 0.55, rz);
+    group.add(ring);
+
+    // Spinning propeller hub & twin blades
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), darkMetalMat);
+    hub.position.set(rx, 0.58, rz);
+    group.add(hub);
+
+    const bladeGeo = new THREE.BoxGeometry(2.6, 0.04, 0.26);
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xE2E8F0 });
+    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+    hub.add(blade);
+    rotorBlades.push(hub);
+  });
+
+  // 9. Floating 3D Tactical UAV HUD Billboard
   const badgeSprite = createDroneHudBadge(droneId, role, colorHex, battery, floor);
   group.add(badgeSprite);
 
-  // ── Expose animated parts ──
   group.userData = {
     rotors: rotorBlades,
     halo: haloMesh,

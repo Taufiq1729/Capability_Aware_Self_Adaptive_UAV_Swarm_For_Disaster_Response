@@ -116,7 +116,22 @@ class EdgeAnomalyDetector:
         )
         
         self.last_score = anomaly_score
-        
+
+        # Reis & Reis (2025): Compactly supported Cubic B-Spline telemetry reconstruction
+        # Weights [1, 4, 6, 4, 1] / 16 smooth out high-frequency jitter to compute residual RMSE
+        vib_buf = list(self.buffers["motor_vibration"])
+        if len(vib_buf) >= 5:
+            weights = np.array([1.0, 4.0, 6.0, 4.0, 1.0]) / 16.0
+            window = np.array(vib_buf[-5:], dtype=float)
+            bspline_est = float(np.dot(window, weights))
+            bspline_residual = abs(vib_buf[-1] - bspline_est)
+        else:
+            bspline_est = float(vib_buf[-1]) if vib_buf else 0.8
+            bspline_residual = 0.0
+
+        # Conlon et al. (2024): Model Quality Assessment (MQA) observation surprise
+        mqa_surprise = min(1.0, round(0.55 * anomaly_score + 0.45 * min(1.0, bspline_residual / 2.0), 4))
+
         return {
             "drone_id": self.drone_id,
             "anomaly_score": round(anomaly_score, 4),
@@ -124,5 +139,8 @@ class EdgeAnomalyDetector:
             "flagged_channels": flagged_channels,
             "channel_scores": {k: round(v, 3) for k, v in channel_scores.items()},
             "consecutive_anomalies": self.consecutive_anomaly_count,
-            "trigger_deep_assessment": trigger_deep
+            "trigger_deep_assessment": trigger_deep,
+            "bspline_reconstructed": round(bspline_est, 4),
+            "bspline_residual": round(bspline_residual, 4),
+            "mqa_surprise": mqa_surprise
         }

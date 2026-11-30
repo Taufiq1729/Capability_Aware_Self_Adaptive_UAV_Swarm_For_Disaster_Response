@@ -9,7 +9,7 @@ export const MainLayout = () => {
       <Navbar />
       <div className="flex flex-1 relative">
         <Sidebar />
-        <main className="flex-1 p-5 md:p-7 overflow-y-auto max-w-[1680px] mx-auto w-full">
+        <main className="flex-1 p-3 md:p-5 overflow-y-auto max-w-[1800px] mx-auto w-full">
           <Outlet />
         </main>
       </div>

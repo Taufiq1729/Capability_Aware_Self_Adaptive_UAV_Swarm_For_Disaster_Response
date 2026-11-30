@@ -68,20 +68,20 @@ class SwarmManager:
         """
         self.drones.clear()
         
-        # Position nodes strategically across the multistorey building floors
+        # Position nodes at the building perimeter takeoff staging pad so victims are discovered progressively
         floor_positions = [
-            (140.0, 130.0, 1),
-            (360.0, 130.0, 1),
-            (560.0, 140.0, 1),
-            (160.0, 300.0, 2),
-            (380.0, 300.0, 2),
-            (580.0, 310.0, 2),
-            (240.0, 480.0, 3),
-            (520.0, 480.0, 3),
-            (100.0, 200.0, 1),
-            (450.0, 200.0, 2),
-            (300.0, 400.0, 3),
-            (650.0, 400.0, 3)
+            (65.0, 520.0, 1),
+            (105.0, 520.0, 1),
+            (145.0, 520.0, 1),
+            (65.0, 485.0, 2),
+            (105.0, 485.0, 2),
+            (145.0, 485.0, 2),
+            (185.0, 520.0, 3),
+            (225.0, 520.0, 3),
+            (185.0, 485.0, 1),
+            (225.0, 485.0, 2),
+            (265.0, 520.0, 3),
+            (265.0, 485.0, 3)
         ]
 
         for i in range(self.num_drones):
@@ -139,12 +139,11 @@ class SwarmManager:
         Every drone starts with a search task, ensuring uniform battery consumption at start.
         """
         self.tasks.clear()
-        task_types = ["SEARCH", "VICTIM_DETECTION", "SEARCH", "SEARCH", "VICTIM_DETECTION", "SEARCH"]
         
         for idx, (did, drone) in enumerate(self.drones.items()):
             # Find closest room to drone
             room = self.env.rooms[idx % len(self.env.rooms)]
-            task_type = task_types[idx % len(task_types)]
+            task_type = "SEARCH"
             
             tsk = {
                 "taskId": f"TSK-{101 + idx}",
@@ -233,9 +232,48 @@ class SwarmManager:
         comm_healths = {}
         drone_floors = {}
 
-        for did, drone in self.drones.items():
+        all_victims_found = len(self.env.victims) > 0 and all(v.get("detected", False) for v in self.env.victims)
+        drone_list = list(self.drones.keys())
+        for d_idx, (did, drone) in enumerate(self.drones.items()):
             # Local smoke density at drone location
             smoke_val = self.env.get_smoke_density_at(drone.x, drone.y)
+
+            # Once all victims are identified, recall remaining active drones to takeoff pad
+            if all_victims_found and drone.current_role != "Return to Home / Land":
+                drone.current_role = "Return to Home / Land"
+                drone.adaptation_reason = "All victims identified: Returning to takeoff location."
+            elif not all_victims_found and drone.current_role in ["Search and exploration", "Victim detection"]:
+                # Assign each drone an individual undetected victim (extra drones continue distinct room patrol)
+                undetected = [v for v in self.env.victims if not v.get("detected", False)]
+                if undetected and d_idx < len(undetected):
+                    target_v = undetected[d_idx]
+                    drone.set_target(float(target_v["x"]), float(target_v["y"]), tz=float(target_v.get("floor", 1) * 7.0))
+
+            # Continuous autonomous disaster wear:
+            # As drones operate in disaster smoke/debris, spontaneous component degradation
+            # can occur without manual injection, triggering Stage 2-5 deep assessment & role switching.
+            if (
+                self.step_count >= 10
+                and self.step_count % 14 == 0
+                and not drone.telemetry_gen.injected_faults
+                and drone.current_role == "Search and exploration"
+                and random.random() < (0.28 + smoke_val * 0.25)
+            ):
+                comp, ftype = random.choice([
+                    ("rgb_camera", "hardware_failure"),
+                    ("thermal_camera", "sensor_drift"),
+                    ("lidar", "hardware_failure"),
+                    ("comm_radio", "packet_corruption"),
+                ])
+                drone.telemetry_gen.inject_fault(comp, ftype, severity=0.88, gradual=False)
+                self.recent_events.append({
+                    "eventType": "AUTONOMOUS_FAULT_DETECTED",
+                    "droneId": did,
+                    "component": comp,
+                    "faultType": ftype,
+                    "timestamp": round(self.sim_time, 1),
+                    "message": f"Autonomous wear: {did} experienced {ftype} on {comp} during disaster sweep."
+                })
             
             # Physical motion
             drone.update_motion(dt=dt, world_width=self.env.width, world_height=self.env.height)
@@ -249,53 +287,55 @@ class SwarmManager:
             comm_healths[did] = drone.latest_capabilities.get("c_Communication", 1.0)
             drone_floors[did] = drone.current_floor
 
-            # Sensor coverage marking on environment grid
-            drone_fov = 70.0 * drone.latest_capabilities.get("c_LiDAR", 1.0)
-            self.env.mark_coverage(drone.x, drone.y, fov_radius=max(35.0, drone_fov))
+            # Sensor coverage marking & victim detection only during active flight (dt > 0)
+            if dt > 0.0:
+                drone_fov = 70.0 * drone.latest_capabilities.get("c_LiDAR", 1.0)
+                self.env.mark_coverage(drone.x, drone.y, fov_radius=max(35.0, drone_fov))
 
-            # Check for victim detection in FOV & Automated START Triage
-            for victim in self.env.victims:
-                if not victim["detected"]:
-                    dist = math.hypot(drone.x - victim["x"], drone.y - victim["y"])
-                    # Check sensory capability
-                    rgb_cap = drone.latest_capabilities.get("c_RGB", 1.0)
-                    thm_cap = drone.latest_capabilities.get("c_Thermal", 1.0)
-                    
-                    if dist <= 65.0 and (rgb_cap >= 0.50 or thm_cap >= 0.55):
-                        victim["detected"] = True
-                        victim["detected_by"] = did
-                        victim["detected_at_step"] = self.step_count
-                        victim["detection_modality"] = "THERMAL_FLIR" if thm_cap > rgb_cap else "RGB_VISION"
-                        victim["triage_step"] = self.step_count
-                        
-                        t_tag = victim.get("triage_tag", "RED")
-                        self.recent_events.append({
-                            "eventType": "VICTIM_LOCATED",
-                            "victimId": victim["id"],
-                            "droneId": did,
-                            "triageTag": t_tag,
-                            "vitalSummary": f"Temp {victim.get('vital_temp_c', 37.0)}°C, Pulse {victim.get('pulse_bpm', 80)} BPM",
-                            "location": {"x": victim["x"], "y": victim["y"], "floor": victim["floor"]},
-                            "modality": victim["detection_modality"],
-                            "timestamp": round(self.sim_time, 1)
-                        })
-
-                        # Automated Emergency First-Aid / Radio Beacon Drop for Immediate (RED/YELLOW) Survivors
-                        if t_tag in ["RED", "YELLOW"] and victim.get("payload_status") != "DELIVERED":
-                            mob_cap = drone.latest_capabilities.get("c_Mobility", 1.0)
-                            if mob_cap >= 0.35:
-                                victim["payload_status"] = "DELIVERED"
-                                victim["payload_delivered_by"] = did
-                                victim["payload_delivered_at_step"] = self.step_count
+                # Check for victim detection in FOV & Automated START Triage
+                if self.step_count >= 3:
+                    for victim in self.env.victims:
+                        if not victim["detected"]:
+                            dist = math.hypot(drone.x - victim["x"], drone.y - victim["y"])
+                            # Check sensory capability
+                            rgb_cap = drone.latest_capabilities.get("c_RGB", 1.0)
+                            thm_cap = drone.latest_capabilities.get("c_Thermal", 1.0)
+                            
+                            if dist <= 45.0 and (rgb_cap >= 0.50 or thm_cap >= 0.55):
+                                victim["detected"] = True
+                                victim["detected_by"] = did
+                                victim["detected_at_step"] = self.step_count
+                                victim["detection_modality"] = "THERMAL_FLIR" if thm_cap > rgb_cap else "RGB_VISION"
+                                victim["triage_step"] = self.step_count
+                                
+                                t_tag = victim.get("triage_tag", "RED")
                                 self.recent_events.append({
-                                    "eventType": "EMERGENCY_PAYLOAD_DELIVERED",
+                                    "eventType": "VICTIM_LOCATED",
                                     "victimId": victim["id"],
                                     "droneId": did,
                                     "triageTag": t_tag,
+                                    "vitalSummary": f"Temp {victim.get('vital_temp_c', 37.0)}°C, Pulse {victim.get('pulse_bpm', 80)} BPM",
                                     "location": {"x": victim["x"], "y": victim["y"], "floor": victim["floor"]},
-                                    "message": f"UAV {did} deployed emergency medical beacon kit to {t_tag} survivor ({victim['name']}).",
+                                    "modality": victim["detection_modality"],
                                     "timestamp": round(self.sim_time, 1)
                                 })
+
+                                # Automated Emergency First-Aid / Radio Beacon Drop for Immediate (RED/YELLOW) Survivors
+                                if t_tag in ["RED", "YELLOW"] and victim.get("payload_status") != "DELIVERED":
+                                    mob_cap = drone.latest_capabilities.get("c_Mobility", 1.0)
+                                    if mob_cap >= 0.35:
+                                        victim["payload_status"] = "DELIVERED"
+                                        victim["payload_delivered_by"] = did
+                                        victim["payload_delivered_at_step"] = self.step_count
+                                        self.recent_events.append({
+                                            "eventType": "EMERGENCY_PAYLOAD_DELIVERED",
+                                            "victimId": victim["id"],
+                                            "droneId": did,
+                                            "triageTag": t_tag,
+                                            "location": {"x": victim["x"], "y": victim["y"], "floor": victim["floor"]},
+                                            "message": f"UAV {did} deployed emergency medical beacon kit to {t_tag} survivor ({victim['name']}).",
+                                            "timestamp": round(self.sim_time, 1)
+                                        })
 
             # 2. Check for Role Adaptation & Task Reassignment Need
             if state["role_changed"]:
