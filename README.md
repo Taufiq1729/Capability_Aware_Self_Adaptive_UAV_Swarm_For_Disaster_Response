@@ -1,10 +1,10 @@
 # SAFE-SWARM: Confidence-Aware Self-Adaptive UAV Swarm for Disaster Response
 
-An academic-grade, full-stack autonomous multi-agent research platform demonstrating how a decentralized swarm of Unmanned Aerial Vehicles (UAVs) achieves mission continuity in GPS-denied, multi-storey disaster environments when individual drones experience physical sensor failures, battery depletion, environmental smoke obscuration, or RF communication partitions.
+An academic-grade, full-stack autonomous multi-agent research platform demonstrating how a decentralized swarm of Unmanned Aerial Vehicles (UAVs) maintains mission continuity inside GPS-denied, multi-storey disaster buildings when individual drones encounter sensor failures, motor wear, battery depletion, environmental smoke obscuration, or RF communication partitions.
 
-![Aesthetic: Dark Tactical Cyber](https://img.shields.io/badge/Aesthetic-Dark%20Tactical%20Cyber-06b6d4?style=flat-square)
-![Stack: MERN + Python FastAPI](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10b981?style=flat-square)
-![P2P Mesh: NetworkX](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-a855f7?style=flat-square)
+![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
+![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
+![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
 ![Unit Tests: 13/13 Passing](https://img.shields.io/badge/Unit%20Tests-13%2F13%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
@@ -12,207 +12,207 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 
 ## 1. System Architecture & 7-Stage Edge Pipeline
 
-Each autonomous UAV executes an onboard 5-stage edge intelligence pipeline and coordinates over an ad-hoc Peer-to-Peer (P2P) wireless mesh without relying on any centralized ground control station or central broker:
+Each autonomous UAV executes a 5-stage local edge intelligence pipeline onboard and coordinates across an ad-hoc Peer-to-Peer (P2P) wireless mesh without any centralized ground control station or central task broker:
 
-```
+```text
 +---------------------------------------------------------------------------------------------------+
 |                                        UAV AGENT (EDGE NODE)                                      |
 |                                                                                                   |
-|  [Stage 01: 12-Dimensional Multimodal Telemetry Generation]                                       |
-|        │ (Motor RPM, Battery V/SoC, Camera FPS, Thermal Drift, LiDAR, GNSS, RF RSSI, IMU, etc.)  |
+|  [Stage 01: Multimodal Telemetry & Role-Aware Energy / Wear Dynamics]                             |
+|        │ (Motor vibration/temp, 6S LiPo V/SoC, RGB FPS, FLIR NETD, LiDAR, GNSS, RF RSSI, CPU)     |
 |        ▼                                                                                          |
-|  [Stage 02: Lightweight Edge Anomaly Detection (Statistical Z-Scores & Rolling Baselines)]        |
-|        │ (Low-latency sliding window screening; triggers deep diagnostics upon anomaly flag)     |
+|  [Stage 02: Lightweight Edge Anomaly Detection (Rolling Z-Score & Channel Limits)]                |
+|        │ (Low-latency 15-step rolling envelope screening; triggers deep diagnosis on flag)         |
 |        ▼                                                                                          |
-|  [Stage 03: Deeper Fault Assessment & Environmental Disambiguation (PyTorch 1D-CNN)]             |
-|        │ (Disambiguates environmental smoke/dust from internal hardware breakdown; Bayesian Conf) |
+|  [Stage 03: Deep Fault Diagnosis & Smoke Disambiguation (PyTorch SwarmHealthNet-v2)]              |
+|        │ (Separates atmospheric smoke occlusion from physical hardware faults + Confidence Γ_i)    |
 |        ▼                                                                                          |
-|  [Stage 04: Decoupled Capability Estimation Vector [c_RGB ... c_Compute] + Diagnostic Conf (Γ_i)] |
-|        │ (Confidence Γ_i is decoupled from raw capability level c_k)                              |
+|  [Stage 04: 8D Capability Vector [c_RGB ... c_Compute] + Latched Operational Status]              |
+|        │ (Decouples diagnostic confidence Γ_i from raw capability magnitudes; anti-flicker latch) |
 |        ▼                                                                                          |
-|  [Stage 05: Safety-Constrained Autonomous Role Selection & Non-Compensable Hard Gating]           |
-|        │ (Enforces safety constraints; shifts failing drones to Communication Relay)              |
+|  [Stage 05: Safety-Constrained Adaptive Role Selector & Cooldown Hysteresis]                      |
+|        │ (Non-compensable hard gates across 5 roles + 12-step cooldown + RTL safety floor)        |
 +---------------------------------------------------------------------------------------------------+
          │                                               ▲
-         ▼ (Role adapted / Task surrendered)             │ (Distributed bids submitted)
+         ▼ (Task surrendered / Role adapted)             │ (1-hop peer bids evaluated)
 +---------------------------------------------------------------------------------------------------+
-|               Stage 06: Peer-to-Peer Communication Mesh (NetworkX Spatial Graph)                  |
-|               Stage 07: Decentralized Task Auction (Confidence-Aware Bidding Engine)              |
-|                               (Zero-Central-Gateway Consensus)                                    |
+|               Stage 06: 3D Stairwell-Aware P2P Communication Mesh (NetworkX Graph)                |
+|               Stage 07: Decentralized Confidence-Aware Task Auction & Frontier Dispersion         |
 +---------------------------------------------------------------------------------------------------+
 ```
 
-### The 7 Core Architectural Stages
+### The 7 Architectural Stages
 
-1. **Stage 01: 12-Dimensional Multimodal Telemetry Generation**  
-   Simulates realistic physical sensor metrics: motor vibration and temperature, battery terminal voltage and state-of-charge (SoC), optical camera framerate and sharpness, thermal NETD and temperature drift, LiDAR point return rate, GNSS HDOP and satellite count, RF link RSSI and packet loss, and CPU compute load.
+1. **Stage 01 — Multimodal Telemetry, Role Energy & Stochastic Wear (`app/telemetry/generator.py`, `app/agents/swarm_manager.py`)**  
+   Generates continuous telemetry across propulsion, 6S LiPo battery, RGB optical camera, radiometric thermal FLIR, LiDAR, GNSS/localization, RF transceiver, and edge compute.
+   - **Role-Aware Power Physics:** Base power draw varies by active role (`Search and exploration`: `0.35`, `Victim detection`: `0.32`, `Mapping and reconnaissance`: `0.24`, `Communication relay`: `0.10`, `Return to Home / Land`: `0.05`), scaled by `0.35` per simulation step (so search consumes `~0.12%/step` while eco-hover relay consumes `~0.035%/step`) plus a motor-damage current multiplier.
+   - **Randomized Autonomous Wear:** During search sweeps, an unseeded random scheduler (`_wear_rng`) introduces realistic wear on a randomly selected eligible UAV at randomized intervals (`14–32` steps) rather than sequentially.
 
-2. **Stage 02: Lightweight Edge Anomaly Detection**  
-   Runs continuous statistical limit-checking and rolling Z-score anomaly detectors directly on the micro-controller edge to catch both sudden spikes and gradual degradation without overburdening onboard compute.
+2. **Stage 02 — Lightweight Edge Anomaly Detection (`app/edge_ai/anomaly_detector.py`)**  
+   Monitors `15`-step rolling baselines across 9 telemetry channels (`motor_vibration`, `motor_temp`, `battery_voltage`, `rgb_fps`, `thermal_netd`, `lidar_noise`, `gps_hdop`, `comm_rssi`, `compute_load`) using nominal limits and statistical Z-scores (`anomaly_threshold = 0.55`). Only persistent or severe anomalies wake Stage 3 inference.
 
-3. **Stage 03: Deeper Fault Assessment & Environmental Disambiguation**  
-   Executes PyTorch 1D-CNN deep diagnostic inference (`SwarmHealthNet-v2`). Crucially disambiguates external environmental obscuration (atmospheric smoke, dust, structural debris) from physical hardware breakdown (optical sensor degradation, actuator seizure, thermal sensor drift) and yields a Bayesian diagnostic confidence ($\Gamma_i \in [0, 1]$).
+3. **Stage 03 — Deep Fault Diagnosis & Environmental Disambiguation (`app/edge_ai/fault_diagnoser.py`, `app/edge_ai/torch_health_model.py`)**  
+   Runs `SwarmHealthNet` (`PyTorch-SwarmHealthNet-v2`), a multi-head MLP (`12 -> 64 -> 32` backbone) outputting:
+   - Per-component health scores across 7 subsystems (`rgb_camera`, `thermal_camera`, `lidar`, `motor`, `battery`, `gps`, `comm_radio`),
+   - A scalar **Diagnostic Confidence** score ($\Gamma_i \in [0, 1]$),
+   - A 3-class severity head (`NOMINAL`, `MODERATE`, `CRITICAL`).
+   Crucially distinguishes **external atmospheric smoke occlusion** (camera undamaged, FLIR still valid) from **intrinsic hardware failure** (e.g., `0 FPS` dead optical pipeline).
 
-4. **Stage 04: Decoupled Capability Estimation Vector**  
-   Computes an 8-dimensional normalized capability vector:
-   $$\mathbf{c} = [c_{\text{RGB}}, c_{\text{Thermal}}, c_{\text{LiDAR}}, c_{\text{Comm}}, c_{\text{Mobility}}, c_{\text{Loc}}, c_{\text{Energy}}, c_{\text{Compute}}] \in [0, 1]^8$$
-   The diagnostic confidence $\Gamma_i$ is explicitly decoupled from capability levels (e.g., high confidence that a sensor has completely failed: $c_{\text{RGB}} = 0.00$, $\Gamma_i = 0.94$).
+4. **Stage 04 — Decoupled 8D Capability Vector & Latched Status (`app/edge_ai/capability_estimator.py`, `app/agents/uav_agent.py`)**  
+   Produces a normalized 8-dimensional capability vector:
+   $$\mathbf{c} = [c_{\text{RGB}}, c_{\text{Thermal}}, c_{\text{LiDAR}}, c_{\text{Communication}}, c_{\text{Mobility}}, c_{\text{Localization}}, c_{\text{Energy}}, c_{\text{Compute}}] \in [0, 1]^8$$
+   Diagnostic confidence $\Gamma_i$ is mathematically decoupled from capability levels (e.g., 95% confidence that RGB hardware failed gives $c_{\text{RGB}} = 0.0$ with $\Gamma_i = 0.95$). `UAVAgent` also applies monotonic `status_latched` (`HEALTHY` $\rightarrow$ `DEGRADED` $\rightarrow$ `CRITICAL` until faults are explicitly cleared) to prevent UI/state flickering.
 
-5. **Stage 05: Safety-Constrained Adaptive Role Selection & Energy Dynamics**  
-   Enforces non-compensable hard constraints (e.g., optical search requires $c_{\text{RGB}} \ge 0.50$ or $c_{\text{Thermal}} \ge 0.55$). Drones with failed optics autonomously transition to **Communication Relay** to bridge the wireless mesh, or return to launch (RTL) if battery drops below safety thresholds ($< 18\%$).  
-   - **Baseline Drain**: All drones start in Search mode drawing a uniform **$0.35\%/\text{s}$**.
-   - **Eco-Relay Drain**: Drones adapting to Communication Relay enter an eco-hover state drawing only **$0.10\%/\text{s}$** (over 3.5× energy reduction).
+5. **Stage 05 — Safety-Constrained Role Selection (`app/adaptation/role_selector.py`)**  
+   Enforces **non-compensable hard gates** across 5 roles (`Search and exploration`, `Victim detection`, `Mapping and reconnaissance`, `Communication relay`, `Return to Home / Land`). High scores in unaffected sensors never mask a dead mandatory sensor, low diagnostic confidence ($\Gamma_i < 0.60$), or emergency battery/radio states (`battery < 18%`, `c_Mobility < 0.22`, or `c_Communication < 0.55`). A `role_cooldown_steps = 12` hysteresis dampens non-emergency oscillation while tracking `LOA-1` to `LOA-4` autonomy levels.
 
-6. **Stage 06: Peer-to-Peer Communication Mesh (NetworkX Dynamic Graph)**  
-   Models ad-hoc spatial communication networks without central base stations. Dynamically calculates Euclidean distance attenuation, link packet loss probabilities, graph connectivity, triadic clustering coefficients, and betweenness centrality to prove that Relay UAVs bridge isolated search clusters.
+6. **Stage 06 — 3D Stairwell-Aware P2P Mesh (`app/communication/p2p_mesh.py`)**  
+   Models ad-hoc connectivity as a dynamic `NetworkX` graph with 3D floor-separation physics:
+   - **Concrete Floor Slab Attenuation:** Cross-floor links attenuate sharply (`min(55.0, base_range * (0.22 ** floor_diff))`).
+   - **Stairwell Waveguide Propagation:** Drones positioned near the stairwell shaft (`(390, 310)`, radius `85`) preserve `0.95 * base_range` vertically across storeys, motivating relay stationing.
+   - Computes packet loss, connected components/network partitions, clustering coefficient, and betweenness centrality.
 
-7. **Stage 07: Decentralized Task Auction Consensus**  
-   Executes atomic task handovers using a distributed confidence-weighted bidding formula:
-   $$\text{Bid}(i, k) = 0.35 \cdot C_k + 0.25 \cdot \Gamma_i + 0.15 \cdot H_i + 0.15 \cdot \left(1 - \frac{d}{R}\right) + 0.10 \cdot B_i$$
-   Connected 1-hop peers evaluate sensor capability ($C_k$), diagnostic confidence ($\Gamma_i$), operational health ($H_i$), proximity ($d/R$), and battery reserves ($B_i$) to elect the consensus winner with zero central coordination.
-
----
-
-## 2. Interactive Application Interfaces
-
-### 1. Tactical Swarm Map & 3D Multi-Storey Arena (`/simulation`)
-- **Configurable 3D Structural Architecture**: Select between **2-Floor (Bungalow)**, **3-Floor (Townhouse)**, and **5-Floor (Multi-Storey Complex)** disaster buildings.
-- **Compact Tactical Header HUD**: Controls for Run Swarm, Simulation Rate ($0.5\times \dots 5.0\times$), Mesh Coverage %, Storeys floor selector cutaway, Rooms zoom selector, Fleet size ($2 \dots 12$ drones), and Building Complexity.
-- **High-Visibility White FPV Viewport**: Picture-in-Picture on-screen frame in the bottom-right featuring a crisp white border, white header, pure white WebGL rendering pass, and an automated **tactical chase camera** trailing behind the active UAV to track banking, rotations, and movement across rooms.
-- **Physical Building Fidelity**: Room-by-room layouts (Living Room, Kitchen, Master Suite, Bed 2, Balconies, Corridors, Stairwells), trapped survivors with thermal/optical signatures, flight trajectory lines, and downward sensor scanning cones.
-
-### 2. Decentralized P2P Mesh & Autonomous Reallocation (`/coordination`)
-- **Interactive Spatial Mesh Graph**: Live NetworkX topology rendering with dynamic packet loss indicators, triadic clustering coefficients, and betweenness centrality halos for bridge relay nodes.
-- **Autonomous Reallocation Walkthrough**: Click *"Simulate Camera Failure & Handover"* to observe the 5-stage consensus state machine:
-  1. Optical hardware breakdown ($0\text{ FPS}$) injected on `UAV-Alpha`.
-  2. 1D-CNN deep fault diagnosis isolates sensor failure ($\Gamma_i = 94\%$).
-  3. Non-compensable constraint gating bars search role; `UAV-Alpha` autonomously re-roles to Communication Relay.
-  4. 1-Hop peers submit bids via the mathematical scoring formula.
-  5. Winning peer `UAV-Beta` acquires `TSK-101`; `UAV-Alpha` takes a new backbone relay task.
-- **On-Demand Task Auctions**: Trigger an instant consensus bidding round on any task in the registry.
-- **Interactive Bid Scoring Sandbox**: Draggable sliders for $C_k$, $\Gamma_i$, $H_i$, distance $d$, and battery $B_i$ to verify the auction equation in real time.
-- **Ad-Hoc Network Partition Simulator**: Toggle transmission range ($240\text{m} \leftrightarrow 110\text{m}$) to simulate severed inter-floor links and observe disconnected cluster resolution via bridge nodes.
-- **Live Handover Chain of Custody**: Audit flowboard tracking the complete lineage of reallocated tasks.
-
-### 3. Empirical Research Benchmark & Analytics (`/analytics`)
-- **4 Comparative Paradigms**:
-  - **Baseline A (Fixed Roles)**: Static search and relay assignments without adaptation.
-  - **Baseline B (Anomaly Only)**: Reallocates upon simple threshold breaches without fault classification.
-  - **Baseline C (Basic Adaptation)**: Heuristic role switching without decoupling confidence from capability.
-  - **Paradigm D (Proposed SAFE-SWARM)**: Full 7-stage confidence-aware edge intelligence pipeline.
-- **4 Scenario Presets**: Standard Urban Search, Dense Smoke Obscuration, Severe Mesh Partitioning, Massive Swarm Scaling.
-- **4 Comparative Visualizations**:
-  - Diagnostic Precision, Recall & F1
-  - Mission Completion & Victim Recovery Rates
-  - Decision & Reallocation Latency (ms)
-  - Battery Draw & Operational Efficiency
-- **10-Metric Performance Table**: Statistical significance indicators ($p < 0.001$), confidence intervals, and 1-click **CSV** and **JSON** exports.
-- **Statistical Defense Guide**: Theoretical proofs and academic Q&A for committee presentations.
-
-### 4. Fault Injection & Edge AI (`/faults`)
-- **Hardware Failure Suite**: Inject failures on RGB Camera, Thermal FLIR, LiDAR, Motor/Actuator, Battery, GNSS, IMU, or RF Transceiver.
-- **Smoke Obscuration Simulator**: Control atmospheric smoke density to prove that Stage 3 correctly distinguishes environmental interference from component hardware failure.
-
-### 5. Fleet Telemetry & Mission Overview (`/` and `/fleet`)
-- Real-time fleet KPI tiles, role distribution metrics, battery curves, and detailed UAV telemetry dossiers.
+7. **Stage 07 — Decentralized Task Auction & Multi-Agent Frontier Dispersion (`app/coordination/auction_engine.py`, `app/environment/disaster_env.py`)**  
+   - **Distributed Auctions:** Eligible neighbors (passing hard gates on battery $\ge 20\%$, mobility $\ge 0.35$, non-`CRITICAL` status, and required subsystem thresholds) compete on relinquished tasks via:
+     $$\text{Bid}(i, k) = 0.35 \cdot c_{\text{req}} + 0.25 \cdot \Gamma_i + 0.15 \cdot H_i + 0.15 \cdot \left(1 - \frac{d}{R}\right) + 0.10 \cdot B_i$$
+   - **Frontier Coverage Dispersion:** Healthy exploration UAVs use `get_next_frontier_target()` with sector assignment and inter-drone repulsion to spread into unvisited rooms across floors and triage trapped victims (`RED` / `YELLOW` / `GREEN`) before recalling at $\ge 88\%$ coverage with all victims located.
 
 ---
 
-## 3. Technology Stack
+## 2. Three-Tier Codebase Structure
+
+```text
+Drone_SEC/
+├── simulation-service/          # Python FastAPI + PyTorch + NetworkX + PettingZoo engine (Port 8000)
+│   ├── app/
+│   │   ├── adaptation/          # Safety-constrained role selector (Stage 5)
+│   │   ├── agents/              # UAVAgent edge loop & SwarmManager orchestration
+│   │   ├── api/                 # FastAPI REST endpoints consumed by Node.js bridge
+│   │   ├── communication/       # NetworkX 3D floor/stairwell P2P mesh (Stage 6)
+│   │   ├── coordination/        # Distributed auction engine (Stage 7)
+│   │   ├── edge_ai/             # Anomaly detector, PyTorch SwarmHealthNet, diagnoser, capability estimator
+│   │   ├── environment/         # DisasterEnvironment (LOW/MEDIUM/HIGH buildings) & PettingZoo wrapper
+│   │   ├── experiments/         # 4-baseline research benchmark evaluator
+│   │   └── telemetry/           # Multimodal telemetry & role-based drain simulator (Stage 1)
+│   └── tests/                   # Core AI unit tests (13 tests)
+├── backend/                     # Node.js Express + Socket.IO + MongoDB gateway (Port 5001)
+│   ├── config/db.js             # MongoDB connection with automatic in-memory fallback
+│   ├── controllers/ & routes/   # REST APIs: /api/simulation, /api/drones, /api/faults, /api/coordination, /api/analytics
+│   ├── models/                  # Mongoose schemas (Drone, Mission, FaultEvent, CoordinationEvent, Experiment, Task)
+│   └── services/                # pythonClient.js & simulationBridge.js (live Socket.IO broadcaster)
+├── frontend/                    # React 18 + Vite + Three.js + Recharts + Tailwind CSS (Port 5173)
+│   └── src/
+│       ├── context/             # SwarmContext (WebSocket + REST state sync)
+│       ├── pages/               # LandingPage, LiveSimulationPage, EdgeAILabPage, CoordinationPage, AnalyticsPage, AboutPage
+│       ├── simulation/          # ThreeBuildingSimulation.jsx (3D cutaway + Chase Cam) & CanvasSimulation.jsx (2D Map)
+│       └── utils/               # droneDiagnostics.js (degraded subsystem breakdown)
+└── docs/                        # architecture.md, api-documentation.md, research-methodology.md
+```
+
+---
+
+## 3. Interactive Application Interfaces
+
+1. **Swarm Arena (`/simulation`)**
+   - **Dual Synchronized Engines:** Switch between **3D View** (`ThreeBuildingSimulation.jsx` with interactive 3D orbit/rotation and storey cutaway) and **2D Map** (`CanvasSimulation.jsx` room-by-room floor plan & coverage overlay).
+   - **Multi-Storey Building Presets:** `LOW` (**2-Floor House**), `MEDIUM` (**3-Floor Clinic**), and `HIGH` (**5-Floor Complex**) featuring walls, doorways, stairwells, smoke zones, and START-triaged victims (`RED`, `YELLOW`, `GREEN`).
+   - **Resizable Chase Camera (`S` / `M` / `L` / `XL`):** Third-person Picture-in-Picture viewport tracking the selected UAV with `THREE.Raycaster` wall/slab occlusion clamping so walls never block or clip through the camera view.
+   - **Inspector & Fleet Health Table:** Fixed-height stable layout showing B-Spline telemetry smoothing, 8-bar capability vector with decoupled diagnostic confidence, Edge Decision Log, and a **Fleet Table** highlighting exact degraded components per UAV.
+
+2. **Edge AI Lab (`/edge-lab`, with `/fleet` & `/faults` redirects)**
+   - Inject sudden or gradual faults (`rgb_camera`, `thermal_camera`, `lidar`, `motor`, `battery`, `gps`, `comm_radio`), clear faults, vary smoke density, and inspect detailed subsystem telemetry dossiers.
+
+3. **P2P Mesh & Coordination (`/coordination`)**
+   - Live `NetworkX` communication graph highlighting packet loss, network partitions, clustering coefficient, and relay betweenness centrality, alongside auction handover logs and an interactive bid-scoring sandbox.
+
+4. **Research Benchmarks (`/analytics`)**
+   - Compares 4 paradigms across 9 evaluation metrics (`Precision/Recall/F1`, `False Alarm Rate`, $T_{\text{detect}}$, $T_{\text{adapt}}$, `Victim Detection Rate`, `Area Coverage Efficiency`, `Task Recovery Rate`, `Cumulative Energy (J)`, `Communication Overhead`) with CSV/JSON exports:
+     - `A_FIXED_ROLES`
+     - `B_ANOMALY_ONLY`
+     - `C_BASIC_ADAPTATION`
+     - `D_PROPOSED_CONFIDENCE_AWARE`
+
+5. **Architecture Guide (`/about`) & Landing (`/`)**
+   - Concise light-themed walkthrough of mission steps, UAV roles, failure-adaptation mechanics, and system architecture.
+
+---
+
+## 4. Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| **Frontend UI** | React 18, Vite, Three.js, Tailwind CSS (Dark Tactical Cyber Theme), Recharts, Lucide React, Socket.IO Client, Axios |
-| **Backend Gateway** | Node.js, Express.js, Socket.IO, MongoDB & Mongoose (with in-memory fallback), Helmet, CORS |
-| **Simulation & Edge AI** | Python 3.11+, FastAPI, Uvicorn, PyTorch (1D-CNN `SwarmHealthNet-v2`), NetworkX, NumPy, Pandas, Scikit-learn, Pydantic |
+| **Frontend UI** | React 18, Vite 6, Three.js, Tailwind CSS (Clean Light Theme), Recharts, Framer Motion, Lucide React, Socket.IO Client, Axios |
+| **Backend Gateway** | Node.js, Express, Socket.IO, MongoDB & Mongoose (with automatic in-memory fallback), Helmet, CORS, Zod, `express-rate-limit` |
+| **Simulation & Edge AI** | Python 3, FastAPI, Uvicorn, PyTorch (`SwarmHealthNet-v2`), NetworkX, PettingZoo, NumPy, Pandas, Scikit-learn, Pydantic |
 
 ---
 
-## 4. Quickstart & Local Execution
+## 5. Quickstart & Local Execution
 
 ### Prerequisites
-- **Node.js** v18+ and npm
-- **Python** 3.11+
-- **MongoDB** (optional; in-memory fallback operates automatically if MongoDB is not running locally)
+- **Node.js** v18+ and `npm`
+- **Python** 3.11+ (with dependencies from `simulation-service/requirements.txt`, plus `torch` if running PyTorch inference)
+- **MongoDB** (optional; `backend/config/db.js` automatically activates an in-memory store fallback if MongoDB is not running on `27017`)
 
----
+### Manual Service Startup (macOS / Linux / Windows)
 
-### Option A: One-Click Launch (Recommended for Windows)
-
-Run the included PowerShell launch script from the root directory:
-```powershell
-.\start_all.ps1
-```
-*(Or double-click `start_all.bat`). This opens three dedicated terminal windows for the Python AI Engine, Node.js Gateway, and React Vite Frontend.*
-
-Once launched, access:
-- **Web Dashboard**: [http://localhost:5173](http://localhost:5173)
-- **Node.js Gateway**: [http://localhost:5001/api/health](http://localhost:5001/api/health)
-- **Python AI Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
-
-### Option B: Manual Service Startup
-
-#### 1. Start Python Simulation Microservice
+#### 1. Python Simulation & Edge AI Service (`:8000`)
 ```bash
 cd simulation-service
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python3 -m venv venv
+source venv/bin/activate   # Windows: .\venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-#### 2. Start Node.js Express Backend & WebSocket Gateway
+#### 2. Node.js Express & Socket.IO Gateway (`:5001`)
 ```bash
 cd backend
 npm install
 node server.js
-# Running on http://localhost:5001
 ```
 
-#### 3. Start React Vite Frontend
+#### 3. React Vite Frontend (`:5173`)
 ```bash
 cd frontend
 npm install
 npm run dev
-# Running on http://localhost:5173
 ```
+
+Once running, open:
+- **Web Dashboard:** [http://localhost:5173](http://localhost:5173)
+- **Backend Health Check:** [http://localhost:5001/api/health](http://localhost:5001/api/health)
+- **Python FastAPI Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
+
+### Other Launch Options
+- **Windows Batch/PowerShell:** Run `.\start_all.ps1` or double-click `start_all.bat` from the repository root.
+- **Docker Compose:**
+  ```bash
+  docker-compose up --build
+  ```
 
 ---
 
-### Option C: Docker Compose
+## 6. Verification & Build Checks
 
-```bash
-docker-compose up --build
-```
-
----
-
-## 5. Verification & Test Suite
-
-### Python AI Core Unit Tests
-Run the Python test suite covering telemetry, anomaly limits, 1D-CNN classification, capability decoupling, hard gating, NetworkX spatial mesh, and distributed auction consensus:
+### Python Core AI Unit Tests
 ```bash
 cd simulation-service
-powershell -Command "$env:PYTHONPATH='.'; python -m unittest discover -s tests"
+PYTHONPATH=. ./venv/bin/python -m unittest discover -s tests
 ```
-**Result**: `Ran 13 tests in 0.971s - OK` (100% Passing).
+Verified output: `Ran 13 tests in 0.216s` — `OK`.
 
 ### Frontend Production Build
-Verify compilation of all React components, Three.js shaders, and Tailwind stylesheets:
 ```bash
 cd frontend
 npm run build
 ```
-**Result**: `built in 20.58s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `3.36s` with 0 errors.
 
 ---
 
-## 6. Key Scientific Citations & References
+## 7. Additional Documentation
 
-- **Decoupled Confidence & Capability**: Prevents degraded drones from making false-positive commitments to critical search tasks.
-- **Non-Compensable Safety Gating**: Ensures that high performance in secondary modalities (e.g. comms or computing) cannot compensate for a zero-score primary search sensor.
-- **Distributed Auction Protocol**: Eliminates single points of failure (SPOF) and ensures atomic task reallocation over multi-hop wireless partitions.
-
----
-
-*Developed for Advanced Research in Autonomous Multi-UAV Swarm Resilience & Disaster Response.*
+- [System Architecture Specification](docs/architecture.md)
+- [REST & Socket.IO API Reference](docs/api-documentation.md)
+- [Experimental Research Methodology](docs/research-methodology.md)
