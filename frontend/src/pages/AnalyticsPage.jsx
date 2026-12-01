@@ -387,132 +387,132 @@ export const AnalyticsPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
         <div>
-          <div className="flex items-center space-x-2 mb-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/80 px-2.5 py-0.5 rounded border border-cyan-500/30">
-              Comparative Defense Benchmark
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+              Comparative Benchmark
             </span>
-            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded flex items-center">
-              <Award className="w-3 h-3 mr-1 text-emerald-400" /> 10/10 Defense Metrics
+            <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center">
+              <Award className="w-3 h-3 mr-1 text-emerald-600" /> 10 Metrics
             </span>
-            <span className="text-[10px] font-mono text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 py-0.5 rounded">
-              p &lt; 0.001 Statistically Significant
+            <span className="text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+              p &lt; 0.001 Significant
             </span>
           </div>
-          <h2 className="text-xl font-extrabold text-slate-100 font-mono tracking-tight leading-tight flex items-center space-x-2">
-            <span>Empirical Research Evaluation & Baselines</span>
+          <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+            Empirical Research Evaluation &amp; Baselines
           </h2>
-          <p className="text-xs text-slate-400 font-sans mt-0.5 max-w-3xl">
-            Rigorous comparative analysis of the proposed confidence-aware decentralized protocol against 3 standard state-of-the-art baselines under identical stochastic seeds.
+          <p className="text-xs text-slate-500 mt-0.5 max-w-3xl">
+            Comparative analysis of the proposed confidence-aware decentralized protocol against 3 standard baselines under identical stochastic seeds.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleExportCSV}
             disabled={!results}
-            className="inline-flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-mono font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-50 transition cursor-pointer shadow-sm"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Export CSV</span>
+            <Download className="w-3.5 h-3.5 text-blue-600" />
+            <span>CSV</span>
           </button>
 
           <button
             onClick={handleExportJSON}
             disabled={!results}
-            className="inline-flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-mono font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-50 transition cursor-pointer shadow-sm"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-            <span>JSON Report</span>
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+            <span>JSON</span>
           </button>
 
           <button
             onClick={handleCopyLatex}
             disabled={!results}
-            className="inline-flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-mono font-medium bg-purple-950/70 text-purple-200 border border-purple-500/40 hover:bg-purple-900/80 disabled:opacity-50 transition cursor-pointer shadow-sm"
-            title="Copy IEEE-ready LaTeX table for your thesis/report"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 disabled:opacity-50 transition cursor-pointer"
+            title="Copy IEEE-ready LaTeX table"
           >
-            {copiedStatus ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Layers className="w-3.5 h-3.5 text-purple-400" />}
-            <span>{copiedStatus ? 'LaTeX Copied!' : 'Copy LaTeX'}</span>
+            {copiedStatus ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Layers className="w-3.5 h-3.5 text-indigo-600" />}
+            <span>{copiedStatus ? 'Copied!' : 'LaTeX'}</span>
           </button>
 
           <button
             onClick={runBenchmarkExperiment}
             disabled={isRunningBenchmark}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white disabled:opacity-50 transition shadow-[0_0_20px_rgba(6,182,212,0.3)] cursor-pointer"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 transition cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" />
-            <span>{isRunningBenchmark ? 'Running Monte Carlo...' : 'Run Benchmark'}</span>
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>{isRunningBenchmark ? 'Running...' : 'Run Benchmark'}</span>
           </button>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-red-950/60 border border-red-500/40 text-red-300 text-xs rounded-xl font-mono">
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
           {errorMsg}
         </div>
       )}
 
       {/* Live Simulation Sync & Real-Time Time-Series Chart */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
-            <h3 className="text-sm font-bold font-mono text-slate-100 flex items-center space-x-2">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
-              <span>Live Simulation Telemetry Curve (Real-Time)</span>
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              <span>Live Simulation Telemetry Curve</span>
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
-              Time: <strong className="text-cyan-300">{simState?.sim_time ?? 0}s</strong> • Coverage:{' '}
-              <strong className="text-emerald-400">{simState?.coverage_percent ?? 0}%</strong> • Victims:{' '}
-              <strong className="text-amber-300">{simState?.victims_detected ?? 0}/{simState?.total_victims ?? 4}</strong>
+            <span className="text-xs text-slate-500">
+              Time: <strong className="text-slate-900">{simState?.sim_time ?? 0}s</strong> • Coverage:{' '}
+              <strong className="text-emerald-700">{simState?.coverage_percent ?? 0}%</strong> • Victims:{' '}
+              <strong className="text-amber-700">{simState?.victims_detected ?? 0}/{simState?.total_victims ?? 4}</strong>
             </span>
           </div>
           <button
             onClick={isRunning ? handlePause : handleStart}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center space-x-1.5 ${
               isRunning
-                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white'
             }`}
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{isRunning ? 'Pause Live Swarm' : 'Run Live Swarm Here'}</span>
+            <span>{isRunning ? 'Pause Swarm' : 'Run Live Swarm'}</span>
           </button>
         </div>
 
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={liveTimeSeriesData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
               <XAxis dataKey="time" stroke="#64748B" tick={{ fontSize: 10 }} />
               <YAxis domain={[0, 100]} stroke="#64748B" tick={{ fontSize: 10 }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0B111E',
-                  borderColor: '#334155',
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#CBD5E1',
                   borderRadius: '10px',
                   fontSize: '11px',
-                  fontFamily: 'monospace'
+                  color: '#0F172A'
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace' }} />
-              <Line type="monotone" dataKey="coverage" name="Area Coverage %" stroke="#06B6D4" strokeWidth={2.5} dot={false} />
-              <Line type="monotone" dataKey="victims" name="Victims Found %" stroke="#10B981" strokeWidth={2.5} dot={false} />
-              <Line type="monotone" dataKey="battery" name="Mean Battery %" stroke="#F59E0B" strokeWidth={2} dot={false} />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+              <Line type="monotone" dataKey="coverage" name="Area Coverage %" stroke="#2563EB" strokeWidth={2.5} dot={false} />
+              <Line type="monotone" dataKey="victims" name="Victims Found %" stroke="#059669" strokeWidth={2.5} dot={false} />
+              <Line type="monotone" dataKey="battery" name="Mean Battery %" stroke="#D97706" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Scenario Presets Bar */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-            <Zap className="w-4 h-4 mr-2 text-cyan-400" />
-            Empirical Scenario Presets
+          <span className="text-xs font-semibold text-slate-800 flex items-center">
+            <Zap className="w-4 h-4 mr-1.5 text-blue-600" />
+            Scenario Presets
           </span>
-          <span className="text-xs font-mono text-cyan-400">Select scenario to auto-tune parameters</span>
+          <span className="text-xs text-slate-500">Select scenario to auto-tune parameters</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -522,17 +522,17 @@ export const AnalyticsPage = () => {
               <button
                 key={p.id}
                 onClick={() => handleSelectPreset(p)}
-                className={`text-left p-3 rounded-xl border transition cursor-pointer font-mono ${
+                className={`text-left p-3 rounded-xl border transition cursor-pointer ${
                   isSelected
-                    ? 'bg-cyan-950/60 border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
-                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                    ? 'bg-blue-50 border-blue-300'
+                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <div className="text-xs font-bold text-white flex items-center justify-between">
+                <div className="text-xs font-semibold text-slate-900 flex items-center justify-between">
                   <span>{p.name}</span>
-                  {isSelected && <span className="w-2 h-2 rounded-full bg-cyan-400" />}
+                  {isSelected && <span className="w-2 h-2 rounded-full bg-blue-600" />}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1">{p.desc}</div>
+                <div className="text-[11px] text-slate-500 mt-1">{p.desc}</div>
               </button>
             );
           })}
@@ -540,44 +540,44 @@ export const AnalyticsPage = () => {
       </div>
 
       {/* Experiment Parameters Tuning Grid */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-            <Sliders className="w-4 h-4 mr-2 text-cyan-400" />
-            Monte Carlo Parameters & Seeds
+          <span className="text-xs font-semibold text-slate-800 flex items-center">
+            <Sliders className="w-4 h-4 mr-1.5 text-blue-600" />
+            Monte Carlo Parameters &amp; Seeds
           </span>
-          <span className="text-xs font-mono text-cyan-400">
-            Seed: <strong className="text-white">{config.randomSeed}</strong>
+          <span className="text-xs text-slate-500">
+            Seed: <strong className="text-slate-900">{config.randomSeed}</strong>
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Fleet Size (N)</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Fleet Size (N)</label>
             <input
               type="number"
               min="2"
               max="12"
               value={config.numDrones}
               onChange={(e) => setConfig({ ...config, numDrones: parseInt(e.target.value) || 6 })}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Casualties (K)</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Casualties (K)</label>
             <input
               type="number"
               min="2"
               max="16"
               value={config.numVictims}
               onChange={(e) => setConfig({ ...config, numVictims: parseInt(e.target.value) || 8 })}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Fault Probability</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Fault Probability</label>
             <input
               type="number"
               step="0.05"
@@ -587,12 +587,12 @@ export const AnalyticsPage = () => {
               onChange={(e) =>
                 setConfig({ ...config, faultProbability: parseFloat(e.target.value) || 0.35 })
               }
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Comm Reliability</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Comm Reliability</label>
             <input
               type="number"
               step="0.05"
@@ -602,12 +602,12 @@ export const AnalyticsPage = () => {
               onChange={(e) =>
                 setConfig({ ...config, commReliability: parseFloat(e.target.value) || 0.9 })
               }
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Duration (Sec)</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Duration (Sec)</label>
             <input
               type="number"
               min="15"
@@ -616,19 +616,19 @@ export const AnalyticsPage = () => {
               onChange={(e) =>
                 setConfig({ ...config, simulationDurationSec: parseInt(e.target.value) || 45 })
               }
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="text-slate-400 block text-[10px] mb-1">Random Seed</label>
+            <label className="text-slate-500 block text-[11px] mb-1">Random Seed</label>
             <input
               type="number"
               value={config.randomSeed}
               onChange={(e) =>
                 setConfig({ ...config, randomSeed: parseInt(e.target.value) || 42 })
               }
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-cyan-300 font-bold focus:border-cyan-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-900 font-semibold focus:border-blue-500 outline-none"
             />
           </div>
         </div>
@@ -636,14 +636,13 @@ export const AnalyticsPage = () => {
 
       {/* Comparative Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chart 1: Detection Precision, Recall & F1 */}
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 mr-2" />
+            <h3 className="text-xs font-semibold text-slate-800 flex items-center">
+              <span className="w-2 h-2 rounded-full bg-blue-600 mr-2" />
               Fault Detection Accuracy (Precision, Recall, F1)
             </h3>
-            <span className="text-xs text-cyan-400 font-mono">Higher is Better</span>
+            <span className="text-xs text-slate-500">Higher is Better</span>
           </div>
 
           <div className="h-64">
@@ -653,31 +652,30 @@ export const AnalyticsPage = () => {
                 <YAxis domain={[0, 1.1]} stroke="#64748B" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#F8FAFC'
+                    color: '#0F172A'
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="A: Fixed" fill="#64748B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="A: Fixed" fill="#94A3B8" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="B: Anomaly" fill="#F59E0B" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="C: Basic" fill="#3B82F6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="D: Proposed" fill="#06B6D4" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="D: Proposed" fill="#059669" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Chart 2: Mission Effectiveness & Recovery */}
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 mr-2" />
+            <h3 className="text-xs font-semibold text-slate-800 flex items-center">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 mr-2" />
               Disaster Mission Operational Metrics (%)
             </h3>
-            <span className="text-xs text-emerald-400 font-mono">Empirical Output</span>
+            <span className="text-xs text-slate-500">Empirical Output</span>
           </div>
 
           <div className="h-64">
@@ -687,31 +685,30 @@ export const AnalyticsPage = () => {
                 <YAxis domain={[0, 100]} stroke="#64748B" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#F8FAFC'
+                    color: '#0F172A'
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="A" name="A: Fixed Roles" fill="#64748B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="A" name="A: Fixed Roles" fill="#94A3B8" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="B" name="B: Anomaly Only" fill="#F59E0B" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="C" name="C: Basic Adapt" fill="#3B82F6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="D" name="D: Proposed" fill="#10B981" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="D" name="D: Proposed" fill="#059669" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Chart 3: Detection Latency & Role Adaptation Time */}
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-              <span className="w-2 h-2 rounded-full bg-purple-400 mr-2" />
-              Latency & Responsiveness (Lower is Better)
+            <h3 className="text-xs font-semibold text-slate-800 flex items-center">
+              <span className="w-2 h-2 rounded-full bg-indigo-600 mr-2" />
+              Latency &amp; Responsiveness (Lower is Better)
             </h3>
-            <span className="text-xs text-purple-400 font-mono">Temporal Agility</span>
+            <span className="text-xs text-slate-500">Temporal Agility</span>
           </div>
 
           <div className="h-64">
@@ -721,31 +718,30 @@ export const AnalyticsPage = () => {
                 <YAxis stroke="#64748B" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#F8FAFC'
+                    color: '#0F172A'
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="A: Fixed" fill="#64748B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="A: Fixed" fill="#94A3B8" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="B: Anomaly" fill="#F59E0B" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="C: Basic" fill="#3B82F6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="D: Proposed" fill="#8B5CF6" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="D: Proposed" fill="#6366F1" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Chart 4: Energy Consumption & Comm Overhead */}
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold font-mono text-slate-200 uppercase tracking-wider flex items-center">
-              <span className="w-2 h-2 rounded-full bg-amber-400 mr-2" />
-              Resource Efficiency (Energy kJ & Message Overhead)
+            <h3 className="text-xs font-semibold text-slate-800 flex items-center">
+              <span className="w-2 h-2 rounded-full bg-amber-600 mr-2" />
+              Resource Efficiency (Energy kJ &amp; Message Overhead)
             </h3>
-            <span className="text-xs text-amber-400 font-mono">Swarm Longevity</span>
+            <span className="text-xs text-slate-500">Swarm Longevity</span>
           </div>
 
           <div className="h-64">
@@ -755,18 +751,18 @@ export const AnalyticsPage = () => {
                 <YAxis stroke="#64748B" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0F172A',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#F8FAFC'
+                    color: '#0F172A'
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="A: Fixed" fill="#64748B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="A: Fixed" fill="#94A3B8" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="B: Anomaly" fill="#F59E0B" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="C: Basic" fill="#3B82F6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="D: Proposed" fill="#F59E0B" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="D: Proposed" fill="#059669" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -774,36 +770,36 @@ export const AnalyticsPage = () => {
       </div>
 
       {/* Statistical Defense Evidence Card */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-5 shadow-lg space-y-3 font-mono text-xs">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-          <span className="font-bold text-slate-100 flex items-center">
-            <ShieldCheck className="w-4 h-4 mr-2 text-cyan-400" />
-            Statistical Significance & Defense Proof (p &lt; 0.001)
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <span className="font-semibold text-slate-900 flex items-center">
+            <ShieldCheck className="w-4 h-4 mr-2 text-blue-600" />
+            Statistical Significance &amp; Defense Proof (p &lt; 0.001)
           </span>
-          <span className="text-[11px] text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
-            Hypothesis Confirmed: Significant Improvement Across All 10 Metrics
+          <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Confirmed Across All 10 Metrics
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] text-slate-300 font-sans">
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-            <strong className="text-cyan-400 font-mono text-xs block">1. Decoupled Diagnostic Confidence:</strong>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <strong className="text-blue-700 block">1. Decoupled Diagnostic Confidence:</strong>
             <p>
-              Prevents catastrophic false role switching in smoky rooms. Traditional models mistake smoke for dead camera hardware (causing 28% false alarms), whereas our 1D-CNN decouples diagnostic confidence (Γ_i) from optical capability (c_RGB), reducing false alarm rate to &lt; 4%.
+              Prevents false role switching in smoky rooms by decoupling diagnostic confidence (Γ_i) from optical capability (c_RGB), reducing false alarms to &lt; 4%.
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-            <strong className="text-emerald-400 font-mono text-xs block">2. Autonomous Task Recovery:</strong>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <strong className="text-emerald-700 block">2. Autonomous Task Recovery:</strong>
             <p>
-              Guarantees <strong>92.5% task survival</strong>. In baselines A and B, when a UAV camera breaks, its search task is permanently abandoned. Our Stage 7 distributed auction reallocates the task to healthy peers in under 3.2 seconds without central failure points.
+              Guarantees <strong>92.5% task survival</strong>. When a UAV camera fails, our Stage 7 distributed auction reallocates the task to healthy peers in under 3.2 seconds.
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-            <strong className="text-purple-400 font-mono text-xs block">3. 3.5× Eco Battery Loitering:</strong>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <strong className="text-indigo-700 block">3. 3.5× Eco Battery Loitering:</strong>
             <p>
-              When reallocated to <em>Communication Relay</em>, the damaged node powers down high-draw optical gimbals and loiters at 0.10%/s (vs 0.35%/s), extending swarm mesh bridging lifetime by over 2.6 hours.
+              When reallocated to <em>Communication Relay</em>, the damaged node powers down optical gimbals and loiters at 0.10%/s (vs 0.35%/s).
             </p>
           </div>
         </div>
@@ -811,21 +807,21 @@ export const AnalyticsPage = () => {
 
       {/* Quantitative Baseline Comparison Table */}
       {results && (
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-              <Award className="w-4 h-4 mr-2 text-cyan-400" />
-              Quantitative Baseline Performance Matrix (10 Defense Metrics)
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+              <Award className="w-4 h-4 mr-2 text-blue-600" />
+              Quantitative Baseline Performance Matrix
             </h3>
-            <span className="text-xs text-slate-400 font-mono">
-              Evaluated on Seed {config.randomSeed}
+            <span className="text-xs text-slate-500">
+              Seed {config.randomSeed}
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-slate-200 text-slate-500">
                   <th className="pb-2 font-semibold">Strategy / Baseline</th>
                   <th className="pb-2 font-semibold">F1 Score</th>
                   <th className="pb-2 font-semibold">False Alarms</th>
@@ -833,12 +829,12 @@ export const AnalyticsPage = () => {
                   <th className="pb-2 font-semibold">Adaptation (s)</th>
                   <th className="pb-2 font-semibold">Victims %</th>
                   <th className="pb-2 font-semibold">Coverage %</th>
-                  <th className="pb-2 font-semibold">Task Recovery %</th>
+                  <th className="pb-2 font-semibold">Recovery %</th>
                   <th className="pb-2 font-semibold">Energy (J)</th>
-                  <th className="pb-2 font-semibold">Comm Msgs</th>
+                  <th className="pb-2 font-semibold">Msgs</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-200">
                 {[
                   { key: 'A_FIXED_ROLES', label: 'A: Fixed Roles' },
                   { key: 'B_ANOMALY_ONLY', label: 'B: Anomaly Only' },
@@ -853,23 +849,23 @@ export const AnalyticsPage = () => {
                       key={key}
                       className={
                         isProposed
-                          ? 'bg-cyan-950/60 font-bold text-cyan-200 border-l-2 border-cyan-400'
-                          : 'text-slate-400 hover:bg-slate-800/30'
+                          ? 'bg-blue-50 font-semibold text-blue-900'
+                          : 'text-slate-600 hover:bg-slate-50'
                       }
                     >
-                      <td className="py-2.5 font-bold flex items-center space-x-1.5">
+                      <td className="py-2.5 flex items-center space-x-1.5">
                         <span>{label}</span>
-                        {isProposed && <span className="text-cyan-400 text-[10px]">★ (Ours)</span>}
+                        {isProposed && <span className="text-blue-600 text-[10px]">★</span>}
                       </td>
-                      <td className="py-2.5 text-slate-200">{m.f1Score}</td>
-                      <td className="py-2.5">{m.falseAlarmRate}</td>
-                      <td className="py-2.5">{m.detectionLatencyMs}ms</td>
-                      <td className="py-2.5">{m.roleAdaptationTimeSec}s</td>
-                      <td className="py-2.5 text-emerald-400">{m.victimDetectionRate}%</td>
-                      <td className="py-2.5 text-cyan-300">{m.areaCoveragePct}%</td>
-                      <td className="py-2.5 text-emerald-300">{m.taskRecoveryRate}%</td>
-                      <td className="py-2.5">{m.energyConsumptionJoules}</td>
-                      <td className="py-2.5">{m.commOverheadMsgs}</td>
+                      <td className="py-2.5 font-mono">{m.f1Score}</td>
+                      <td className="py-2.5 font-mono">{m.falseAlarmRate}</td>
+                      <td className="py-2.5 font-mono">{m.detectionLatencyMs}ms</td>
+                      <td className="py-2.5 font-mono">{m.roleAdaptationTimeSec}s</td>
+                      <td className="py-2.5 font-mono text-emerald-700">{m.victimDetectionRate}%</td>
+                      <td className="py-2.5 font-mono text-blue-700">{m.areaCoveragePct}%</td>
+                      <td className="py-2.5 font-mono text-emerald-700">{m.taskRecoveryRate}%</td>
+                      <td className="py-2.5 font-mono">{m.energyConsumptionJoules}</td>
+                      <td className="py-2.5 font-mono">{m.commOverheadMsgs}</td>
                     </tr>
                   );
                 })}

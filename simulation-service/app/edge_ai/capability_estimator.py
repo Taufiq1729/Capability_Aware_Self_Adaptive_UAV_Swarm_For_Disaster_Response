@@ -53,10 +53,10 @@ class CapabilityEstimator:
         pct_bat = telemetry["battery"]["remaining_pct"]
         c_Energy = max(0.0, min(1.0, pct_bat / 100.0))
 
-        # 8. c_Compute: CPU utilization margin and inference latency
+        # 8. c_Compute: CPU utilization margin and inference latency (nominal ~35-50% CPU stays healthy >= 0.7)
         cpu_load = telemetry["compute"]["cpu_load_pct"]
         latency = telemetry["compute"]["latency_ms"]
-        compute_margin = max(0.0, (100.0 - cpu_load) / 100.0)
+        compute_margin = min(1.0, max(0.0, (100.0 - cpu_load) / 70.0))
         c_Compute = max(0.0, min(1.0, compute_margin * (1.0 if latency < 40 else 40.0 / latency)))
 
         capability_vector = {

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useSwarm } from '../context/SwarmContext';
+import { formatDegradedSummary } from '../utils/droneDiagnostics';
 import {
   Network,
   Radio,
@@ -538,6 +539,7 @@ export const CoordinationPage = () => {
           cap,
           conf,
           health: n.health,
+          degradedSummary: formatDegradedSummary(drone),
           dist,
           battery: n.battery,
           formulaBreakdown: `0.35(${cap}) + 0.25(${conf}) + 0.15(${n.health === 'HEALTHY' ? '1.0' : '0.65'}) + 0.15(${Math.round(Math.max(0.05, 1.0 - dist / 1000) * 100) / 100}) + 0.10(${Math.round(n.battery / 10) / 10}) = ${score}`
@@ -598,192 +600,192 @@ export const CoordinationPage = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
         <div>
-          <div className="flex items-center space-x-2 mb-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/80 px-2.5 py-0.5 rounded border border-cyan-500/30 flex items-center">
-              <Network className="w-3 h-3 mr-1 text-cyan-400" />
-              Stages 06 & 07: Ad-Hoc Mesh & Distributed Auction
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200 flex items-center">
+              <Network className="w-3 h-3 mr-1 text-blue-600" />
+              Stages 06 &amp; 07: Ad-Hoc Mesh &amp; Distributed Auction
             </span>
-            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded flex items-center">
-              <Radio className="w-2.5 h-2.5 mr-1 animate-pulse" /> Zero Central Gateway
+            <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center">
+              <Radio className="w-3 h-3 mr-1" /> Zero Central Gateway
             </span>
             {isPartitioned && (
-              <span className="text-[10px] font-mono text-red-400 bg-red-950/80 border border-red-500/40 px-2 py-0.5 rounded flex items-center">
-                <WifiOff className="w-2.5 h-2.5 mr-1" /> Partitioned ({connectedComponents.length} Clusters)
+              <span className="text-[11px] font-medium text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full flex items-center">
+                <WifiOff className="w-3 h-3 mr-1" /> Partitioned ({connectedComponents.length} Clusters)
               </span>
             )}
           </div>
-          <h2 className="text-xl font-extrabold text-slate-100 font-mono tracking-tight leading-tight flex items-center space-x-2">
-            <span>Decentralized P2P Mesh & Autonomous Task Reallocation</span>
+          <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+            Decentralized P2P Mesh &amp; Autonomous Task Reallocation
           </h2>
-          <p className="text-xs text-slate-400 font-sans mt-0.5 max-w-3xl">
-            Fully distributed NetworkX spatial mesh modeling, multi-hop broadcast gossip, and health-weighted distributed auction consensus.
+          <p className="text-xs text-slate-500 mt-0.5 max-w-3xl">
+            Distributed NetworkX spatial mesh modeling, multi-hop broadcast gossip, and health-weighted distributed auction consensus.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={runAutonomousReallocationWalkthrough}
             disabled={simulatingWalkthrough}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-mono font-bold shadow-[0_0_20px_rgba(6,182,212,0.3)] disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50 transition cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             <span>
               {simulatingWalkthrough
                 ? `Executing Stage ${walkthroughStep}/5...`
-                : 'Simulate Camera Failure & Handover'}
+                : 'Simulate Failure & Handover'}
             </span>
           </button>
 
           <button
             onClick={handleTogglePartition}
-            className={`inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl text-xs font-mono font-bold border transition cursor-pointer ${
+            className={`inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition cursor-pointer ${
               activeCommRange < 150
-                ? 'bg-amber-950/80 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
             title="Toggle wireless range to simulate ad-hoc network partition"
           >
-            <Network className="w-3.5 h-3.5 text-cyan-400" />
+            <Network className="w-3.5 h-3.5 text-blue-600" />
             <span>Range: {activeCommRange}m</span>
           </button>
 
           <button
             onClick={() => setShowSandbox(!showSandbox)}
-            className="inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700 hover:bg-slate-700 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-white text-slate-700 text-xs font-medium border border-slate-200 hover:bg-slate-50 transition cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5 text-purple-400" />
+            <Sliders className="w-3.5 h-3.5 text-indigo-600" />
             <span>{showSandbox ? 'Hide Sandbox' : 'Bid Sandbox'}</span>
           </button>
 
           <button
             onClick={handleResetFaults}
-            className="inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700 hover:bg-slate-700 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200 hover:bg-slate-200 transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Swarm</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
       {/* 7-Stage Architectural Pipeline Reference Strip */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-xs font-mono font-bold text-slate-200 uppercase tracking-wider flex items-center">
-            <Layers className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
-            End-to-End System Pipeline Flow (Edge Intelligence ➔ P2P Consensus)
+          <span className="text-xs font-semibold text-slate-800 flex items-center">
+            <Layers className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
+            End-to-End System Pipeline Flow
           </span>
-          <span className="text-[10px] font-mono text-cyan-400">Autonomous Edge Execution</span>
+          <span className="text-[11px] text-slate-500">Autonomous Edge Execution</span>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 text-xs font-mono">
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 1 ? 'bg-cyan-950/80 border-cyan-400 ring-2 ring-cyan-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-cyan-400 font-bold block">01. TELEMETRY</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">12-Dim Multimodal</span>
-            <span className="text-[9px] text-slate-500 block">Motor, Bat, Cam, GPS</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 1 ? 'bg-blue-50 border-blue-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-blue-700 font-semibold block">01. TELEMETRY</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">12-Dim Multimodal</span>
+            <span className="text-[10px] text-slate-500 block">Motor, Bat, Cam, GPS</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 1 ? 'bg-cyan-950/80 border-cyan-400 ring-2 ring-cyan-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-cyan-400 font-bold block">02. LIGHT MONITOR</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">Z-Score Anomaly</span>
-            <span className="text-[9px] text-slate-500 block">Low compute edge</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 1 ? 'bg-blue-50 border-blue-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-blue-700 font-semibold block">02. MONITOR</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">Z-Score Anomaly</span>
+            <span className="text-[10px] text-slate-500 block">Low compute edge</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 2 ? 'bg-amber-950/80 border-amber-400 ring-2 ring-amber-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-amber-400 font-bold block">03. DEEP ASSESS</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">PyTorch 1D-CNN</span>
-            <span className="text-[9px] text-slate-500 block">Smoke vs HW fault</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 2 ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-amber-700 font-semibold block">03. ASSESS</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">PyTorch 1D-CNN</span>
+            <span className="text-[10px] text-slate-500 block">Smoke vs HW fault</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 3 ? 'bg-purple-950/80 border-purple-400 ring-2 ring-purple-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-purple-400 font-bold block">04. CAPABILITY</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">8D Vector (c_k)</span>
-            <span className="text-[9px] text-slate-500 block">Decoupled confidence</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 3 ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-indigo-700 font-semibold block">04. CAPABILITY</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">8D Vector (c_k)</span>
+            <span className="text-[10px] text-slate-500 block">Decoupled confidence</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 3 ? 'bg-purple-950/80 border-purple-400 ring-2 ring-purple-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-purple-400 font-bold block">05. ROLE SELECT</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">Safety Gating</span>
-            <span className="text-[9px] text-slate-500 block">Autonomous Utility</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 3 ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-indigo-700 font-semibold block">05. ROLE SELECT</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">Safety Gating</span>
+            <span className="text-[10px] text-slate-500 block">Autonomous Utility</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 4 ? 'bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-emerald-400 font-bold block">06. P2P SHARING</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">NetworkX Mesh</span>
-            <span className="text-[9px] text-slate-500 block">Ad-hoc broadcast</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 4 ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-emerald-700 font-semibold block">06. P2P MESH</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">NetworkX Mesh</span>
+            <span className="text-[10px] text-slate-500 block">Ad-hoc broadcast</span>
           </div>
 
-          <div className={`p-2.5 rounded-xl border transition ${walkthroughStep === 5 ? 'bg-cyan-950/80 border-cyan-400 ring-2 ring-cyan-500/50' : 'bg-slate-950/80 border-slate-800'}`}>
-            <span className="text-[10px] text-cyan-400 font-bold block">07. TASK AUCTION</span>
-            <span className="text-slate-200 font-semibold text-[11px] block">Confidence Bids</span>
-            <span className="text-[9px] text-slate-500 block">Autonomous swap</span>
+          <div className={`p-2.5 rounded-lg border transition ${walkthroughStep === 5 ? 'bg-blue-50 border-blue-400' : 'bg-slate-50 border-slate-200'}`}>
+            <span className="text-[10px] text-blue-700 font-semibold block">07. AUCTION</span>
+            <span className="text-slate-900 font-semibold text-[11px] block">Confidence Bids</span>
+            <span className="text-[10px] text-slate-500 block">Autonomous swap</span>
           </div>
         </div>
       </div>
 
-      {/* Practical Walkthrough Step Banner (if active) */}
+      {/* Walkthrough Step Banner */}
       {walkthroughStep > 0 && (
-        <div className="bg-gradient-to-r from-cyan-950/90 to-blue-950/90 border border-cyan-500/50 rounded-2xl p-4 shadow-[0_0_25px_rgba(6,182,212,0.25)]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider flex items-center">
-              <Activity className="w-3.5 h-3.5 mr-1.5 text-cyan-400 animate-spin" />
-              Live Scenario Walkthrough: Optical Failure & Distributed Handover
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-sm">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-semibold text-blue-800 flex items-center">
+              <Activity className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
+              Live Scenario Walkthrough: Optical Failure &amp; Distributed Handover
             </span>
-            <span className="text-xs font-mono text-cyan-200 font-bold px-2.5 py-0.5 rounded bg-cyan-900/60 border border-cyan-500/40">
+            <span className="text-xs font-semibold text-blue-700 px-2.5 py-0.5 rounded-full bg-white border border-blue-200">
               Stage {walkthroughStep} of 5
             </span>
           </div>
 
-          <div className="text-xs text-slate-200 font-mono space-y-1">
+          <div className="text-xs text-slate-700 space-y-1">
             {walkthroughStep === 1 && (
               <p>
-                <strong>[01-02. Telemetry & Anomaly]</strong> Injected complete RGB camera sensor breakdown on UAV-Alpha (0 FPS). Edge anomaly detector flags optical stream deviation.
+                <strong>[01-02. Telemetry &amp; Anomaly]</strong> Injected RGB camera sensor breakdown on UAV-Alpha (0 FPS). Edge anomaly detector flags optical deviation.
               </p>
             )}
             {walkthroughStep === 2 && (
               <p>
-                <strong>[03. Deep Fault Assessment]</strong> UAV-Alpha executes 1D-CNN deep diagnostic inference: isolates <em>Optical Hardware Failure</em> with <strong>94% Diagnostic Confidence</strong> (distinguishing from atmospheric smoke).
+                <strong>[03. Deep Fault Assessment]</strong> UAV-Alpha executes 1D-CNN diagnostic inference: isolates <em>Optical Hardware Failure</em> with <strong>94% Confidence</strong>.
               </p>
             )}
             {walkthroughStep === 3 && (
               <p>
-                <strong>[04-05. Capabilities & Role Selection]</strong> c_RGB drops to 0.00. Search and exploration role is barred by hard non-compensable constraints. UAV-Alpha autonomously transitions to <strong>Communication Relay</strong> based on surviving RF & mobility.
+                <strong>[04-05. Capabilities &amp; Role Selection]</strong> c_RGB drops to 0.00. Search role is barred; UAV-Alpha transitions to <strong>Communication Relay</strong>.
               </p>
             )}
             {walkthroughStep === 4 && (
               <p>
-                <strong>[06-07. P2P Sharing & Bidding]</strong> UAV-Alpha surrenders Task TSK-101. Connected peers evaluate health status, diagnostic confidence, and capabilities to compute auction bids.
+                <strong>[06-07. P2P Sharing &amp; Bidding]</strong> UAV-Alpha surrenders Task TSK-101. Connected peers compute health-weighted auction bids.
               </p>
             )}
             {walkthroughStep === 5 && (
-              <p className="text-emerald-300 font-bold">
-                ✓ <strong>[Mission Continuity Handover Complete]</strong> Healthy peer UAV-Beta <strong>acquired TSK-101</strong> with highest composite bid (0.941)! UAV-Alpha is <strong>autonomously assigned a new Relay task</strong> to support the swarm wireless backbone.
+              <p className="text-emerald-800 font-medium">
+                ✓ <strong>[Handover Complete]</strong> Healthy peer UAV-Beta acquired TSK-101 with highest bid (0.941); UAV-Alpha now anchors the relay mesh.
               </p>
             )}
           </div>
         </div>
       )}
 
-      {/* Interactive Bid Calculator Sandbox (Collapsible) */}
+      {/* Interactive Bid Calculator Sandbox */}
       {showSandbox && (
-        <div className="bg-[#0B111E] border border-purple-500/40 rounded-2xl p-5 shadow-[0_0_25px_rgba(168,85,247,0.2)] space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-purple-500/20">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div className="flex items-center space-x-2">
-              <Sliders className="w-4 h-4 text-purple-400" />
-              <h3 className="text-sm font-bold font-mono text-white">
-                Decentralized Bid Calculation Sandbox (Equation Verification)
+              <Sliders className="w-4 h-4 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-slate-900">
+                Decentralized Bid Calculation Sandbox
               </h3>
             </div>
-            <span className="text-[10px] font-mono text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-500/30">
+            <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200 font-mono">
               Score: {sandboxCalculatedScore} / 1.000
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-xs">
             <div className="space-y-1">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>0.35 C_k (Cap)</span>
-                <span className="text-cyan-400">{sandboxCap}</span>
+                <span className="font-mono font-semibold text-blue-700">{sandboxCap}</span>
               </div>
               <input
                 type="range"
@@ -792,14 +794,14 @@ export const CoordinationPage = () => {
                 step="0.01"
                 value={sandboxCap}
                 onChange={(e) => setSandboxCap(parseFloat(e.target.value))}
-                className="w-full accent-cyan-400"
+                className="w-full accent-blue-600"
               />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>0.25 Γ_i (Conf)</span>
-                <span className="text-emerald-400">{sandboxConf}</span>
+                <span className="font-mono font-semibold text-emerald-700">{sandboxConf}</span>
               </div>
               <input
                 type="range"
@@ -808,19 +810,19 @@ export const CoordinationPage = () => {
                 step="0.01"
                 value={sandboxConf}
                 onChange={(e) => setSandboxConf(parseFloat(e.target.value))}
-                className="w-full accent-emerald-400"
+                className="w-full accent-emerald-600"
               />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>0.15 H_i (Health)</span>
-                <span className="text-amber-400">{sandboxHealth === 1.0 ? '1.0 (OK)' : '0.65 (Deg)'}</span>
+                <span className="font-mono font-semibold text-amber-700">{sandboxHealth === 1.0 ? '1.0' : '0.65'}</span>
               </div>
               <select
                 value={sandboxHealth}
                 onChange={(e) => setSandboxHealth(parseFloat(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-800"
               >
                 <option value={1.0}>1.0 (Healthy)</option>
                 <option value={0.65}>0.65 (Degraded)</option>
@@ -829,9 +831,9 @@ export const CoordinationPage = () => {
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>0.15 Prox (Dist)</span>
-                <span className="text-purple-400">{sandboxDist}m</span>
+                <span className="font-mono font-semibold text-indigo-700">{sandboxDist}m</span>
               </div>
               <input
                 type="range"
@@ -840,14 +842,14 @@ export const CoordinationPage = () => {
                 step="10"
                 value={sandboxDist}
                 onChange={(e) => setSandboxDist(parseInt(e.target.value, 10))}
-                className="w-full accent-purple-400"
+                className="w-full accent-indigo-600"
               />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>0.10 Bat (B_i)</span>
-                <span className="text-blue-400">{sandboxBattery}%</span>
+                <span className="font-mono font-semibold text-blue-700">{sandboxBattery}%</span>
               </div>
               <input
                 type="range"
@@ -856,132 +858,121 @@ export const CoordinationPage = () => {
                 step="1"
                 value={sandboxBattery}
                 onChange={(e) => setSandboxBattery(parseInt(e.target.value, 10))}
-                className="w-full accent-blue-400"
+                className="w-full accent-blue-600"
               />
             </div>
           </div>
 
-          <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-300">
-            <strong>Formula Evaluation:</strong>{' '}
-            <span className="text-cyan-300">0.35 × {sandboxCap}</span> +{' '}
-            <span className="text-emerald-300">0.25 × {sandboxConf}</span> +{' '}
-            <span className="text-amber-300">0.15 × {sandboxHealth}</span> +{' '}
-            <span className="text-purple-300">0.15 × {Math.round(Math.max(0.05, 1.0 - sandboxDist / 1000) * 100) / 100}</span> +{' '}
-            <span className="text-blue-300">0.10 × {Math.round((sandboxBattery / 100) * 100) / 100}</span> ={' '}
-            <strong className="text-white text-xs">{sandboxCalculatedScore}</strong>
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono text-slate-700">
+            <strong>Formula:</strong>{' '}
+            0.35 × {sandboxCap} + 0.25 × {sandboxConf} + 0.15 × {sandboxHealth} + 0.15 ×{' '}
+            {Math.round(Math.max(0.05, 1.0 - sandboxDist / 1000) * 100) / 100} + 0.10 ×{' '}
+            {Math.round((sandboxBattery / 100) * 100) / 100} ={' '}
+            <strong className="text-slate-950">{sandboxCalculatedScore}</strong>
           </div>
         </div>
       )}
 
       {/* Topology & Mesh KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-xl p-3.5 shadow-lg">
-          <span className="text-slate-400 text-[11px] font-mono block mb-0.5">Active Mesh Nodes</span>
-          <span className="text-xl font-bold text-white font-mono">{nodes.length} UAVs</span>
-          <span className="text-[10px] text-cyan-400 block mt-0.5">Ad-hoc wireless peers</span>
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+          <span className="text-slate-500 text-xs block mb-0.5">Active Mesh Nodes</span>
+          <span className="text-xl font-bold text-slate-900">{nodes.length} UAVs</span>
+          <span className="text-[11px] text-slate-500 block mt-0.5">Ad-hoc wireless peers</span>
         </div>
 
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-xl p-3.5 shadow-lg">
-          <span className="text-slate-400 text-[11px] font-mono block mb-0.5">1-Hop P2P Links</span>
-          <span className="text-xl font-bold text-emerald-400 font-mono">{edges.length} Links</span>
-          <span className="text-[10px] text-emerald-500 block mt-0.5">NetworkX dynamic edges</span>
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+          <span className="text-slate-500 text-xs block mb-0.5">1-Hop P2P Links</span>
+          <span className="text-xl font-bold text-emerald-700">{edges.length} Links</span>
+          <span className="text-[11px] text-slate-500 block mt-0.5">Dynamic mesh edges</span>
         </div>
 
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-xl p-3.5 shadow-lg">
-          <span className="text-slate-400 text-[11px] font-mono block mb-0.5">Mesh Clustering Coeff</span>
-          <span className="text-xl font-bold text-cyan-300 font-mono">{topology.clustering_coefficient ?? 0.68}</span>
-          <span className="text-[10px] text-slate-500 block mt-0.5">Triadic closure metric</span>
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+          <span className="text-slate-500 text-xs block mb-0.5">Clustering Coeff</span>
+          <span className="text-xl font-bold text-blue-700">{topology.clustering_coefficient ?? 0.68}</span>
+          <span className="text-[11px] text-slate-500 block mt-0.5">Triadic closure</span>
         </div>
 
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-xl p-3.5 shadow-lg">
-          <span className="text-cyan-400 text-[11px] font-mono font-semibold block mb-0.5">
-            Handed Over Tasks
-          </span>
-          <span className="text-xl font-bold text-cyan-300 font-mono">
-            {handedOverTasks.length}
-          </span>
-          <span className="text-[10px] text-cyan-500 block mt-0.5">Acquired from prior drone</span>
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+          <span className="text-slate-500 text-xs block mb-0.5">Handed Over Tasks</span>
+          <span className="text-xl font-bold text-indigo-700">{handedOverTasks.length}</span>
+          <span className="text-[11px] text-slate-500 block mt-0.5">Reallocated via auction</span>
         </div>
 
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-xl p-3.5 shadow-lg">
-          <span className="text-slate-400 text-[11px] font-mono block mb-0.5">Mesh Partition Status</span>
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+          <span className="text-slate-500 text-xs block mb-0.5">Mesh Status</span>
           <span
-            className={`text-xs font-bold font-mono px-2 py-0.5 rounded inline-block mt-0.5 ${
+            className={`text-xs font-semibold px-2 py-0.5 rounded-full inline-block mt-0.5 border ${
               isPartitioned
-                ? 'bg-red-950/80 text-red-300 border border-red-500/40'
-                : 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
             }`}
           >
-            {isPartitioned ? 'PARTITIONED' : 'FULLY CONNECTED'}
+            {isPartitioned ? 'Partitioned' : 'Connected'}
           </span>
-          <span className="text-[10px] text-slate-500 block mt-0.5">
-            {connectedComponents.length} connected cluster(s)
+          <span className="text-[11px] text-slate-500 block mt-0.5">
+            {connectedComponents.length} cluster(s)
           </span>
         </div>
       </div>
 
-      {/* Main Grid: Interactive P2P Topology Graph & Auction Engine */}
+      {/* Main Grid: Topology Graph & Auction Engine */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Interactive Live P2P Mesh Topology Graph Visualizer */}
+        {/* Left Column: P2P Topology Canvas */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-2">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-2">
               <div>
-                <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-                  <Network className="w-4 h-4 mr-2 text-cyan-400" />
-                  Live Decentralized P2P Mesh Topology Graph
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+                  <Network className="w-4 h-4 mr-2 text-blue-600" />
+                  Live Decentralized P2P Mesh Topology
                 </h3>
-                <span className="text-[11px] text-slate-400 font-mono">
-                  NetworkX spatial graph • Click any node to inspect telemetry & neighbors
+                <span className="text-xs text-slate-500">
+                  Click any node to inspect telemetry &amp; neighbors
                 </span>
               </div>
-              <span className="text-xs font-mono text-cyan-400 bg-cyan-950/80 border border-cyan-500/30 px-2 py-1 rounded">
+              <span className="text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
                 Range: {activeCommRange}m
               </span>
             </div>
 
-            {/* SVG Interactive Topology Canvas */}
-            <div className="relative w-full h-[400px] bg-[#070B14] rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center">
+            {/* Clean Light SVG Interactive Topology Canvas */}
+            <div className="relative w-full h-[400px] bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center">
               <svg className="w-full h-full select-none" viewBox="0 0 800 460">
                 <defs>
                   <linearGradient id="linkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.8" />
-                    <stop offset="100%" stopColor="#10B981" stopOpacity="0.8" />
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.7" />
+                    <stop offset="100%" stopColor="#059669" stopOpacity="0.7" />
                   </linearGradient>
-                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="3" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
                 </defs>
 
-                {/* Grid guidelines & Floor Zones */}
-                <rect x="20" y="20" width="760" height="190" fill="#0B132B" fillOpacity="0.3" rx="8" />
-                <text x="35" y="45" fill="#38BDF8" fontSize="10" fontFamily="monospace" fontWeight="bold" opacity="0.6">
-                  ZONE 1 • GROUND FLOOR (ROOMS 101-104)
+                {/* Floor Zones */}
+                <rect x="20" y="20" width="760" height="190" fill="#EFF6FF" rx="8" stroke="#DBEAFE" />
+                <text x="35" y="45" fill="#1D4ED8" fontSize="10" fontFamily="sans-serif" fontWeight="bold">
+                  ZONE 1 • GROUND FLOOR (ROOMS 101–104)
                 </text>
 
-                <rect x="20" y="230" width="760" height="200" fill="#1C1427" fillOpacity="0.25" rx="8" />
-                <text x="35" y="255" fill="#C084FC" fontSize="10" fontFamily="monospace" fontWeight="bold" opacity="0.6">
-                  ZONE 2 • UPPER FLOORS (ROOMS 201-204 & RELAY CORRIDOR)
+                <rect x="20" y="230" width="760" height="200" fill="#F5F3FF" rx="8" stroke="#EDE9FE" />
+                <text x="35" y="255" fill="#5B21B6" fontSize="10" fontFamily="sans-serif" fontWeight="bold">
+                  ZONE 2 • UPPER FLOORS (ROOMS 201–204 &amp; RELAY CORRIDOR)
                 </text>
 
-                {/* Floor Boundary / Concrete Slab RF Attenuation Line */}
-                <line x1="20" y1="220" x2="780" y2="220" stroke="#334155" strokeWidth="2" strokeDasharray="6 6" />
-                <text x="180" y="216" fill="#64748B" fontSize="9" fontFamily="monospace" textAnchor="middle">
+                {/* Floor Attenuation Line */}
+                <line x1="20" y1="220" x2="780" y2="220" stroke="#CBD5E1" strokeWidth="2" strokeDasharray="6 6" />
+                <text x="180" y="216" fill="#64748B" fontSize="9" fontFamily="sans-serif" textAnchor="middle">
                   CONCRETE SLAB ATTENUATION (-20 dB)
                 </text>
-                <text x="620" y="216" fill="#64748B" fontSize="9" fontFamily="monospace" textAnchor="middle">
+                <text x="620" y="216" fill="#64748B" fontSize="9" fontFamily="sans-serif" textAnchor="middle">
                   INTER-FLOOR RF PARTITION
                 </text>
 
-                {/* Central Stairwell Waveguide Shaft Opening */}
-                <rect x="315" y="204" width="150" height="32" rx="8" fill="#0369A1" fillOpacity="0.25" stroke="#38BDF8" strokeWidth="1.5" strokeDasharray="3 3" />
-                <circle cx="390" cy="220" r="14" fill="#0284C7" fillOpacity="0.4" stroke="#00F0FF" strokeWidth="1" />
-                <text x="390" y="223" fill="#38BDF8" fontSize="8.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
-                  📶 STAIRWELL RF SHAFT
+                {/* Central Stairwell Shaft */}
+                <rect x="315" y="204" width="150" height="32" rx="8" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="3 3" />
+                <text x="390" y="223" fill="#1E40AF" fontSize="9" fontFamily="sans-serif" fontWeight="bold" textAnchor="middle">
+                  STAIRWELL RF SHAFT
                 </text>
 
-                {/* P2P Edges (Wireless Links) */}
+                {/* P2P Edges */}
                 {edges.map((edge, eIdx) => {
                   const nodeA = nodes.find((n) => n.id === edge.source);
                   const nodeB = nodes.find((n) => n.id === edge.target);
@@ -995,12 +986,12 @@ export const CoordinationPage = () => {
                   const lossPct = Math.round((edge.loss_prob || 0.03) * 100);
 
                   const strokeColor = isStairwellBridge
-                    ? '#00F0FF'
+                    ? '#2563EB'
                     : isDifferentFloor
-                    ? '#F59E0B'
+                    ? '#D97706'
                     : 'url(#linkGradient)';
 
-                  const strokeWidth = isStairwellBridge ? 3.5 : Math.max(1.5, 3.5 - edge.distance / 150);
+                  const strokeWidth = isStairwellBridge ? 3 : Math.max(1.5, 3 - edge.distance / 150);
 
                   return (
                     <g key={`edge-${eIdx}`}>
@@ -1012,30 +1003,28 @@ export const CoordinationPage = () => {
                         stroke={strokeColor}
                         strokeWidth={strokeWidth}
                         strokeDasharray={isStairwellBridge ? undefined : (edge.loss_prob > 0.15 ? '4 4' : undefined)}
-                        opacity={isStairwellBridge ? 0.95 : Math.max(0.35, 1.0 - edge.loss_prob)}
-                        filter={isStairwellBridge ? 'url(#glow)' : undefined}
+                        opacity={isStairwellBridge ? 0.9 : Math.max(0.4, 1.0 - edge.loss_prob)}
                       />
-                      {/* Midpoint link telemetry tag */}
                       <rect
                         x={midX - (isStairwellBridge ? 52 : 24)}
                         y={midY - 9}
                         width={isStairwellBridge ? 104 : 48}
                         height="18"
                         rx="5"
-                        fill="#0A101D"
-                        stroke={isStairwellBridge ? '#00F0FF' : '#1E293B'}
-                        strokeWidth={isStairwellBridge ? 1.5 : 1}
+                        fill="#FFFFFF"
+                        stroke={isStairwellBridge ? '#2563EB' : '#CBD5E1'}
+                        strokeWidth="1"
                       />
                       <text
                         x={midX}
                         y={midY + 3.5}
-                        fill={isStairwellBridge ? '#38BDF8' : '#94A3B8'}
+                        fill={isStairwellBridge ? '#1D4ED8' : '#475569'}
                         fontSize={isStairwellBridge ? '8.5' : '9'}
                         fontFamily="monospace"
                         fontWeight={isStairwellBridge ? 'bold' : 'normal'}
                         textAnchor="middle"
                       >
-                        {isStairwellBridge ? `⚡ SHAFT BRIDGE (${lossPct}%)` : `${lossPct}% loss`}
+                        {isStairwellBridge ? `BRIDGE (${lossPct}%)` : `${lossPct}% loss`}
                       </text>
                     </g>
                   );
@@ -1054,123 +1043,110 @@ export const CoordinationPage = () => {
                   const isWinnerInAuction = walkthroughStep >= 4 && node.id === 'UAV-Beta';
 
                   const color = isRelay
-                    ? '#A855F7' // Purple
+                    ? '#4F46E5'
                     : isDegraded
-                    ? '#F59E0B' // Amber
+                    ? '#D97706'
                     : health === 'CRITICAL'
-                    ? '#EF4444' // Red
-                    : '#10B981'; // Green
+                    ? '#DC2626'
+                    : '#059669';
 
                   return (
                     <g
                       key={`node-${node.id}`}
-                      className="cursor-pointer transition-transform hover:scale-105"
+                      className="cursor-pointer"
                       onClick={() => setSelectedNodeId(node.id)}
                     >
-                      {/* Consensus Winner Halo */}
                       {isWinnerInAuction && (
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r="32"
+                          r="30"
                           fill="none"
-                          stroke="#10B981"
+                          stroke="#059669"
                           strokeWidth="2.5"
                           strokeDasharray="4 4"
-                          className="animate-spin"
-                          filter="url(#glow)"
                         />
                       )}
 
-                      {/* Bridge halo if betweenness centrality is high */}
                       {isBridge && (
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r="28"
+                          r="26"
                           fill="none"
-                          stroke="#A855F7"
-                          strokeWidth="2"
+                          stroke="#4F46E5"
+                          strokeWidth="1.8"
                           strokeDasharray="3 3"
-                          opacity="0.8"
-                          filter="url(#glow)"
+                          opacity="0.7"
                         />
                       )}
 
-                      {/* Selection ring */}
                       {isSelected && (
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r="24"
+                          r="23"
                           fill="none"
-                          stroke="#00F0FF"
-                          strokeWidth="3"
-                          filter="url(#glow)"
+                          stroke="#2563EB"
+                          strokeWidth="2.5"
                         />
                       )}
 
-                      {/* Main node disc */}
                       <circle
                         cx={node.x}
                         cy={node.y}
-                        r="18"
-                        fill="#0B111E"
+                        r="17"
+                        fill="#FFFFFF"
                         stroke={color}
                         strokeWidth="3"
                       />
-
-                      {/* Node Center Dot */}
                       <circle cx={node.x} cy={node.y} r="5" fill={color} />
 
-                      {/* Node Name Tag */}
                       <rect
                         x={node.x - 32}
-                        y={node.y + 24}
+                        y={node.y + 22}
                         width="64"
                         height="18"
                         rx="4"
-                        fill="#0F172A"
-                        stroke={color}
+                        fill="#FFFFFF"
+                        stroke="#CBD5E1"
                         strokeWidth="1"
                       />
                       <text
                         x={node.x}
-                        y={node.y + 36}
-                        fill="#FFFFFF"
+                        y={node.y + 34}
+                        fill="#0F172A"
                         fontSize="10"
                         fontWeight="bold"
-                        fontFamily="monospace"
+                        fontFamily="sans-serif"
                         textAnchor="middle"
                       >
                         {node.id}
                       </text>
 
-                      {/* Role Badge above node */}
                       <text
                         x={node.x}
-                        y={node.y - 24}
-                        fill={isRelay ? '#C084FC' : isDegraded ? '#FBBF24' : '#38BDF8'}
+                        y={node.y - 23}
+                        fill={isRelay ? '#4338CA' : isDegraded ? '#B45309' : '#1D4ED8'}
                         fontSize="9"
                         fontWeight="bold"
-                        fontFamily="monospace"
+                        fontFamily="sans-serif"
                         textAnchor="middle"
                       >
-                        {isRelay ? '⚡ RELAY' : isDegraded ? '⚠ DEGRADED' : '🔍 SEARCH'}
+                        {isRelay ? 'RELAY' : isDegraded ? 'DEGRADED' : 'SEARCH'}
                       </text>
 
-                      {/* Winner Badge tag if active */}
                       {isWinnerInAuction && (
                         <text
                           x={node.x}
-                          y={node.y - 36}
-                          fill="#34D399"
+                          y={node.y - 35}
+                          fill="#047857"
                           fontSize="9"
                           fontWeight="bold"
-                          fontFamily="monospace"
+                          fontFamily="sans-serif"
                           textAnchor="middle"
                         >
-                          ★ WINNING BID
+                          WINNING BID
                         </text>
                       )}
                     </g>
@@ -1178,77 +1154,76 @@ export const CoordinationPage = () => {
                 })}
               </svg>
 
-              {/* Legend overlay */}
-              <div className="absolute bottom-2 left-2 flex items-center space-x-3 bg-slate-950/90 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-mono text-slate-300 shadow">
+              {/* Legend */}
+              <div className="absolute bottom-2 left-2 flex items-center space-x-3 bg-white/95 border border-slate-200 px-3 py-1.5 rounded-lg text-[11px] text-slate-600 shadow-sm">
                 <span className="flex items-center space-x-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
                   <span>Healthy Search</span>
                 </span>
                 <span className="flex items-center space-x-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-400" />
-                  <span>Eco-Relay Bridge</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+                  <span>Relay Bridge</span>
                 </span>
                 <span className="flex items-center space-x-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span>Degraded Node</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
+                  <span>Degraded</span>
                 </span>
               </div>
             </div>
 
-            {/* Selected Node Details Drawer */}
+            {/* Selected Node Details */}
             {selectedDrone && (
-              <div className="p-4 rounded-xl border border-cyan-500/40 bg-cyan-950/30 space-y-3 font-mono text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-cyan-500/20">
-                  <div className="flex items-center space-x-2">
-                    <span className="font-bold text-white text-sm">{selectedDrone.id || selectedDrone.drone_id}</span>
-                    <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-slate-900 text-sm">{selectedDrone.id || selectedDrone.drone_id}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-medium">
                       Floor {selectedDrone.floor || 1}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px]">
                       {selectedDrone.role || selectedDrone.current_role}
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      selectedDrone.health === 'HEALTHY' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : 'bg-amber-950 text-amber-400 border border-amber-500/30'
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                      selectedDrone.health === 'HEALTHY' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}>
                       {selectedDrone.health || 'HEALTHY'}
                     </span>
                   </div>
                   <button
                     onClick={() => setSelectedNodeId(null)}
-                    className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                    className="text-slate-400 hover:text-slate-700 text-xs cursor-pointer"
                   >
-                    ✕ Close
+                    Close
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
-                  <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 block text-[9px]">Battery State</span>
-                    <span className="font-bold text-emerald-400">🔋 {Math.round(selectedDrone.battery || 95)}%</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <span className="text-slate-500 block text-[10px]">Battery</span>
+                    <span className="font-semibold text-emerald-700">{Math.round(selectedDrone.battery || 95)}%</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 block text-[9px]">Betweenness Centrality</span>
-                    <span className="font-bold text-purple-300">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <span className="text-slate-500 block text-[10px]">Betweenness</span>
+                    <span className="font-semibold text-indigo-700 font-mono">
                       {betweenness[selectedDrone.id || selectedDrone.drone_id] ?? 0.28}
                     </span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 block text-[9px]">1-Hop Wireless Peers</span>
-                    <span className="font-bold text-cyan-300">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <span className="text-slate-500 block text-[10px]">1-Hop Peers</span>
+                    <span className="font-semibold text-blue-700">
                       {edges.filter((e) => e.source === (selectedDrone.id || selectedDrone.drone_id) || e.target === (selectedDrone.id || selectedDrone.drone_id)).length} Peers
                     </span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 block text-[9px]">Diagnostic Confidence</span>
-                    <span className="font-bold text-white">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <span className="text-slate-500 block text-[10px]">Confidence</span>
+                    <span className="font-semibold text-slate-900">
                       {Math.round((selectedDrone.diagnostic_confidence || 0.98) * 100)}%
                     </span>
                   </div>
                 </div>
 
-                {/* 1-Hop Neighbors table */}
-                <div className="pt-2">
-                  <span className="text-[10px] text-slate-400 block mb-1">Direct 1-Hop Wireless Mesh Neighbors:</span>
+                <div className="pt-1">
+                  <span className="text-[11px] text-slate-500 block mb-1">1-Hop Wireless Mesh Neighbors:</span>
                   <div className="flex flex-wrap gap-2">
                     {edges
                       .filter((e) => e.source === (selectedDrone.id || selectedDrone.drone_id) || e.target === (selectedDrone.id || selectedDrone.drone_id))
@@ -1258,7 +1233,7 @@ export const CoordinationPage = () => {
                           <span
                             key={idx}
                             onClick={() => setSelectedNodeId(neighborId)}
-                            className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 text-[10px] cursor-pointer hover:border-cyan-400 transition"
+                            className="px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] cursor-pointer hover:border-blue-400 transition"
                           >
                             <strong>{neighborId}</strong> • {e.distance}m ({Math.round(e.loss_prob * 100)}% loss)
                           </span>
@@ -1270,79 +1245,83 @@ export const CoordinationPage = () => {
             )}
           </div>
 
-          {/* Decentralized Auction Formula & Bidding Breakdown Card */}
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-                <Gavel className="w-4 h-4 mr-2 text-cyan-400" />
+          {/* Decentralized Auction Formula Card */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+                <Gavel className="w-4 h-4 mr-2 text-blue-600" />
                 Decentralized Auction Scoring Formula
               </h3>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 Stage 07 Consensus
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#070B14] border border-cyan-500/30 font-mono text-xs text-slate-200 space-y-2">
-              <div className="text-cyan-300 font-bold text-[13px] tracking-wide">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 space-y-2">
+              <div className="text-blue-700 font-semibold text-[13px]">
                 Bid(i, k) = 0.35 · C_k + 0.25 · Γ_i + 0.15 · H_i + 0.15 · (1 - d/R) + 0.10 · B_i
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-[10px] text-slate-400 pt-1 border-t border-slate-800">
-                <div><strong className="text-cyan-300">0.35 C_k:</strong> Sensor Capability</div>
-                <div><strong className="text-cyan-300">0.25 Γ_i:</strong> Diagnostic Conf</div>
-                <div><strong className="text-cyan-300">0.15 H_i:</strong> Health Multiplier</div>
-                <div><strong className="text-cyan-300">0.15 Prox:</strong> Distance Penalty</div>
-                <div><strong className="text-cyan-300">0.10 B_i:</strong> Battery Reserve</div>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-[10px] text-slate-500 pt-1.5 border-t border-slate-200 font-sans">
+                <div><strong className="text-slate-800">0.35 C_k:</strong> Capability</div>
+                <div><strong className="text-slate-800">0.25 Γ_i:</strong> Confidence</div>
+                <div><strong className="text-slate-800">0.15 H_i:</strong> Health</div>
+                <div><strong className="text-slate-800">0.15 Prox:</strong> Proximity</div>
+                <div><strong className="text-slate-800">0.10 B_i:</strong> Battery</div>
               </div>
             </div>
 
-            {/* Live Bidding Table for Active Auction Round */}
             {instantAuctionBids && (
               <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-200 font-bold flex items-center space-x-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-800 font-semibold flex items-center space-x-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                     <span>Candidate Peer Bids (Task: {activeAuctionModalTask?.taskId || 'TSK-101'})</span>
                   </span>
-                  <span className="text-emerald-400 font-bold bg-emerald-950/80 px-2.5 py-0.5 rounded border border-emerald-500/40">
-                    Consensus Winner: {instantAuctionBids[0]?.droneId}
+                  <span className="text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Winner: {instantAuctionBids[0]?.droneId}
                   </span>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[11px] font-mono">
+                  <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400">
-                        <th className="pb-1.5">Candidate Node</th>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="pb-1.5">Candidate</th>
                         <th className="pb-1.5">Health</th>
-                        <th className="pb-1.5">Capability (C_k)</th>
-                        <th className="pb-1.5">Confidence (Γ_i)</th>
+                        <th className="pb-1.5">Capability</th>
+                        <th className="pb-1.5">Confidence</th>
                         <th className="pb-1.5">Distance</th>
-                        <th className="pb-1.5">Calculated Bid</th>
-                        <th className="pb-1.5">Consensus Outcome</th>
+                        <th className="pb-1.5">Bid</th>
+                        <th className="pb-1.5">Outcome</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-200">
                       {instantAuctionBids.map((b) => (
-                        <tr key={b.droneId} className={b.isWinner ? 'bg-cyan-950/40 text-cyan-200 font-bold' : 'text-slate-400'}>
-                          <td className="py-2.5">{b.droneId}</td>
-                          <td className="py-2.5">
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] ${b.health === 'HEALTHY' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : 'bg-amber-950 text-amber-400 border border-amber-500/30'}`}>
+                        <tr key={b.droneId} className={b.isWinner ? 'bg-blue-50 text-blue-900 font-semibold' : 'text-slate-600'}>
+                          <td className="py-2">{b.droneId}</td>
+                          <td className="py-2">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] ${b.health === 'HEALTHY' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
                               {b.health}
                             </span>
+                            {b.degradedSummary && (
+                              <span className="block text-[10px] text-amber-700 mt-0.5 font-medium">
+                                {b.degradedSummary}
+                              </span>
+                            )}
                           </td>
-                          <td className="py-2.5 text-slate-200">{b.cap}</td>
-                          <td className="py-2.5 text-slate-200">{Math.round(b.conf * 100)}%</td>
-                          <td className="py-2.5">{b.dist}m</td>
-                          <td className="py-2.5 font-bold text-white">{b.score ?? 'BARRED'}</td>
-                          <td className="py-2.5">
+                          <td className="py-2 font-mono">{b.cap}</td>
+                          <td className="py-2 font-mono">{Math.round(b.conf * 100)}%</td>
+                          <td className="py-2 font-mono">{b.dist}m</td>
+                          <td className="py-2 font-mono font-semibold text-slate-900">{b.score ?? 'BARRED'}</td>
+                          <td className="py-2">
                             {b.isWinner ? (
-                              <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px]">
-                                ★ AWARDED
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">
+                                Awarded
                               </span>
                             ) : b.barredReason ? (
-                              <span className="text-red-400 text-[10px]">{b.barredReason}</span>
+                              <span className="text-red-600 text-[11px]">{b.barredReason}</span>
                             ) : (
-                              <span className="text-slate-500 text-[10px]">Outbid</span>
+                              <span className="text-slate-400 text-[11px]">Outbid</span>
                             )}
                           </td>
                         </tr>
@@ -1352,16 +1331,16 @@ export const CoordinationPage = () => {
                 </div>
 
                 {activeAuctionModalTask && (
-                  <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-800">
+                  <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200">
                     <button
                       onClick={() => setActiveAuctionModalTask(null)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono hover:text-white cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200 cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleAwardInstantAuction}
-                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                     >
                       Execute Handover to {instantAuctionBids[0]?.droneId}
                     </button>
@@ -1372,70 +1351,69 @@ export const CoordinationPage = () => {
           </div>
         </div>
 
-        {/* Right Column: Task Assignment Registry & Live Handover Chain of Custody */}
+        {/* Right Column: Task Assignment Registry & Handover History */}
         <div className="lg:col-span-5 space-y-5">
-          {/* Autonomous Task Handover Lineage Flowboard */}
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-                <ArrowRightLeft className="w-4 h-4 mr-2 text-cyan-400" />
-                Live Handover Chain of Custody
+          {/* Handover Lineage */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+                <ArrowRightLeft className="w-4 h-4 mr-2 text-blue-600" />
+                Handover Chain of Custody
               </h3>
-              <span className="text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-500/30">
+              <span className="text-xs font-medium text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
                 {handedOverTasks.length} Reallocations
               </span>
             </div>
 
             <div className="space-y-3">
               {handedOverTasks.length === 0 ? (
-                <div className="text-xs text-slate-400 py-6 text-center italic font-mono bg-slate-950/60 rounded-xl border border-dashed border-slate-800 space-y-2">
+                <div className="text-xs text-slate-500 py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 space-y-2.5">
                   <p>No task reallocations recorded yet.</p>
                   <button
                     onClick={runAutonomousReallocationWalkthrough}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 font-bold cursor-pointer transition text-xs"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-medium cursor-pointer transition text-xs"
                   >
                     <Play className="w-3 h-3 fill-current" />
-                    <span>Run Camera Failure & Handover Simulation</span>
+                    <span>Run Handover Simulation</span>
                   </button>
                 </div>
               ) : (
                 handedOverTasks.map((t) => (
                   <div
                     key={t.taskId}
-                    className="p-3.5 rounded-xl border border-cyan-500/40 bg-slate-950/90 space-y-2.5 text-xs font-mono shadow-md"
+                    className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-white text-sm">{t.taskId}</span>
-                      <span className="text-[10px] text-cyan-300 font-bold bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-500/30">
+                      <span className="font-semibold text-slate-900 text-sm">{t.taskId}</span>
+                      <span className="text-[11px] text-blue-700 font-medium bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                         {t.taskType}
                       </span>
                     </div>
 
-                    {/* Source -> Target Visual Nodes */}
-                    <div className="grid grid-cols-5 items-center gap-1 bg-[#070B14] p-2.5 rounded-lg border border-slate-800 text-center">
+                    <div className="grid grid-cols-5 items-center gap-1 bg-white p-2.5 rounded-lg border border-slate-200 text-center">
                       <div className="col-span-2">
-                        <span className="text-[9px] text-slate-500 block uppercase">Source Node</span>
-                        <span className="font-bold text-slate-300 block">{t.acquiredFrom || t.previousDrone}</span>
-                        <span className="text-[9px] text-amber-400 font-semibold px-1 rounded bg-amber-950/60 border border-amber-500/30 inline-block">
-                          FAULTED
+                        <span className="text-[10px] text-slate-500 block">Source</span>
+                        <span className="font-semibold text-slate-800 block">{t.acquiredFrom || t.previousDrone}</span>
+                        <span className="text-[10px] text-amber-700 font-medium px-1.5 rounded bg-amber-50 border border-amber-200 inline-block">
+                          Faulted
                         </span>
                       </div>
 
                       <div className="col-span-1 flex justify-center">
-                        <ArrowRight className="w-4 h-4 text-cyan-400 animate-pulse" />
+                        <ArrowRight className="w-4 h-4 text-blue-600" />
                       </div>
 
                       <div className="col-span-2">
-                        <span className="text-[9px] text-slate-500 block uppercase">Acquiring Node</span>
-                        <span className="font-bold text-emerald-400 block">{t.assignedDrone}</span>
-                        <span className="text-[9px] text-emerald-400 font-semibold px-1 rounded bg-emerald-950/60 border border-emerald-500/30 inline-block">
-                          ACQUIRED
+                        <span className="text-[10px] text-slate-500 block">Acquiring</span>
+                        <span className="font-semibold text-emerald-700 block">{t.assignedDrone}</span>
+                        <span className="text-[10px] text-emerald-700 font-medium px-1.5 rounded bg-emerald-50 border border-emerald-200 inline-block">
+                          Acquired
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-300 font-sans leading-tight">
-                      <strong>Handover Reason:</strong> {t.handoverReason || 'Camera hardware degradation diagnosed on prior drone.'}
+                    <p className="text-[11px] text-slate-600 leading-tight">
+                      <strong>Reason:</strong> {t.handoverReason || 'Camera hardware degradation diagnosed on prior drone.'}
                     </p>
                   </div>
                 ))
@@ -1443,26 +1421,23 @@ export const CoordinationPage = () => {
             </div>
           </div>
 
-          {/* Decentralized Task Registry */}
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-2">
-              <div>
-                <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-                  <Gavel className="w-4 h-4 mr-2 text-cyan-400" />
-                  Task Assignment & Lineage Registry
-                </h3>
-              </div>
+          {/* Task Registry */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+                <Gavel className="w-4 h-4 mr-2 text-blue-600" />
+                Task Assignment Registry
+              </h3>
 
-              {/* Filter tabs */}
-              <div className="flex items-center space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-mono">
+              <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs">
                 {['ALL', 'HANDOVER', 'IN_PROGRESS'].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setTaskFilter(tab)}
-                    className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                    className={`px-2 py-1 rounded-md transition cursor-pointer font-medium ${
                       taskFilter === tab
-                        ? 'bg-cyan-500 text-slate-950 font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-blue-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {tab === 'ALL' ? `All (${tasks.length})` : tab === 'HANDOVER' ? `Handover (${handedOverTasks.length})` : 'Active'}
@@ -1471,9 +1446,9 @@ export const CoordinationPage = () => {
               </div>
             </div>
 
-            <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+            <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
               {filteredTasks.length === 0 ? (
-                <div className="text-xs text-slate-500 py-8 text-center italic font-mono">
+                <div className="text-xs text-slate-500 py-8 text-center">
                   No tasks matching the selected filter.
                 </div>
               ) : (
@@ -1482,44 +1457,43 @@ export const CoordinationPage = () => {
                   return (
                     <div
                       key={tsk.taskId}
-                      className={`p-3.5 rounded-xl border transition space-y-2 ${
+                      className={`p-3 rounded-xl border transition space-y-2 ${
                         wasHandedOver
-                          ? 'border-cyan-500/40 bg-cyan-950/20'
-                          : 'border-slate-800 bg-slate-950/70'
+                          ? 'border-blue-200 bg-blue-50/50'
+                          : 'border-slate-200 bg-slate-50'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center space-x-2">
-                            <span className="font-mono font-bold text-xs text-cyan-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                            <span className="font-mono font-semibold text-[11px] text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
                               {tsk.taskId}
                             </span>
-                            <span className="text-xs font-bold text-white font-mono">
+                            <span className="text-xs font-semibold text-slate-900">
                               {tsk.title}
                             </span>
                           </div>
-                          <div className="text-[10px] font-mono text-slate-400 pt-0.5">
-                            Type: <strong className="text-slate-200">{tsk.taskType}</strong> • Assigned: <strong className="text-emerald-400">{tsk.assignedDrone || 'Auctioning'}</strong>
+                          <div className="text-[11px] text-slate-500 pt-0.5">
+                            Type: <strong className="text-slate-700">{tsk.taskType}</strong> • Assigned: <strong className="text-emerald-700">{tsk.assignedDrone || 'Auctioning'}</strong>
                           </div>
                         </div>
 
                         <div className="flex items-center space-x-1.5">
                           <button
                             onClick={() => handleTriggerTaskAuction(tsk)}
-                            className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-900 transition cursor-pointer"
-                            title="Trigger an on-demand auction for this task across 1-hop peers"
+                            className="px-2 py-1 rounded-md text-[11px] font-medium bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition cursor-pointer"
                           >
                             Auction
                           </button>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {tsk.taskStatus}
                           </span>
                         </div>
                       </div>
 
                       {wasHandedOver && (
-                        <div className="text-[10px] font-mono text-cyan-300/90 bg-slate-900/80 p-1.5 rounded border border-cyan-500/20">
-                          ✓ Acquired from <span className="line-through text-slate-500">{tsk.acquiredFrom || tsk.previousDrone}</span> after autonomous fault diagnosis.
+                        <div className="text-[11px] text-blue-800 bg-white p-1.5 rounded border border-blue-200">
+                          Acquired from <span className="line-through text-slate-400">{tsk.acquiredFrom || tsk.previousDrone}</span> after autonomous fault diagnosis.
                         </div>
                       )}
                     </div>
@@ -1529,20 +1503,20 @@ export const CoordinationPage = () => {
             </div>
           </div>
 
-          {/* Autonomous Negotiation Timeline */}
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold font-mono text-slate-100 uppercase tracking-wider flex items-center">
-                <Clock className="w-4 h-4 mr-2 text-cyan-400" />
-                Live P2P Gossip Negotiation Stream
+          {/* Gossip Negotiation Timeline */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center">
+                <Clock className="w-4 h-4 mr-2 text-blue-600" />
+                Live P2P Gossip Stream
               </h3>
-              <span className="text-xs font-mono text-slate-400">NetworkX Ad-Hoc</span>
+              <span className="text-xs text-slate-500">Ad-Hoc Mesh</span>
             </div>
 
             <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
               {events.length === 0 ? (
-                <div className="text-xs text-slate-500 py-6 text-center italic font-mono">
-                  No negotiation events yet. Run a simulation walkthrough or trigger an auction.
+                <div className="text-xs text-slate-500 py-6 text-center">
+                  No negotiation events yet. Run a walkthrough or trigger an auction.
                 </div>
               ) : (
                 events.map((evt, idx) => {
@@ -1555,38 +1529,38 @@ export const CoordinationPage = () => {
                   return (
                     <div
                       key={idx}
-                      className={`p-2.5 rounded-xl border text-xs space-y-1 font-mono ${
+                      className={`p-2.5 rounded-xl border text-xs space-y-1 ${
                         isPayload
-                          ? 'border-amber-500/50 bg-amber-950/30'
+                          ? 'border-amber-200 bg-amber-50'
                           : isRelayDispatch
-                          ? 'border-cyan-500/50 bg-cyan-950/30'
-                          : 'border-slate-800 bg-slate-950/80'
+                          ? 'border-blue-200 bg-blue-50'
+                          : 'border-slate-200 bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
-                          className={`font-bold ${
+                          className={`font-semibold text-[11px] font-mono ${
                             isPayload
-                              ? 'text-amber-400'
+                              ? 'text-amber-800'
                               : isRelayDispatch
-                              ? 'text-cyan-300'
+                              ? 'text-blue-800'
                               : isReassign
-                              ? 'text-cyan-400'
+                              ? 'text-blue-700'
                               : isRole
-                              ? 'text-purple-400'
+                              ? 'text-indigo-700'
                               : isBid
-                              ? 'text-emerald-400'
-                              : 'text-slate-300'
+                              ? 'text-emerald-700'
+                              : 'text-slate-700'
                           }`}
                         >
-                          {isPayload ? '📦 EMERGENCY_PAYLOAD_DELIVERED' : isRelayDispatch ? '📶 AUTONOMOUS_MESH_RELAY_DISPATCH' : evt.eventType}
+                          {evt.eventType}
                         </span>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[11px] text-slate-500">
                           {evt.timestamp !== undefined ? `${evt.timestamp}s` : 'Live'}
                         </span>
                       </div>
 
-                      <p className="text-slate-300 font-sans text-[11px] leading-snug">
+                      <p className="text-slate-600 text-[11px] leading-snug">
                         {isPayload &&
                           (evt.message ||
                             `${evt.droneId || 'UAV'} deployed ${evt.payloadType || 'First-Aid Kit'} to casualty ${evt.victimId || 'victim'}`)}

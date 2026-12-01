@@ -50,6 +50,8 @@ class SwarmManager:
         self.drones: Dict[str, UAVAgent] = {}
         self.tasks: List[Dict[str, Any]] = []
         self.recent_events: List[Dict[str, Any]] = []
+        self._wear_rng = random.Random()
+        self.next_wear_step: int = self._wear_rng.randint(12, 24)
         
         self.initialize_swarm()
         self.initialize_tasks()
@@ -68,20 +70,20 @@ class SwarmManager:
         """
         self.drones.clear()
         
-        # Position nodes at the building perimeter takeoff staging pad so victims are discovered progressively
+        # Spread initial nodes neatly across the south staging courtyard so drones & labels never overlap
         floor_positions = [
-            (65.0, 520.0, 1),
-            (105.0, 520.0, 1),
-            (145.0, 520.0, 1),
-            (65.0, 485.0, 2),
-            (105.0, 485.0, 2),
-            (145.0, 485.0, 2),
-            (185.0, 520.0, 3),
-            (225.0, 520.0, 3),
-            (185.0, 485.0, 1),
-            (225.0, 485.0, 2),
-            (265.0, 520.0, 3),
-            (265.0, 485.0, 3)
+            (110.0, 520.0, 1),
+            (225.0, 520.0, 1),
+            (340.0, 520.0, 1),
+            (460.0, 520.0, 2),
+            (575.0, 520.0, 2),
+            (685.0, 520.0, 2),
+            (165.0, 475.0, 3),
+            (280.0, 475.0, 3),
+            (400.0, 475.0, 1),
+            (520.0, 475.0, 2),
+            (635.0, 475.0, 3),
+            (725.0, 475.0, 3)
         ]
 
         for i in range(self.num_drones):
@@ -103,31 +105,34 @@ class SwarmManager:
                 current_floor=floor
             )
 
-            # Assign systematic patrol route traversing all rooms, corridors, and victim sectors
-            patrol = []
-            num_rooms = len(self.env.rooms)
-            for step_r in range(num_rooms):
-                r_idx = (i + step_r) % num_rooms
-                rm = self.env.rooms[r_idx]
-                # Room center search waypoint
+            # Assign distinct independent rectangular grid sweep + room waypoints per drone index
+            # Divides map into 6 independent non-overlapping sectors covering [95..705] x [95..505]
+            col_idx = i % 3
+            row_idx = (i // 3) % 2
+            sx0 = 95.0 + col_idx * 205.0
+            sx1 = min(705.0, sx0 + 195.0)
+            sy0 = 95.0 + row_idx * 205.0
+            sy1 = min(505.0, sy0 + 195.0)
+            mid_x = (sx0 + sx1) * 0.5
+            mid_y = (sy0 + sy1) * 0.5
+            z_alt = float(floor * 6.5)
+
+            drone.sector_bounds = (sx0, sy0, sx1, sy1)
+            patrol = [
+                {"x": sx0 + 25.0, "y": sy0 + 25.0, "z": z_alt},
+                {"x": sx1 - 25.0, "y": sy0 + 25.0, "z": z_alt},
+                {"x": sx1 - 25.0, "y": mid_y, "z": z_alt},
+                {"x": sx0 + 25.0, "y": mid_y, "z": z_alt},
+                {"x": sx0 + 25.0, "y": sy1 - 25.0, "z": z_alt},
+                {"x": sx1 - 25.0, "y": sy1 - 25.0, "z": z_alt},
+            ]
+            # Also include nearest unassigned room sweep inside this drone's zone
+            if len(self.env.rooms) > 0:
+                rm = self.env.rooms[i % len(self.env.rooms)]
                 patrol.append({
-                    "x": float(rm["x"] + rm["w"] * 0.5),
-                    "y": float(rm["y"] + rm["h"] * 0.5),
-                    "z": float(rm.get("floor", 1) * 6.0)
-                })
-                # Check for trapped victim in this room/zone
-                for v in self.env.victims:
-                    if v.get("room") == rm["id"] or v.get("room_id") == rm["id"] or v.get("floor") == rm["floor"]:
-                        patrol.append({
-                            "x": float(v["x"]),
-                            "y": float(v["y"]),
-                            "z": float(v.get("floor", 1) * 8.0)
-                        })
-                # Hallway / transit waypoint
-                patrol.append({
-                    "x": float(rm["x"] + 20.0),
-                    "y": float(self.env.height * 0.5),
-                    "z": float(rm.get("floor", 1) * 6.0)
+                    "x": max(95.0, min(705.0, float(rm["x"] + rm["w"] * 0.5))),
+                    "y": max(95.0, min(505.0, float(rm["y"] + rm["h"] * 0.5))),
+                    "z": float(rm.get("floor", floor) * 6.5),
                 })
             drone.set_patrol_route(patrol)
 
@@ -188,6 +193,7 @@ class SwarmManager:
         drone_floors = {did: d.current_floor for did, d in self.drones.items()}
         self.mesh.update_topology(positions, comm_healths, drone_floors=drone_floors)
         self.recent_events.clear()
+        self.next_wear_step = self._wear_rng.randint(12, 24)
 
     def inject_fault(self, drone_id: str, component: str, fault_type: str, severity: float = 0.8, gradual: bool = False) -> Dict[str, Any]:
         drone = self.drones.get(drone_id)
@@ -212,6 +218,8 @@ class SwarmManager:
         drone = self.drones.get(drone_id)
         if drone:
             drone.telemetry_gen.clear_fault(component)
+            if not drone.telemetry_gen.injected_faults:
+                drone.status_latched = None
 
     def set_environment_params(self, dust_level: Optional[float] = None, comm_range: Optional[float] = None):
         if dust_level is not None:
@@ -225,6 +233,7 @@ class SwarmManager:
         """
         self.step_count += 1
         self.sim_time += dt
+        prev_event_count = len(self.recent_events)
         
         # 1. Update motion and step edge intelligence for each drone
         drone_states = []
@@ -233,39 +242,65 @@ class SwarmManager:
         drone_floors = {}
 
         all_victims_found = len(self.env.victims) > 0 and all(v.get("detected", False) for v in self.env.victims)
+        coverage_pct = self.env.get_coverage_percentage()
         drone_list = list(self.drones.keys())
+
+        # Pick at most ONE random eligible drone at random intervals (not sequential Alpha->Beta->Gamma)
+        selected_wear_id = None
+        if self.step_count >= self.next_wear_step:
+            eligible_ids = [
+                d_id for d_id, dr in self.drones.items()
+                if not dr.telemetry_gen.injected_faults
+                and dr.current_role in ("Search and exploration", "Victim detection")
+            ]
+            if eligible_ids:
+                selected_wear_id = self._wear_rng.choice(eligible_ids)
+            self.next_wear_step = self.step_count + self._wear_rng.randint(14, 32)
+
         for d_idx, (did, drone) in enumerate(self.drones.items()):
             # Local smoke density at drone location
             smoke_val = self.env.get_smoke_density_at(drone.x, drone.y)
 
-            # Once all victims are identified, recall remaining active drones to takeoff pad
-            if all_victims_found and drone.current_role != "Return to Home / Land":
+            # Recall only after all victims are found AND building sweep coverage >= 88%
+            if all_victims_found and coverage_pct >= 88.0 and drone.current_role != "Return to Home / Land":
                 drone.current_role = "Return to Home / Land"
-                drone.adaptation_reason = "All victims identified: Returning to takeoff location."
-            elif not all_victims_found and drone.current_role in ["Search and exploration", "Victim detection"]:
-                # Assign each drone an individual undetected victim (extra drones continue distinct room patrol)
-                undetected = [v for v in self.env.victims if not v.get("detected", False)]
-                if undetected and d_idx < len(undetected):
-                    target_v = undetected[d_idx]
-                    drone.set_target(float(target_v["x"]), float(target_v["y"]), tz=float(target_v.get("floor", 1) * 7.0))
+                drone.adaptation_reason = "Sweep & triage complete (>88% coverage): Returning to staging pad."
+            elif drone.current_role in ["Search and exploration", "Victim detection", "Mapping and reconnaissance"]:
+                # Once current waypoint is reached (or peer target overlaps), claim next unexplored cell far from peers
+                dist_to_target = math.hypot(drone.target_x - drone.x, drone.target_y - drone.y)
+                peer_pts = [
+                    (other.target_x, other.target_y)
+                    for oid, other in self.drones.items()
+                    if oid != did
+                ] + [
+                    (other.x, other.y)
+                    for oid, other in self.drones.items()
+                    if oid != did
+                ]
+                too_close_to_peer_target = any(
+                    math.hypot(drone.target_x - px, drone.target_y - py) < 75.0
+                    for px, py in peer_pts[:max(0, len(self.drones) - 1)]
+                )
+                if (dist_to_target <= 18.0 or too_close_to_peer_target) and self.step_count >= 14:
+                    nx_t, ny_t = self.env.get_next_frontier_target(
+                        drone.x,
+                        drone.y,
+                        peer_pts,
+                        getattr(drone, "sector_bounds", None),
+                    )
+                    drone.set_target(nx_t, ny_t, tz=drone.z)
 
-            # Continuous autonomous disaster wear:
-            # As drones operate in disaster smoke/debris, spontaneous component degradation
-            # can occur without manual injection, triggering Stage 2-5 deep assessment & role switching.
-            if (
-                self.step_count >= 10
-                and self.step_count % 14 == 0
-                and not drone.telemetry_gen.injected_faults
-                and drone.current_role == "Search and exploration"
-                and random.random() < (0.28 + smoke_val * 0.25)
-            ):
-                comp, ftype = random.choice([
+            # Stochastic autonomous disaster wear on the randomly chosen drone
+            if did == selected_wear_id:
+                comp, ftype = self._wear_rng.choice([
                     ("rgb_camera", "hardware_failure"),
                     ("thermal_camera", "sensor_drift"),
                     ("lidar", "hardware_failure"),
                     ("comm_radio", "packet_corruption"),
+                    ("motor", "vibration_seizure"),
                 ])
-                drone.telemetry_gen.inject_fault(comp, ftype, severity=0.88, gradual=False)
+                sev = round(self._wear_rng.uniform(0.78, 0.96), 2)
+                drone.telemetry_gen.inject_fault(comp, ftype, severity=sev, gradual=False)
                 self.recent_events.append({
                     "eventType": "AUTONOMOUS_FAULT_DETECTED",
                     "droneId": did,
@@ -275,8 +310,18 @@ class SwarmManager:
                     "message": f"Autonomous wear: {did} experienced {ftype} on {comp} during disaster sweep."
                 })
             
-            # Physical motion
+            # Physical motion + peer separation dispersion so drones maintain clear spacing
             drone.update_motion(dt=dt, world_width=self.env.width, world_height=self.env.height)
+            for oid, other in self.drones.items():
+                if oid == did:
+                    continue
+                sep_dx = drone.x - other.x
+                sep_dy = drone.y - other.y
+                sep_dist = math.hypot(sep_dx, sep_dy)
+                if 0.01 < sep_dist < 85.0:
+                    push = ((85.0 - sep_dist) / 85.0) * 14.0
+                    drone.x = max(85.0, min(self.env.width - 85.0, drone.x + (sep_dx / sep_dist) * push))
+                    drone.y = max(85.0, min(self.env.height - 85.0, drone.y + (sep_dy / sep_dist) * push))
             
             # Local edge intelligence pipeline (Stages 1-5)
             # Battery consumption is strictly determined by drone.current_role
@@ -289,8 +334,8 @@ class SwarmManager:
 
             # Sensor coverage marking & victim detection only during active flight (dt > 0)
             if dt > 0.0:
-                drone_fov = 70.0 * drone.latest_capabilities.get("c_LiDAR", 1.0)
-                self.env.mark_coverage(drone.x, drone.y, fov_radius=max(35.0, drone_fov))
+                drone_fov = 82.0 * drone.latest_capabilities.get("c_LiDAR", 1.0)
+                self.env.mark_coverage(drone.x, drone.y, fov_radius=max(48.0, drone_fov))
 
                 # Check for victim detection in FOV & Automated START Triage
                 if self.step_count >= 3:
@@ -517,6 +562,7 @@ class SwarmManager:
             "environment": self.env.to_dict(),
             "topology": topology_snapshot,
             "tasks": self.tasks,
-            "recent_events": self.recent_events[-15:],
+            "step_events": self.recent_events[prev_event_count:],
+            "recent_events": list(reversed(self.recent_events[-15:])),
             "detailed_drone_states": detailed_states
         }

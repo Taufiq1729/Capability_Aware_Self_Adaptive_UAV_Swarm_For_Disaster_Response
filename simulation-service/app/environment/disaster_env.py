@@ -224,6 +224,66 @@ class DisasterEnvironment:
         covered = int(np.sum(self.coverage_grid))
         return round((covered / total) * 100.0, 1)
 
+    def get_next_frontier_target(
+        self,
+        drone_x: float,
+        drone_y: float,
+        peer_points: List[tuple],
+        sector_bounds: Optional[tuple] = None,
+    ) -> tuple:
+        """
+        Picks an unvisited cell inside the navigable interior [95..705, 95..505]
+        prioritizing the drone's assigned sector while strongly staying apart from peers.
+        """
+        best_score = -1e9
+        best_pt = None
+        for r in range(2, self.grid_rows - 2, 2):
+            cy = (r + 0.5) * self.grid_cell_size
+            if cy < 95.0 or cy > 505.0:
+                continue
+            for c in range(2, self.grid_cols - 2, 2):
+                cx = (c + 0.5) * self.grid_cell_size
+                if cx < 95.0 or cx > 705.0:
+                    continue
+                unvisited = 1.0 if self.coverage_grid[r, c] == 0 else 0.0
+                # Check local 3x3 unvisited neighborhood density so drones sweep full unsearched regions
+                r0, r1 = max(0, r - 1), min(self.grid_rows, r + 2)
+                c0, c1 = max(0, c - 1), min(self.grid_cols, c + 2)
+                unvisited_frac = float(np.mean(self.coverage_grid[r0:r1, c0:c1] == 0))
+
+                min_peer_dist = 999.0
+                for px, py in peer_points:
+                    pd = math.hypot(cx - px, cy - py)
+                    if pd < min_peer_dist:
+                        min_peer_dist = pd
+
+                in_sector = 0.0
+                if sector_bounds is not None:
+                    x0, y0, x1, y1 = sector_bounds
+                    if x0 <= cx <= x1 and y0 <= cy <= y1:
+                        in_sector = 1.0
+
+                travel_dist = math.hypot(cx - drone_x, cy - drone_y)
+                peer_penalty = max(0.0, 145.0 - min_peer_dist) * 2.5
+                score = (
+                    unvisited_frac * 220.0
+                    + unvisited * 60.0
+                    + in_sector * 90.0
+                    + min(160.0, min_peer_dist) * 0.65
+                    - travel_dist * 0.22
+                    - peer_penalty
+                )
+                if score > best_score:
+                    best_score = score
+                    best_pt = (cx, cy)
+
+        if best_pt is not None:
+            return best_pt
+        return (
+            max(95.0, min(705.0, drone_x + random.uniform(-140, 140))),
+            max(95.0, min(505.0, drone_y + random.uniform(-140, 140))),
+        )
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "building_name": self.building_name,

@@ -91,7 +91,8 @@ class TelemetryGenerator:
                 self.battery_voltage -= 0.05 * b_fault["current_severity"]
 
         self.latest_drain_rate = base_drain * motor_mult
-        self.battery_level = max(0.0, self.battery_level - self.latest_drain_rate)
+        # Gentle mission battery drain (~3x slower per tick so multi-floor sweeps don't run out quickly)
+        self.battery_level = max(0.0, self.battery_level - (self.latest_drain_rate * 0.35))
         
         # Voltage drop follows discharge curve
         self.battery_voltage = 19.8 + (self.battery_level / 100.0) * 5.2 + random.uniform(-0.04, 0.04)
@@ -120,8 +121,8 @@ class TelemetryGenerator:
             self.rgb_health = 1.0
             rgb_fps = 30.0
 
-        # Environmental smoke reduces optical clarity without damaging camera hardware
-        environmental_rgb_clarity = max(0.05, 1.0 - local_smoke_density * 0.92)
+        # Environmental smoke moderates optical contrast without causing constant transient role flapping
+        environmental_rgb_clarity = max(0.42, 1.0 - local_smoke_density * 0.55)
 
         # 5. Thermal Camera (FLIR)
         thm_fault = self.injected_faults.get("thermal_camera")
@@ -186,9 +187,9 @@ class TelemetryGenerator:
             self.compute_temp = 44.0 + random.uniform(-0.5, 0.5)
             inference_latency_ms = 0.6
         else:
-            self.compute_load = 58.0 + (flight_speed * 2.0) + random.uniform(-3.0, 3.0)
-            self.compute_temp = 54.0 + (flight_speed * 1.5) + random.uniform(-1.0, 1.0)
-            inference_latency_ms = 1.4
+            self.compute_load = 24.0 + min(22.0, flight_speed * 1.1) + random.uniform(-2.0, 2.0)
+            self.compute_temp = 46.0 + min(12.0, flight_speed * 0.65) + random.uniform(-0.8, 0.8)
+            inference_latency_ms = 1.2
 
         return {
             "drone_id": self.drone_id,

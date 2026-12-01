@@ -162,37 +162,37 @@ export const EdgeAILabPage = () => {
   const opticalClarity = simHardwareFault ? 0.0 : Math.max(0.05, 1.0 - simSmoke * 0.88);
   const thermalClarity = simHardwareFault ? 0.85 : Math.max(0.78, 1.0 - simSmoke * 0.15);
   const disambiguationVerdict = simHardwareFault
-    ? { label: 'HARDWARE SENSOR FAILURE', color: 'text-red-400', bg: 'bg-red-950/50 border-red-500/40', action: 'Bar RGB roles → Adapt to Relay / Thermal' }
+    ? { label: 'HARDWARE SENSOR FAILURE', color: 'text-red-700', bg: 'bg-red-50 border-red-200', action: 'Bar RGB roles → Adapt to Relay / Thermal' }
     : simSmoke >= 0.45
-    ? { label: 'ENVIRONMENTAL SMOKE OBSCURATION', color: 'text-amber-400', bg: 'bg-amber-950/50 border-amber-500/40', action: 'Sensor hardware healthy → Switch modality to Thermal FLIR' }
-    : { label: 'NOMINAL MULTIMODAL SENSING', color: 'text-emerald-400', bg: 'bg-emerald-950/50 border-emerald-500/40', action: 'All optical & thermal pipelines nominal' };
+    ? { label: 'ENVIRONMENTAL SMOKE OBSCURATION', color: 'text-amber-700', bg: 'bg-amber-50 border-amber-200', action: 'Sensor hardware healthy → Switch modality to Thermal FLIR' }
+    : { label: 'NOMINAL MULTIMODAL SENSING', color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200', action: 'All optical & thermal pipelines nominal' };
 
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-xl bg-cyan-950/80 text-cyan-400 border border-cyan-500/40">
+          <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
             <Cpu className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100 font-mono flex items-center space-x-2">
-              <span>Onboard Edge AI & ET-GOA Self-Assessment Lab</span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
-                STAGES 1–5
+            <h2 className="text-base font-semibold text-slate-900 flex items-center space-x-2">
+              <span>Onboard Edge AI &amp; ET-GOA Self-Assessment Lab</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                Stages 1–5
               </span>
             </h2>
-            <p className="text-xs text-slate-400 font-mono">
+            <p className="text-xs text-slate-500">
               Reis &amp; Reis (2025) B-Spline Reconstruction • Conlon et al. (2024) ET-GOA Autonomy Gating
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 text-xs font-mono">
+        <div className="flex items-center space-x-2.5 text-xs">
           <select
             value={selectedDroneId}
             onChange={(e) => setSelectedDroneId(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 font-bold text-slate-100 cursor-pointer"
+            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-800 cursor-pointer"
           >
             {drones.map((d) => (
               <option key={d.drone_id} value={d.drone_id}>
@@ -211,7 +211,7 @@ export const EdgeAILabPage = () => {
                 gradual: false
               })
             }
-            className="px-3 py-1.5 rounded-xl bg-orange-950/80 hover:bg-orange-900 text-orange-300 border border-orange-500/40 font-bold transition cursor-pointer flex items-center space-x-1"
+            className="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-medium transition cursor-pointer flex items-center space-x-1"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>Inject Fault</span>
@@ -219,7 +219,7 @@ export const EdgeAILabPage = () => {
 
           <button
             onClick={() => handleClearFault(selectedDroneId)}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer"
           >
             Restore
           </button>
@@ -228,22 +228,22 @@ export const EdgeAILabPage = () => {
 
       {/* Row 1: B-Spline Oscilloscope & ET-GOA Competency Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Reis & Reis (2025) B-Spline Telemetry Reconstruction Oscilloscope */}
-        <div className="lg:col-span-6 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        {/* Left: B-Spline Telemetry Reconstruction Oscilloscope */}
+        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
-              <h3 className="text-sm font-bold font-mono text-slate-100 flex items-center space-x-2">
-                <Activity className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
+                <Activity className="w-4 h-4 text-blue-600" />
                 <span>Cubic B-Spline Telemetry Reconstruction</span>
               </h3>
-              <span className="text-[11px] text-slate-400 font-mono">
-                Reis &amp; Reis (2025) • Weights [1, 4, 6, 4, 1]/16 • Mean Residual RMSE: <strong className="text-cyan-300">{meanResidual}</strong>
+              <span className="text-xs text-slate-500">
+                Weights [1, 4, 6, 4, 1]/16 • Mean Residual RMSE: <strong className="text-blue-700 font-mono">{meanResidual}</strong>
               </span>
             </div>
             <select
               value={activeChannel}
               onChange={(e) => setActiveChannel(e.target.value)}
-              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs font-mono text-cyan-300 cursor-pointer"
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 cursor-pointer"
             >
               {CHANNELS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -256,51 +256,51 @@ export const EdgeAILabPage = () => {
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={bsplineChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="t" stroke="#64748B" tick={{ fontSize: 10 }} />
                 <YAxis stroke="#64748B" tick={{ fontSize: 10 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0B111E',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
                     borderRadius: '10px',
                     fontSize: '11px',
-                    fontFamily: 'monospace'
+                    color: '#0F172A'
                   }}
                 />
-                <Line type="monotone" dataKey="raw" name="Raw Noisy Sensor" stroke="#F59E0B" strokeWidth={1.5} dot={false} />
-                <Line type="monotone" dataKey="bspline" name="B-Spline Baseline" stroke="#10B981" strokeWidth={2.5} dot={false} />
-                <Line type="monotone" dataKey="residual" name="Residual Error" stroke="#06B6D4" strokeWidth={1.5} strokeDasharray="4 2" dot={false} />
+                <Line type="monotone" dataKey="raw" name="Raw Noisy Sensor" stroke="#D97706" strokeWidth={1.5} dot={false} />
+                <Line type="monotone" dataKey="bspline" name="B-Spline Baseline" stroke="#059669" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="residual" name="Residual Error" stroke="#2563EB" strokeWidth={1.5} strokeDasharray="4 2" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs pt-1">
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-              <span className="text-[10px] text-slate-400 block">Edge Latency</span>
-              <span className="text-sm font-bold text-emerald-400">11.4 ms</span>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <span className="text-[11px] text-slate-500 block">Edge Latency</span>
+              <span className="text-sm font-bold text-emerald-700">11.4 ms</span>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-              <span className="text-[10px] text-slate-400 block">MQA Surprise</span>
-              <span className="text-sm font-bold text-cyan-300">{(mqaSurprise * 100).toFixed(1)}%</span>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <span className="text-[11px] text-slate-500 block">MQA Surprise</span>
+              <span className="text-sm font-bold text-blue-700">{(mqaSurprise * 100).toFixed(1)}%</span>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-              <span className="text-[10px] text-slate-400 block">Autonomy Level</span>
-              <span className="text-[11px] font-bold text-purple-300">{autonomyLevel.split(':')[0]}</span>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <span className="text-[11px] text-slate-500 block">Autonomy Level</span>
+              <span className="text-xs font-bold text-indigo-700">{autonomyLevel.split(':')[0]}</span>
             </div>
           </div>
         </div>
 
-        {/* Right: Conlon et al. (2024) Non-Compensable Constraint Gate & Utility Matrix */}
-        <div className="lg:col-span-6 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        {/* Right: Non-Compensable Constraint Gate & Utility Matrix */}
+        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <h3 className="text-sm font-bold font-mono text-slate-100 flex items-center space-x-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Safety-Constrained Role Feasibility &amp; Utility Matrix</span>
               </h3>
-              <span className="text-[11px] text-slate-400 font-mono">
-                Stage 5 Non-Compensable Hard Gating • Active Role: <strong className="text-cyan-300">{currentRole}</strong>
+              <span className="text-xs text-slate-500">
+                Stage 5 Hard Gating • Active Role: <strong className="text-blue-700">{currentRole}</strong>
               </span>
             </div>
           </div>
@@ -311,35 +311,35 @@ export const EdgeAILabPage = () => {
               return (
                 <div
                   key={rm.role}
-                  className={`p-3 rounded-xl border font-mono text-xs transition ${
+                  className={`p-3 rounded-xl border text-xs transition ${
                     isSelected
-                      ? 'bg-cyan-950/40 border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.15)]'
+                      ? 'bg-blue-50/70 border-blue-300'
                       : rm.feasible
-                      ? 'bg-slate-950/60 border-slate-800'
-                      : 'bg-red-950/20 border-red-500/30 opacity-80'
+                      ? 'bg-slate-50 border-slate-200'
+                      : 'bg-red-50/60 border-red-200 opacity-85'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       {rm.feasible ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+                        <XCircle className="w-4 h-4 text-red-600 shrink-0" />
                       )}
-                      <span className="font-bold text-slate-100">{rm.role}</span>
+                      <span className="font-semibold text-slate-900">{rm.role}</span>
                       {isSelected && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500 text-slate-950 font-extrabold">
-                          ACTIVE
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">
+                          Active
                         </span>
                       )}
                     </div>
-                    <span className={`font-bold ${rm.feasible ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <span className={`font-semibold font-mono ${rm.feasible ? 'text-emerald-700' : 'text-red-700'}`}>
                       {rm.feasible ? `U = ${rm.utility.toFixed(3)}` : 'BARRED'}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between text-[10px] text-slate-400 mt-1.5 gap-1">
+                  <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 mt-1.5 gap-1">
                     <span>Gate: {rm.constraintText}</span>
-                    <span className="text-slate-500">{rm.formula}</span>
+                    <span className="font-mono">{rm.formula}</span>
                   </div>
                 </div>
               );
@@ -348,22 +348,22 @@ export const EdgeAILabPage = () => {
         </div>
       </div>
 
-      {/* Row 2: Slide 2 Optical vs. Thermal Smoke Disambiguation Sandbox */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      {/* Row 2: Optical vs. Thermal Smoke Disambiguation Sandbox */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
-            <h3 className="text-sm font-bold font-mono text-slate-100 flex items-center space-x-2">
-              <Wind className="w-4 h-4 text-amber-400" />
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
+              <Wind className="w-4 h-4 text-amber-600" />
               <span>Stage 3 Environmental Smoke vs. Hardware Failure Disambiguation</span>
             </h3>
-            <span className="text-[11px] text-slate-400 font-mono">
-              Proves PyTorch SwarmHealthNet-v2 separates atmospheric smoke obscuration from physical sensor burnout
+            <span className="text-xs text-slate-500">
+              Separates atmospheric smoke obscuration from physical sensor burnout
             </span>
           </div>
 
-          <div className="flex items-center space-x-4 text-xs font-mono">
+          <div className="flex items-center space-x-4 text-xs">
             <div className="flex items-center space-x-2">
-              <span className="text-slate-400">Smoke: {Math.round(simSmoke * 100)}%</span>
+              <span className="text-slate-600">Smoke: {Math.round(simSmoke * 100)}%</span>
               <input
                 type="range"
                 min="0"
@@ -371,41 +371,41 @@ export const EdgeAILabPage = () => {
                 step="0.05"
                 value={simSmoke}
                 onChange={(e) => setSimSmoke(parseFloat(e.target.value))}
-                className="w-28 accent-amber-500 cursor-pointer"
+                className="w-28 accent-blue-600 cursor-pointer"
               />
             </div>
             <button
               onClick={() => setSimHardwareFault(!simHardwareFault)}
-              className={`px-3 py-1.5 rounded-lg border font-bold transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer ${
                 simHardwareFault
-                  ? 'bg-red-950 text-red-300 border-red-500/50'
-                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                  ? 'bg-red-50 text-red-700 border-red-200'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
-              {simHardwareFault ? 'Hardware Fault: ACTIVE' : 'Simulate RGB Chip Burnout'}
+              {simHardwareFault ? 'Hardware Fault: Active' : 'Simulate RGB Chip Burnout'}
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           {/* RGB Optical View */}
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="flex items-center space-x-1.5 font-bold text-slate-200">
-                <Eye className="w-4 h-4 text-cyan-400" />
+              <span className="flex items-center space-x-1.5 font-semibold text-slate-800">
+                <Eye className="w-4 h-4 text-blue-600" />
                 <span>RGB Optical Pipeline</span>
               </span>
-              <span className={opticalClarity > 0.5 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
+              <span className={opticalClarity > 0.5 ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}>
                 {Math.round(opticalClarity * 100)}% Clarity
               </span>
             </div>
-            <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all ${opticalClarity > 0.5 ? 'bg-cyan-400' : 'bg-red-500'}`}
+                className={`h-full transition-all ${opticalClarity > 0.5 ? 'bg-blue-600' : 'bg-red-500'}`}
                 style={{ width: `${Math.round(opticalClarity * 100)}%` }}
               />
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600">
               {simHardwareFault
                 ? '0 FPS — Camera CMOS/ISP hardware offline.'
                 : simSmoke >= 0.45
@@ -415,32 +415,32 @@ export const EdgeAILabPage = () => {
           </div>
 
           {/* Thermal FLIR View */}
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="flex items-center space-x-1.5 font-bold text-slate-200">
-                <Thermometer className="w-4 h-4 text-orange-400" />
+              <span className="flex items-center space-x-1.5 font-semibold text-slate-800">
+                <Thermometer className="w-4 h-4 text-orange-600" />
                 <span>Thermal FLIR (8–14 μm)</span>
               </span>
-              <span className="text-emerald-400 font-bold">{Math.round(thermalClarity * 100)}% Clarity</span>
+              <span className="text-emerald-700 font-semibold">{Math.round(thermalClarity * 100)}% Clarity</span>
             </div>
-            <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-orange-500 to-emerald-400 transition-all"
+                className="h-full bg-emerald-600 transition-all"
                 style={{ width: `${Math.round(thermalClarity * 100)}%` }}
               />
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600">
               Long-wave infrared penetrates smoke &amp; dust to isolate 37°C human survivor heat signatures.
             </p>
           </div>
 
           {/* Stage 3 Verdict */}
           <div className={`border rounded-xl p-4 space-y-2 ${disambiguationVerdict.bg}`}>
-            <span className="text-[10px] text-slate-400 uppercase block">Stage 3 PyTorch Verdict</span>
-            <span className={`text-sm font-extrabold block ${disambiguationVerdict.color}`}>
+            <span className="text-[11px] text-slate-500 font-medium block">Stage 3 PyTorch Verdict</span>
+            <span className={`text-sm font-bold block ${disambiguationVerdict.color}`}>
               {disambiguationVerdict.label}
             </span>
-            <p className="text-[11px] text-slate-200">{disambiguationVerdict.action}</p>
+            <p className="text-[11px] text-slate-700">{disambiguationVerdict.action}</p>
           </div>
         </div>
       </div>

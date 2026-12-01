@@ -1,351 +1,260 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Activity,
-  Cpu,
   ShieldCheck,
-  Network,
+  Compass,
   Radio,
-  Eye,
-  Wind,
-  AlertTriangle,
+  Cpu,
+  Heart,
+  Wrench,
+  ArrowRight,
   CheckCircle2,
-  Layers,
-  BatteryCharging,
-  Gavel
+  AlertTriangle,
+  Wifi,
+  Layers
 } from 'lucide-react';
 
-const PIPELINE_STAGES = [
+const HOW_IT_WORKS_STEPS = [
   {
-    id: 1,
-    code: '01',
-    title: 'Telemetry Acquisition',
-    module: 'TelemetryGenerator',
-    layer: 'ONBOARD EDGE',
-    desc: 'Samples 12D physical channels: motor vibration (G) & stator temp, 6S LiPo voltage/SoC, RGB FPS, Thermal NETD (mK), LiDAR return density, GNSS HDOP, RF RSSI/SNR, and CPU load.',
-    metric: 'Role-Aware Drain: 0.35%/s Search • 0.10%/s Relay'
+    step: '01',
+    title: 'Spread Out & Explore Independently',
+    description:
+      'Instead of bunching together, each drone claims an unsearched room or floor zone and builds a shared wireless mesh.',
+    icon: Compass,
+    accent: 'text-blue-600 bg-blue-50 border-blue-200'
   },
   {
-    id: 2,
-    code: '02',
-    title: 'B-Spline Edge Monitoring',
-    module: 'EdgeAnomalyDetector',
-    layer: 'ONBOARD EDGE',
-    desc: 'Applies compactly supported cubic B-Spline weights ([1, 4, 6, 4, 1] / 16) over rolling telemetry windows to filter sensor jitter, compute residual RMSE, and trigger deep diagnostics.',
-    metric: 'MQA Surprise & Z-Score Envelope Check'
+    step: '02',
+    title: 'Monitor Health continuously',
+    description:
+      'Each drone checks its own camera, thermal sensor, LiDAR, battery, and radio signal every second—no human operator required.',
+    icon: Cpu,
+    accent: 'text-emerald-600 bg-emerald-50 border-emerald-200'
   },
   {
-    id: 3,
-    code: '03',
-    title: 'Deep Fault Assessment',
-    module: 'EdgeFaultDiagnoser (PyTorch)',
-    layer: 'PYTORCH 1D-CNN',
-    desc: 'PyTorchHealthEvaluator isolates affected hardware components and disambiguates atmospheric smoke obscuration from physical sensor burnout, producing Bayesian diagnostic confidence (Γᵢ).',
-    metric: 'Decouples Smoke Clarity from Hardware Health'
+    step: '03',
+    title: 'Switch Roles When Damaged',
+    description:
+      'If smoke blinds a drone’s camera, it switches to thermal heat search. If all sensors fail, it hovers as a wireless relay bridge.',
+    icon: Wrench,
+    accent: 'text-amber-600 bg-amber-50 border-amber-200'
   },
   {
-    id: 4,
-    code: '04',
-    title: 'Capability Estimation',
-    module: 'CapabilityEstimator',
-    layer: 'ET-GOA',
-    desc: 'Outputs a normalized 8D capability vector [c_RGB, c_Thermal, c_LiDAR, c_Communication, c_Mobility, c_Localization, c_Energy, c_Compute] ∈ [0, 1] decoupled from Γᵢ.',
-    metric: 'HEALTHY / DEGRADED / CRITICAL Status'
-  },
-  {
-    id: 5,
-    code: '05',
-    title: 'Safety-Constrained Role Selection',
-    module: 'SafetyConstrainedRoleSelector',
-    layer: 'AUTONOMY GATE',
-    desc: 'Enforces non-compensable hard gates: a high battery never compensates for a dead camera. Switching requires ΔU > 0.15 hysteresis. Comm faults (<0.55) bar Relay and force direct RTL.',
-    metric: 'Auto-Switch: Search → Thermal / Map / Relay / RTL'
-  },
-  {
-    id: 6,
-    code: '06',
-    title: 'P2P Mesh & Stairwell Waveguide',
-    module: 'P2PCommunicationMesh',
-    layer: 'NETWORKX MESH',
-    desc: 'Models 3D inter-floor concrete slab attenuation (-20 dB) and dispatches Relay UAVs to the central vertical stairwell (390, 310) to restore line-of-sight RF connectivity across storeys.',
-    metric: 'Betweenness Centrality & Cluster Healing'
-  },
-  {
-    id: 7,
-    code: '07',
-    title: 'Decentralized Task Reallocation',
-    module: 'DistributedAuctionCoordinator',
-    layer: 'CONSENSUS AUCTION',
-    desc: '1-hop connected peers submit confidence- and health-weighted bids to atomically claim surrendered search tasks with full handover chain-of-custody—no central broker required.',
-    metric: 'Bid = 0.35·Cₖ + 0.25·Γᵢ + 0.15·Hᵢ + 0.15·(1-d/R) + 0.10·Bᵢ'
+    step: '04',
+    title: 'Neighbors Pick Up the Slack',
+    description:
+      'When a drone leaves its post or steps down to relay, nearby healthy drones automatically bid on and finish its unfinished rooms.',
+    icon: Wifi,
+    accent: 'text-indigo-600 bg-indigo-50 border-indigo-200'
   }
 ];
 
-const CHALLENGES = [
+const DRONE_ROLES = [
   {
-    icon: Eye,
-    title: 'Camera Failure',
-    tag: 'c_RGB < 0.50',
-    desc: 'RGB breakdown (0 FPS) bars visual search. The UAV autonomously adapts to Thermal Victim Detection, LiDAR Mapping, or Eco Communication Relay.',
-    accent: 'text-orange-400 border-orange-500/30 bg-orange-950/30'
+    role: 'Search & Exploration',
+    badge: 'Healthy Fleet',
+    color: 'bg-blue-50 text-blue-700 border-blue-200',
+    when: 'Default role when cameras, LiDAR, and battery are all healthy.',
+    does: 'Flies between unvisited rooms on assigned floors and grows the 2D/3D map coverage.'
   },
   {
-    icon: AlertTriangle,
-    title: 'Mobility Degradation',
-    tag: 'c_Mobility < 0.45',
-    desc: 'Motor vibration spikes (>4.5G) or stator overheating throttle cruise speed and bar high-maneuverability search, shifting to low-speed hover or RTL (<0.22).',
-    accent: 'text-amber-400 border-amber-500/30 bg-amber-950/30'
+    role: 'Thermal Victim Detection',
+    badge: 'Optics Backup',
+    color: 'bg-rose-50 text-rose-700 border-rose-200',
+    when: 'RGB camera is blocked by smoke or dust, while Thermal FLIR still works.',
+    does: 'Hunts for survivor heat signatures through haze and confirms trapped victims.'
   },
   {
-    icon: Wind,
-    title: 'Smoke & Visibility Loss',
-    tag: 'STAGE 3 DISAMBIGUATION',
-    desc: 'Dense disaster smoke obscures optical RGB feeds while Stage 3 confirms intact camera hardware and shifts detection priority to 8–14 μm Thermal FLIR.',
-    accent: 'text-cyan-400 border-cyan-500/30 bg-cyan-950/30'
+    role: 'LiDAR Mapping',
+    badge: 'Laser Backup',
+    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    when: 'Both optical and thermal cameras degrade, while LiDAR depth laser works.',
+    does: 'Maps doorways, rubble obstacles, and corridor clearance so teammates fly safely.'
   },
   {
-    icon: Radio,
-    title: 'Communication Failure',
-    tag: 'c_Comm < 0.55 → RTL',
-    desc: 'RF transceiver loss bars the Communication Relay role and triggers immediate Return-to-Home (RTL) back to the drone’s initial takeoff coordinates.',
-    accent: 'text-red-400 border-red-500/30 bg-red-950/30'
+    role: 'Mesh Comm Relay',
+    badge: 'Network Bridge',
+    color: 'bg-amber-50 text-amber-700 border-amber-200',
+    when: 'Imaging fails or concrete walls weaken cross-floor wireless signals.',
+    does: 'Moves into the central stairwell duct to keep upper and lower floors connected.'
   }
 ];
 
-const ROLE_SPECS = [
+const FAILURE_OUTCOMES = [
   {
-    role: 'Search and exploration',
-    gate: 'c_RGB ≥ 0.50 ∧ c_Mobility ≥ 0.45 ∧ c_Loc ≥ 0.40 ∧ Bat ≥ 22%',
-    utility: '0.40·RGB + 0.25·Mob + 0.20·Loc + 0.15·Eng',
-    drain: '0.35%/s',
-    color: 'text-cyan-300 border-cyan-500/30 bg-cyan-950/25'
+    fault: 'Smoke obscures RGB camera',
+    decision: 'Switches to Thermal Search',
+    teamEffect: 'Keeps scanning for survivors by body heat without returning early.'
   },
   {
-    role: 'Victim detection',
-    gate: 'c_Thermal ≥ 0.55 ∧ c_Mobility ≥ 0.35 ∧ c_Loc ≥ 0.40 ∧ Bat ≥ 20%',
-    utility: '0.50·Thermal + 0.25·Loc + 0.25·Eng',
-    drain: '0.32%/s',
-    color: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/25'
+    fault: 'Both cameras fail indoors',
+    decision: 'Switches to LiDAR Mapping',
+    teamEffect: 'Maps walls and debris in low visibility; teammates receive thermal duty.'
   },
   {
-    role: 'Mapping and reconnaissance',
-    gate: 'c_LiDAR ≥ 0.50 ∧ c_Loc ≥ 0.50 ∧ c_Mobility ≥ 0.40 ∧ Bat ≥ 22%',
-    utility: '0.40·LiDAR + 0.20·RGB + 0.25·Loc + 0.15·Mob',
-    drain: '0.24%/s',
-    color: 'text-sky-300 border-sky-500/30 bg-sky-950/25'
+    fault: 'Cross-floor Wi-Fi link weakens',
+    decision: 'Moves to Stairwell Relay',
+    teamEffect: 'Acts as a flying repeater between floors so mesh coverage stays near 100%.'
   },
   {
-    role: 'Communication relay',
-    gate: 'c_Comm ≥ 0.55 ∧ c_Mobility ≥ 0.20 ∧ Bat ≥ 18%',
-    utility: '0.60·Comm + 0.25·Eng + 0.15·Mob (Eco-Hover)',
-    drain: '0.10%/s',
-    color: 'text-purple-300 border-purple-500/30 bg-purple-950/25'
-  },
-  {
-    role: 'Return to Home / Land',
-    gate: 'Triggered if Bat < 18% ∨ c_Comm < 0.55 ∨ c_Mobility < 0.22 ∨ Γᵢ < 0.60',
-    utility: 'Direct flight back to initial takeoff (home_x, home_y)',
-    drain: '0.05%/s',
-    color: 'text-red-300 border-red-500/30 bg-red-950/25'
+    fault: 'Critical battery or radio failure',
+    decision: 'Safe Return-to-Home (RTL)',
+    teamEffect: 'Hands its remaining rooms over to the closest healthy drone before landing.'
   }
 ];
 
 export const AboutPage = () => {
-  const [activeStage, setActiveStage] = useState(0);
-  const [autoCycle, setAutoCycle] = useState(true);
-
-  useEffect(() => {
-    if (!autoCycle) return;
-    const timer = setInterval(() => {
-      setActiveStage((prev) => (prev + 1) % PIPELINE_STAGES.length);
-    }, 2600);
-    return () => clearInterval(timer);
-  }, [autoCycle]);
-
-  const currentStage = PIPELINE_STAGES[activeStage];
-
   return (
-    <div className="space-y-6 pb-8">
-      {/* =================================================================== */}
-      {/* 1. INTERACTIVE ANIMATED 7-STAGE SELF-ADAPTATION PIPELINE            */}
-      {/* =================================================================== */}
-      <div className="bg-slate-900/85 backdrop-blur-xl border border-slate-800 rounded-2xl p-6 shadow-lg space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-          <div>
-            <h2 className="text-base font-bold text-slate-100 font-mono flex items-center space-x-2">
-              <Layers className="w-4 h-4 text-cyan-400" />
-              <span>7-Stage Edge Intelligence &amp; Swarm Coordination Architecture</span>
-            </h2>
-            <p className="text-xs text-slate-400 font-mono mt-0.5">
-              Interactive walkthrough of onboard fault diagnosis, capability gating, and decentralized P2P auction handover
+    <div className="max-w-5xl mx-auto space-y-6 pb-8">
+      {/* Header / Plain-English Summary */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>About SAFE-SWARM</span>
+            </div>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Self-Healing Rescue Drones Inside Damaged Buildings
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Inside burning or collapsed buildings, GPS cuts out, thick smoke blinds cameras, and concrete walls block
+              radio signals. SAFE-SWARM lets a team of indoor drones monitor their own hardware, switch jobs automatically
+              when parts break, and hand off unfinished rooms to healthy neighbors—without losing search coverage.
             </p>
           </div>
-          <button
-            onClick={() => setAutoCycle(!autoCycle)}
-            className={`px-3 py-1 rounded-lg text-[11px] font-mono font-bold border transition cursor-pointer ${
-              autoCycle
-                ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40'
-                : 'bg-slate-950 text-slate-400 border-slate-800'
-            }`}
+          <Link
+            to="/simulation"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shrink-0 shadow-sm"
           >
-            {autoCycle ? '● Auto-Flow Active' : '○ Auto-Flow Paused'}
-          </button>
+            <span>Open Live 3D Simulation</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        {/* Interactive Stage Stepper */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-          {PIPELINE_STAGES.map((st, idx) => {
-            const isActive = idx === activeStage;
+        {/* Before vs After Comparison */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-100">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              <span>Ordinary Fixed-Role Drones</span>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Drones follow rigid preset routes. If one camera gets covered in dust or the radio drops between floors,
+              the drone either aborts or clusters near teammates—leaving parts of the building unsearched.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>SAFE-SWARM Adaptive Mesh</span>
+            </div>
+            <p className="text-xs text-emerald-900/80 leading-relaxed">
+              Each drone avoids already-searched cells, maintains wireless mesh links across storeys, adapts its role on
+              faults (Search → Thermal → LiDAR → Relay), and trades tasks with teammates in real time.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Step-by-Step How Teamwork & Coverage Work */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">How the Swarm Works Step-by-Step</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Even a first-time viewer can watch these four stages happen inside the Live 3D Arena.
+            </p>
+          </div>
+          <Layers className="w-5 h-5 text-slate-400" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {HOW_IT_WORKS_STEPS.map((item) => {
+            const Icon = item.icon;
             return (
-              <button
-                key={st.id}
-                onClick={() => {
-                  setAutoCycle(false);
-                  setActiveStage(idx);
-                }}
-                className={`relative p-3 rounded-xl border text-left font-mono transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.25)] -translate-y-1'
-                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span
-                    className={`text-xs font-extrabold px-1.5 py-0.5 rounded ${
-                      isActive ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {st.code}
+              <div key={item.step} className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className={`w-8 h-8 rounded-lg border flex items-center justify-center ${item.accent}`}>
+                    <Icon className="w-4 h-4" />
                   </span>
-                  {isActive && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />}
+                  <span className="text-xs font-bold text-slate-400 font-mono">STEP {item.step}</span>
                 </div>
-                <div className={`text-[11px] font-bold leading-snug ${isActive ? 'text-white' : 'text-slate-300'}`}>
-                  {st.title}
-                </div>
-                <div className="text-[9px] text-slate-500 mt-1">{st.layer}</div>
-              </button>
+                <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
+              </div>
             );
           })}
         </div>
+      </div>
 
-        {/* Active Stage Technical Detail Card */}
-        <div className="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="text-cyan-400 font-bold">STAGE {currentStage.code}</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-emerald-400 font-bold">{currentStage.module}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">
-                {currentStage.metric}
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-white font-mono">{currentStage.title}</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">{currentStage.desc}</p>
+      {/* Roles Explained Simply */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">The 4 Drone Roles You Will See</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Color-coded on every drone and logged in plain English whenever a switch takes place.
+            </p>
           </div>
-          <CheckCircle2 className="w-8 h-8 text-cyan-400/70 shrink-0 hidden sm:block" />
+          <Radio className="w-5 h-5 text-slate-400" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {DRONE_ROLES.map((item) => (
+            <div key={item.role} className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">{item.role}</h3>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${item.color}`}>
+                  {item.badge}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                <span className="font-semibold text-slate-700">When used:</span> {item.when}
+              </p>
+              <p className="text-xs text-slate-600">
+                <span className="font-semibold text-slate-700">What it does:</span> {item.does}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* =================================================================== */}
-      {/* 2. FOUR DISASTER-RESPONSE FAILURE & DISAMBIGUATION SCENARIOS        */}
-      {/* =================================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {CHALLENGES.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.title}
-              className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 space-y-3 transition-all duration-200 hover:-translate-y-0.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <div className={`p-2 rounded-xl border ${item.accent}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="text-[10px] font-mono font-bold text-slate-400">{item.tag}</span>
-              </div>
-              <h3 className="text-sm font-bold text-slate-100 font-mono">{item.title}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* =================================================================== */}
-      {/* 3. SAFETY-CONSTRAINED ROLE MATRIX & SWARM COORDINATION MECHANICS    */}
-      {/* =================================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Non-Compensable Role Gating & Power Dynamics */}
-        <div className="lg:col-span-7 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div className="flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-bold text-slate-100 font-mono">
-                Non-Compensable Role Gates, Utility &amp; Power Profiles
-              </h3>
-            </div>
-            <span className="text-[10px] font-mono text-slate-400">Hysteresis ΔU &gt; 0.15</span>
+      {/* What Happens When Something Breaks */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">What Happens When Hardware Breaks</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Quick reference guide for testing failures in the Faults panel.
+            </p>
           </div>
-
-          <div className="space-y-2">
-            {ROLE_SPECS.map((r) => (
-              <div key={r.role} className={`p-3 rounded-xl border font-mono text-xs space-y-1 ${r.color}`}>
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white">{r.role}</span>
-                  <span className="flex items-center space-x-1 text-[11px] font-bold">
-                    <BatteryCharging className="w-3.5 h-3.5" />
-                    <span>{r.drain}</span>
-                  </span>
-                </div>
-                <div className="text-[10.5px] text-slate-300">Gate: {r.gate}</div>
-                <div className="text-[10px] text-slate-400">Utility: {r.utility}</div>
-              </div>
-            ))}
-          </div>
+          <Heart className="w-5 h-5 text-rose-500" />
         </div>
 
-        {/* Decentralized Coordination & 3D Physics */}
-        <div className="lg:col-span-5 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-          <div className="flex items-center space-x-2 pb-3 border-b border-slate-800">
-            <Network className="w-4 h-4 text-purple-400" />
-            <h3 className="text-sm font-bold text-slate-100 font-mono">
-              Multi-Storey Mesh &amp; Auction Mechanics
-            </h3>
-          </div>
-
-          <div className="space-y-3 text-xs font-mono">
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-              <div className="flex items-center space-x-1.5 text-cyan-300 font-bold">
-                <Radio className="w-3.5 h-3.5" />
-                <span>3D Stairwell Waveguide Bridging</span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-sans leading-relaxed">
-                Concrete floor slabs attenuate RF links by -20 dB across storeys. When a drone adapts to
-                <strong> Communication relay</strong>, it anchors at the central stairwell duct (390, 310) to restore
-                vertical line-of-sight links and boost NetworkX betweenness centrality.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-              <div className="flex items-center space-x-1.5 text-emerald-300 font-bold">
-                <Gavel className="w-3.5 h-3.5" />
-                <span>Confidence-Weighted Peer Auction</span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-sans leading-relaxed">
-                When a UAV drops a search task due to sensor degradation, 1-hop peers bid using sensor match (35%),
-                diagnostic confidence Γᵢ (25%), health multiplier (15%), proximity (15%), and battery reserve (10%).
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-              <div className="flex items-center space-x-1.5 text-amber-300 font-bold">
-                <Activity className="w-3.5 h-3.5" />
-                <span>Pheromone Stigmergy &amp; START Triage</span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-sans leading-relaxed">
-                A 16×12 virtual pheromone grid tracks explored sectors and survivor thermal cues, while discovered
-                victims are classified via START triage (RED / YELLOW / GREEN) with automated RF beacon drops.
-              </p>
-            </div>
-          </div>
+        <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th className="py-2.5 px-3.5 font-semibold">Problem / Failure</th>
+                <th className="py-2.5 px-3.5 font-semibold">Immediate Role Switch</th>
+                <th className="py-2.5 px-3.5 font-semibold">How Coverage Stays High</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {FAILURE_OUTCOMES.map((row) => (
+                <tr key={row.fault} className="hover:bg-slate-50/70">
+                  <td className="py-2.5 px-3.5 font-medium text-slate-900">{row.fault}</td>
+                  <td className="py-2.5 px-3.5">
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium border border-blue-200">
+                      {row.decision}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3.5 text-slate-600">{row.teamEffect}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

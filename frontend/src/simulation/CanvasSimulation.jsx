@@ -38,6 +38,32 @@ export const CanvasSimulation = ({
   const droneAnimRef = useRef({});
   const animFrameRef = useRef(null);
   const timeRef = useRef(0);
+  const renderPropsRef = useRef({
+    simState,
+    selectedDroneId,
+    showCoverage,
+    showCommLinks,
+    showSmoke,
+    showPheromones,
+    selectedFloor,
+    viewMode,
+    showImageBackdrop,
+    showBeams,
+    imageLoaded
+  });
+  renderPropsRef.current = {
+    simState,
+    selectedDroneId,
+    showCoverage,
+    showCommLinks,
+    showSmoke,
+    showPheromones,
+    selectedFloor,
+    viewMode,
+    showImageBackdrop,
+    showBeams,
+    imageLoaded
+  };
 
   // Load realistic building image
   useEffect(() => {
@@ -90,7 +116,7 @@ export const CanvasSimulation = ({
     });
   }, [simState]);
 
-  // Main 60 FPS Continuous Render & Animation Loop
+  // Main 60 FPS Continuous Render & Animation Loop (mounts once so live ticks never clear/flash canvas)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -99,10 +125,10 @@ export const CanvasSimulation = ({
 
     const width = 800;
     const height = 600;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     let isRunning = true;
 
@@ -110,6 +136,18 @@ export const CanvasSimulation = ({
       if (!isRunning) return;
       timeRef.current += 0.016;
       const t = timeRef.current;
+      const {
+        simState,
+        selectedDroneId,
+        showCoverage,
+        showCommLinks,
+        showSmoke,
+        showPheromones,
+        selectedFloor,
+        viewMode,
+        showImageBackdrop,
+        showBeams
+      } = renderPropsRef.current;
 
       // Smoothly interpolate all drone positions (lerp)
       const anims = droneAnimRef.current;
@@ -121,8 +159,8 @@ export const CanvasSimulation = ({
         item.rotorAngle += 0.45; // Fast continuous rotor spin
       });
 
-      // Clear Canvas to Tactical Dark Radar Background
-      ctx.fillStyle = '#060A14';
+      // Clear Canvas to Crisp Daylight Architectural Ground / Blueprint Background
+      ctx.fillStyle = viewMode === 'BLUEPRINT' ? '#F8FAFC' : '#E2E8F0';
       ctx.fillRect(0, 0, width, height);
 
       const env = simState?.environment;
@@ -135,26 +173,24 @@ export const CanvasSimulation = ({
       // =========================================================================
 
       if (viewMode === 'CUTAWAY') {
-        // --- MODE A: 3D PHOTOREALISTIC DISASTER BUILDING CUTAWAY ---
+        // --- MODE A: REALISTIC ARCHITECTURAL BUILDING SITE & FLOORPLAN ---
         if (showImageBackdrop && bgImageRef.current) {
           ctx.save();
           ctx.globalAlpha = 0.88;
           ctx.drawImage(bgImageRef.current, 0, 0, width, height);
           ctx.restore();
 
-          // Dark Tactical Vignette Overlay to maintain contrast with HUD
           const vignette = ctx.createRadialGradient(width / 2, height / 2, 180, width / 2, height / 2, 440);
-          vignette.addColorStop(0, 'rgba(6, 10, 20, 0.25)');
-          vignette.addColorStop(1, 'rgba(6, 10, 20, 0.75)');
+          vignette.addColorStop(0, 'rgba(15, 23, 42, 0.15)');
+          vignette.addColorStop(1, 'rgba(15, 23, 42, 0.55)');
           ctx.fillStyle = vignette;
           ctx.fillRect(0, 0, width, height);
         } else {
-          // Tactical Vector Cutaway Backdrop if image toggle is off
           drawProceduralCutawayBuilding(ctx, width, height, numFloors, rooms, selectedFloor);
         }
 
-        // Draw architectural room tags and elevator overlay
-        drawArchitecturalRoomOverlays(ctx, rooms, selectedFloor, true);
+        // Draw realistic architectural rooms, furniture cues, stair treads & labels
+        drawArchitecturalRoomOverlays(ctx, rooms, selectedFloor, !showImageBackdrop);
 
       } else if (viewMode === 'BLUEPRINT') {
         // --- MODE B: CAD STRUCTURAL FLOORPLAN BLUEPRINT ---
@@ -218,15 +254,33 @@ export const CanvasSimulation = ({
           const p1 = anims[edge.source] || drones.find((d) => d.drone_id === edge.source);
           const p2 = anims[edge.target] || drones.find((d) => d.drone_id === edge.target);
           if (p1 && p2) {
-            ctx.save();
-            ctx.setLineDash([4, 4]);
+            const d1 = drones.find((d) => d.drone_id === edge.source);
+            const d2 = drones.find((d) => d.drone_id === edge.target);
+            const isRelayEdge =
+              d1?.current_role === 'Communication relay' || d2?.current_role === 'Communication relay';
             const loss = edge.loss_prob || 0.03;
-            ctx.strokeStyle = loss > 0.3 ? 'rgba(245, 158, 11, 0.65)' : 'rgba(0, 240, 255, 0.45)';
-            ctx.lineWidth = 1.4;
+            const isWeak = loss > 0.25 || edge.cross_floor;
+
+            ctx.save();
+            ctx.setLineDash(isWeak ? [5, 4] : [0]);
+            ctx.strokeStyle = isRelayEdge
+              ? 'rgba(79, 70, 229, 0.75)'
+              : isWeak
+              ? 'rgba(217, 119, 6, 0.75)'
+              : 'rgba(16, 185, 129, 0.65)';
+            ctx.lineWidth = isRelayEdge ? 2.4 : 1.8;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
+
+            // Midpoint link indicator pill
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            ctx.fillStyle = isRelayEdge ? '#4F46E5' : isWeak ? '#D97706' : '#059669';
+            ctx.beginPath();
+            ctx.arc(mx, my, isRelayEdge ? 3.5 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }
         });
@@ -265,7 +319,7 @@ export const CanvasSimulation = ({
       }
 
       // =========================================================================
-      // 5.5 DIRECTIONAL PHEROMONE GRADIENT FIELD (Shalash 2026)
+      // 5.5 EXPLORED MESH COVERAGE TILES & HEAT TRAIL
       // =========================================================================
       if (showPheromones && simState?.pheromone_grid && viewMode !== 'ELEVATION') {
         const grid = simState.pheromone_grid;
@@ -277,14 +331,17 @@ export const CanvasSimulation = ({
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const cell = grid[r][c];
-            if (cell.explored > 0.05) {
-              ctx.fillStyle = `rgba(6, 182, 212, ${Math.min(0.22, cell.explored * 0.2)})`;
-              ctx.fillRect(c * cw, r * ch, cw, ch);
+            if (cell.explored > 0.06) {
+              ctx.fillStyle = `rgba(16, 185, 129, ${Math.min(0.24, cell.explored * 0.22)})`;
+              ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+              ctx.strokeStyle = `rgba(5, 150, 105, ${Math.min(0.22, cell.explored * 0.2)})`;
+              ctx.lineWidth = 0.8;
+              ctx.strokeRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
             }
             if (cell.victim_cue > 0.05) {
-              ctx.fillStyle = `rgba(245, 158, 11, ${Math.min(0.28, cell.victim_cue * 0.28)})`;
+              ctx.fillStyle = `rgba(245, 158, 11, ${Math.min(0.32, cell.victim_cue * 0.32)})`;
               ctx.beginPath();
-              ctx.arc((c + 0.5) * cw, (r + 0.5) * ch, Math.min(cw, ch) * 0.45, 0, Math.PI * 2);
+              ctx.arc((c + 0.5) * cw, (r + 0.5) * ch, Math.min(cw, ch) * 0.4, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -506,25 +563,56 @@ export const CanvasSimulation = ({
           ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // Drone Callout HUD Tag
-          ctx.font = 'bold 9.5px JetBrains Mono, monospace';
-          ctx.fillStyle = '#F8FAFC';
-          ctx.fillText(drone.drone_id, 16, -6);
+          // Drone Callout HUD Tag (High-contrast slate badge so always legible on daylight plan)
+          const roleName = drone.current_role || drone.currentRole || 'Search and exploration';
+          const shortRole = roleName.includes('Thermal') || roleName.includes('Victim')
+            ? 'THERMAL VICTIM'
+            : roleName.includes('Mapping')
+            ? 'LIDAR MAPPING'
+            : roleName.includes('relay')
+            ? 'MESH RELAY'
+            : roleName.includes('Return') || roleName.includes('Land')
+            ? 'SAFE RTL'
+            : 'SEARCH';
+          const badgeBg = isRelay
+            ? '#4F46E5'
+            : shortRole === 'THERMAL VICTIM'
+            ? '#E11D48'
+            : shortRole === 'LIDAR MAPPING'
+            ? '#059669'
+            : shortRole === 'SAFE RTL'
+            ? '#DC2626'
+            : '#2563EB';
+          const shortLabel = shortRole === 'THERMAL VICTIM'
+            ? 'THERMAL'
+            : shortRole === 'LIDAR MAPPING'
+            ? 'LIDAR'
+            : shortRole === 'MESH RELAY'
+            ? 'RELAY'
+            : shortRole === 'SAFE RTL'
+            ? 'RTL'
+            : 'SEARCH';
+          const badgeOffY = idx % 2 === 0 ? -24 : 10;
 
-          // Role Badge
-          ctx.save();
-          ctx.fillStyle = isRelay ? 'rgba(147, 51, 234, 0.95)' : droneColor;
-          ctx.fillRect(16, -2, isRelay ? 130 : 66, 14);
-          ctx.fillStyle = '#0F172A';
-          ctx.font = 'bold 8px JetBrains Mono, monospace';
-          ctx.fillText(isRelay ? '⚡ ECO RELAY HOVER' : 'SEARCH', 19, 8.5);
-          ctx.restore();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.fillRect(12, badgeOffY, 82, 26);
+          ctx.strokeStyle = badgeBg;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(12, badgeOffY, 82, 26);
 
-          // Live Role-Aware Battery Consumption Readout
-          ctx.font = '8px JetBrains Mono, monospace';
-          ctx.fillStyle = isRelay ? '#C4B5FD' : '#94A3B8';
-          const drainText = isRelay ? `⚡ -0.10%/s (Eco)` : `⚡ -0.35%/s (Search)`;
-          ctx.fillText(`${Math.round(drone.battery)}% • ${drainText}`, 16, 22);
+          ctx.font = 'bold 8.5px JetBrains Mono, monospace';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(drone.drone_id, 15, badgeOffY + 10);
+
+          ctx.fillStyle = badgeBg;
+          ctx.fillRect(15, badgeOffY + 13, 48, 10);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 7px JetBrains Mono, monospace';
+          ctx.fillText(shortLabel, 17, badgeOffY + 20.5);
+
+          ctx.font = '7px JetBrains Mono, monospace';
+          ctx.fillStyle = '#CBD5E1';
+          ctx.fillText(`${Math.round(drone.battery)}%`, 67, badgeOffY + 20.5);
 
           ctx.restore();
         });
@@ -539,7 +627,7 @@ export const CanvasSimulation = ({
       isRunning = false;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [simState, selectedDroneId, showCoverage, showCommLinks, showSmoke, selectedFloor, viewMode, showImageBackdrop, showBeams, imageLoaded]);
+  }, []);
 
   // Click handler for drone selection
   const handleCanvasClick = (e) => {
@@ -567,61 +655,58 @@ export const CanvasSimulation = ({
   const buildingName = env?.building_name || 'Multistorey Disaster Complex';
 
   return (
-    <div className="relative border border-cyan-500/30 rounded-2xl overflow-hidden bg-[#060A14] shadow-[0_0_30px_rgba(6,182,212,0.15)] flex flex-col items-center justify-center">
-      {/* Top Tactical HUD Banner: Building Identity & Multi-View Switchers */}
-      <div className="w-full bg-[#080E1C]/95 border-b border-slate-800/80 px-4 py-2.5 flex flex-wrap items-center justify-between text-[11px] font-mono select-none gap-2">
-        <div className="flex items-center space-x-2 text-cyan-400">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          <span className="font-bold tracking-wider">{buildingName.toUpperCase()}</span>
-          <span className="text-slate-500">|</span>
-          <span className="text-slate-400">{numFloors}-STOREY STRUCTURE</span>
+    <div className="relative border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm flex flex-col items-center justify-center">
+      {/* Top 2D Viewport Toolbar */}
+      <div className="w-full bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between text-xs select-none gap-2">
+        <div className="flex items-center space-x-2 text-slate-800">
+          <span className="w-2 h-2 rounded-full bg-blue-600" />
+          <span className="font-semibold">{buildingName}</span>
+          <span className="text-slate-300">|</span>
+          <span className="text-slate-500">{numFloors}-Storey Structure</span>
         </div>
 
-        {/* View Mode Controls (3D Cutaway / CAD Blueprint / Multistorey Elevation) */}
-        <div className="flex items-center space-x-2">
-          <div className="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
-            <span className="text-[10px] text-slate-500 px-1.5 font-bold">VIEW:</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
             <button
               onClick={() => setViewMode('CUTAWAY')}
-              className={`px-2.5 py-0.5 rounded text-[10px] font-bold transition ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                 viewMode === 'CUTAWAY'
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              🏢 3D Building Cutaway
+              Cutaway
             </button>
             <button
               onClick={() => setViewMode('BLUEPRINT')}
-              className={`px-2.5 py-0.5 rounded text-[10px] font-bold transition ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                 viewMode === 'BLUEPRINT'
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              📐 CAD Floorplan
+              CAD Floorplan
             </button>
             <button
               onClick={() => setViewMode('ELEVATION')}
-              className={`px-2.5 py-0.5 rounded text-[10px] font-bold transition ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                 viewMode === 'ELEVATION'
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              🏗️ Vertical Elevation (L1-L{numFloors})
+              Elevation (L1–L{numFloors})
             </button>
           </div>
 
-          {/* Floor Level Filter */}
           {viewMode !== 'ELEVATION' && (
-            <div className="flex items-center space-x-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+            <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
               <button
                 onClick={() => setSelectedFloor('ALL')}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold transition ${
+                className={`px-2 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                   selectedFloor === 'ALL'
-                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-blue-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 All
@@ -632,10 +717,10 @@ export const CanvasSimulation = ({
                   <button
                     key={fl}
                     onClick={() => setSelectedFloor(fl.toString())}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition ${
+                    className={`px-2 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                       selectedFloor === fl.toString()
-                        ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-blue-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     L{fl}
@@ -645,31 +730,28 @@ export const CanvasSimulation = ({
             </div>
           )}
 
-          {/* Visual Toggles */}
           <div className="flex items-center space-x-1">
             {viewMode === 'CUTAWAY' && (
               <button
                 onClick={() => setShowImageBackdrop(!showImageBackdrop)}
-                title="Toggle Real Building Photo Backdrop"
-                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
                   showImageBackdrop
-                    ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40'
-                    : 'bg-slate-900 text-slate-500 border-slate-800'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-white text-slate-500 border-slate-200'
                 }`}
               >
-                🖼️ Image: {showImageBackdrop ? 'ON' : 'OFF'}
+                Photo: {showImageBackdrop ? 'On' : 'Off'}
               </button>
             )}
             <button
               onClick={() => setShowBeams(!showBeams)}
-              title="Toggle LiDAR/Camera Search Beams"
-              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
                 showBeams
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40'
-                  : 'bg-slate-900 text-slate-500 border-slate-800'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-500 border-slate-200'
               }`}
             >
-              🔦 Beams
+              Beams
             </button>
           </div>
         </div>
@@ -679,27 +761,31 @@ export const CanvasSimulation = ({
         ref={canvasRef}
         onClick={handleCanvasClick}
         style={{ width: '100%', height: 'auto', aspectRatio: '800 / 600' }}
-        className="cursor-crosshair block"
+        className="cursor-crosshair block bg-slate-100"
       />
 
-      {/* Bottom Tactical Status & Quick Legend */}
-      <div className="w-full bg-[#080E1C]/95 border-t border-slate-800/80 px-4 py-2 flex flex-wrap items-center justify-between text-[10px] font-mono text-slate-400 select-none gap-2">
-        <div className="flex items-center space-x-3">
-          <span className="flex items-center space-x-1 text-slate-300">
-            <span>👤</span>
-            <span>Human Casualty (Thermal Vitals)</span>
+      {/* Bottom Legend */}
+      <div className="w-full bg-slate-50 border-t border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600 select-none gap-2">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex items-center space-x-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-600" />
+            <span>Explored Area</span>
           </span>
-          <span className="flex items-center space-x-1">
-            <span className="w-2.5 h-0.5 bg-cyan-400" />
-            <span>Smooth 60 FPS Trajectory</span>
+          <span className="flex items-center space-x-1.5">
+            <span className="w-3.5 h-0.5 bg-emerald-600" />
+            <span>Strong Mesh Link</span>
           </span>
-          <span className="flex items-center space-x-1">
-            <span className="w-2 h-2 rounded-full bg-purple-400" />
-            <span>Eco Relay (0.10%/s)</span>
+          <span className="flex items-center space-x-1.5">
+            <span className="w-3.5 h-0.5 bg-indigo-600" />
+            <span>Stairwell Relay Bridge</span>
           </span>
-          <span className="flex items-center space-x-1">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-            <span>Active Search (0.35%/s)</span>
+          <span className="flex items-center space-x-1.5">
+            <span className="w-2.5 h-0.5 bg-amber-600" />
+            <span>Cross-Floor / Weak RF</span>
+          </span>
+          <span className="flex items-center space-x-1.5">
+            <span className="w-2 h-2 rounded-full bg-red-500" />
+            <span>Survivor (Untriaged / Found)</span>
           </span>
         </div>
       </div>
@@ -708,34 +794,188 @@ export const CanvasSimulation = ({
 };
 
 // =============================================================================
-// PROCEDURAL ARCHITECTURAL RENDERERS
+// PROCEDURAL ARCHITECTURAL RENDERERS (Real-Life Building & Site Context)
 // =============================================================================
 
+function drawSiteSurroundings2D(ctx, width, height) {
+  // Grassy Perimeter Lawn & Courtyard Ground
+  ctx.fillStyle = '#DCFCE7';
+  ctx.fillRect(0, 0, width, height);
+
+  // Asphalt City Street along Bottom & Left Perimeter
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, height - 34, width, 34);
+  ctx.fillRect(0, 0, 26, height);
+
+  // Dashed Center Road Markings
+  ctx.strokeStyle = '#F8FAFC';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([16, 12]);
+  ctx.beginPath();
+  ctx.moveTo(30, height - 17);
+  ctx.lineTo(width, height - 17);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // White Pedestrian Crosswalk at Building Main Entrance
+  ctx.fillStyle = '#F1F5F9';
+  for (let cx = width / 2 - 36; cx <= width / 2 + 28; cx += 12) {
+    ctx.fillRect(cx, height - 31, 6, 26);
+  }
+
+  // Concrete Paved Sidewalk Apron around the Building
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillRect(30, 26, width - 54, height - 64);
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(30, 26, width - 54, height - 64);
+
+  // Landscaping Courtyard Trees along Right / Top Perimeter
+  [
+    [16, 80],
+    [16, 210],
+    [16, 390],
+    [width - 14, 95],
+    [width - 14, 290],
+    [width - 14, 470],
+    [120, 14],
+    [680, 14]
+  ].forEach(([tx, ty]) => {
+    ctx.fillStyle = '#15803D';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.arc(tx - 2, ty - 2, 6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawRoomInteriorProps2D(ctx, room) {
+  const { x, y, w, h, name = '', type = '' } = room;
+  const lowName = name.toLowerCase();
+
+  ctx.save();
+  // Subtle interior furniture & stair silhouettes
+  if (type === 'SHAFT' || lowName.includes('stair')) {
+    // Staircase treads & handrail
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillRect(x + 8, y + 22, w - 16, h - 30);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1;
+    const steps = 7;
+    const stepH = (h - 32) / steps;
+    for (let s = 0; s < steps; s++) {
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 24 + s * stepH);
+      ctx.lineTo(x + w - 10, y + 24 + s * stepH);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y + h - 10);
+    ctx.lineTo(x + w / 2, y + 26);
+    ctx.stroke();
+  } else if (lowName.includes('ward') || lowName.includes('bed') || lowName.includes('icu') || lowName.includes('patient')) {
+    // Hospital / Bedroom Beds
+    const cols = w > 180 ? 2 : 1;
+    for (let c = 0; c < cols; c++) {
+      const bx = x + 14 + c * 52;
+      const by = y + 28;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, 38, 22);
+      ctx.strokeRect(bx, by, 38, 22);
+      ctx.fillStyle = '#BFDBFE';
+      ctx.fillRect(bx + 2, by + 3, 10, 16);
+    }
+  } else if (lowName.includes('living') || lowName.includes('lounge') || lowName.includes('lobby') || lowName.includes('waiting')) {
+    // Sofa + Coffee Table
+    ctx.fillStyle = '#E2E8F0';
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1;
+    ctx.fillRect(x + 14, y + 30, 44, 16);
+    ctx.strokeRect(x + 14, y + 30, 44, 16);
+    ctx.fillStyle = '#D6D3D1';
+    ctx.fillRect(x + 22, y + 52, 28, 14);
+  } else {
+    // Desk / Workbench
+    ctx.fillStyle = '#E7E5E4';
+    ctx.strokeStyle = '#A8A29E';
+    ctx.lineWidth = 1;
+    ctx.fillRect(x + w - 52, y + 26, 36, 18);
+    ctx.strokeRect(x + w - 52, y + 26, 36, 18);
+  }
+  ctx.restore();
+}
+
 function drawProceduralCutawayBuilding(ctx, width, height, numFloors, rooms, selectedFloor) {
-  // Ground Foundation & Terrain
-  ctx.fillStyle = '#0F172A';
+  drawSiteSurroundings2D(ctx, width, height);
+
+  // Building Footing & Interior Slab
+  ctx.fillStyle = '#F8FAFC';
   ctx.fillRect(40, 40, width - 80, height - 80);
 
-  // Structural Building Exterior Perimeter Walls
-  ctx.strokeStyle = '#1E3A5F';
-  ctx.lineWidth = 5;
+  // Tiled Central Access Corridor
+  ctx.fillStyle = '#EEF2F7';
+  ctx.fillRect(48, height / 2 - 24, width - 96, 48);
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 1;
+  for (let gx = 48; gx < width - 48; gx += 24) {
+    ctx.beginPath();
+    ctx.moveTo(gx, height / 2 - 24);
+    ctx.lineTo(gx, height / 2 + 24);
+    ctx.stroke();
+  }
+
+  // Thick Exterior Brick / Architectural Walls
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 7;
   ctx.strokeRect(40, 40, width - 80, height - 80);
 
-  // Inner concrete wall outline
-  ctx.strokeStyle = '#0E2A47';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, width - 96, height - 96);
+  // Glazed Perimeter Glass Window Strips along exterior facade
+  ctx.strokeStyle = '#38BDF8';
+  ctx.lineWidth = 3;
+  for (let wx = 70; wx < width - 90; wx += 95) {
+    ctx.beginPath();
+    ctx.moveTo(wx, 40);
+    ctx.lineTo(wx + 52, 40);
+    if (Math.abs(wx - width / 2) > 55) {
+      ctx.moveTo(wx, height - 40);
+      ctx.lineTo(wx + 52, height - 40);
+    }
+    ctx.stroke();
+  }
+  for (let wy = 75; wy < height - 95; wy += 95) {
+    ctx.beginPath();
+    ctx.moveTo(40, wy);
+    ctx.lineTo(40, wy + 52);
+    ctx.moveTo(width - 40, wy);
+    ctx.lineTo(width - 40, wy + 52);
+    ctx.stroke();
+  }
 
-  // Concrete Slabs & Column Reinforcements
-  ctx.fillStyle = '#1E293B';
+  // Main Ground Entrance Vestibule
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillRect(width / 2 - 36, height - 44, 72, 10);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 8px JetBrains Mono, monospace';
+  ctx.fillText('▲ MAIN ENTRANCE LOBBY', width / 2 - 54, height - 46);
+
+  // Structural Reinforced Columns
+  ctx.fillStyle = '#475569';
   for (let x = 60; x < width - 60; x += 140) {
-    ctx.fillRect(x - 5, 40, 10, height - 80);
+    ctx.fillRect(x - 4, 38, 8, 8);
+    ctx.fillRect(x - 4, height - 46, 8, 8);
   }
 }
 
 function drawCADBlueprintFloorplan(ctx, width, height, rooms, selectedFloor, obstacles) {
-  // 1. Grid Background
-  ctx.strokeStyle = 'rgba(14, 42, 71, 0.5)';
+  // Architectural White/Slate Technical Blueprint Grid
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
   ctx.lineWidth = 1;
   for (let x = 0; x <= width; x += 30) {
     ctx.beginPath();
@@ -750,59 +990,61 @@ function drawCADBlueprintFloorplan(ctx, width, height, rooms, selectedFloor, obs
     ctx.stroke();
   }
 
-  // 2. Heavy Exterior Concrete Perimeter Walls (Double-line CAD style)
-  ctx.strokeStyle = '#38BDF8';
+  // Double-line Architectural Exterior Masonry Walls
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(40, 40, width - 80, height - 80);
+  ctx.strokeStyle = '#0F172A';
   ctx.lineWidth = 4;
   ctx.strokeRect(40, 40, width - 80, height - 80);
-  ctx.strokeStyle = '#0284C7';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1.2;
   ctx.strokeRect(46, 46, width - 92, height - 92);
 
-  // Exterior Entrance Doorway with Ramp
-  ctx.fillStyle = '#060A14';
-  ctx.fillRect(width / 2 - 40, height - 42, 80, 8);
-  ctx.strokeStyle = '#38BDF8';
-  ctx.strokeRect(width / 2 - 40, height - 42, 80, 8);
-  ctx.fillStyle = '#38BDF8';
+  // Exterior Entrance Doorway
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(width / 2 - 40, height - 43, 80, 9);
+  ctx.strokeStyle = '#0284C7';
+  ctx.strokeRect(width / 2 - 40, height - 43, 80, 9);
+  ctx.fillStyle = '#0369A1';
   ctx.font = 'bold 8px JetBrains Mono, monospace';
-  ctx.fillText('▼ GROUND EMERGENCY ENTRANCE', width / 2 - 62, height - 26);
+  ctx.fillText('▼ GROUND ENTRANCE', width / 2 - 48, height - 26);
 
-  // 3. Central Corridor Backbone
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
-  ctx.fillRect(50, height / 2 - 25, width - 100, 50);
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-  ctx.setLineDash([6, 6]);
-  ctx.strokeRect(50, height / 2 - 25, width - 100, 50);
+  // Central Corridor
+  ctx.fillStyle = '#F1F5F9';
+  ctx.fillRect(50, height / 2 - 24, width - 100, 48);
+  ctx.strokeStyle = '#94A3B8';
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(50, height / 2 - 24, width - 100, 48);
   ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+  ctx.fillStyle = '#475569';
   ctx.font = '8px JetBrains Mono, monospace';
-  ctx.fillText('◀ MAIN CENTRAL ACCESS CORRIDOR ▶', width / 2 - 80, height / 2 + 3);
+  ctx.fillText('CENTRAL ACCESS CORRIDOR', width / 2 - 64, height / 2 + 3);
 
-  // 4. Concrete Rooms with Doors and Swing Arcs
+  // Concrete Rooms with Door Swing Arcs & Furniture
   rooms.forEach((room) => {
     if (selectedFloor !== 'ALL' && room.floor !== Number(selectedFloor)) return;
     const { x, y, w, h, id, name, floor } = room;
 
-    // Room Floor Plate
-    ctx.fillStyle = floor === 1 ? 'rgba(6, 182, 212, 0.07)' : floor === 2 ? 'rgba(16, 185, 129, 0.07)' : 'rgba(139, 92, 246, 0.07)';
+    ctx.fillStyle = floor === 1 ? '#F0F9FF' : floor === 2 ? '#F0FDF4' : '#FAF5FF';
     ctx.fillRect(x, y, w, h);
 
-    // Concrete Walls
-    ctx.strokeStyle = '#0284C7';
-    ctx.lineWidth = 2.5;
+    drawRoomInteriorProps2D(ctx, room);
+
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
 
-    // Architectural Doorway with 90° Swing Arc
+    // Door Swing Arc
     const doorX = x + 16;
     const doorY = y + h;
-    ctx.strokeStyle = '#38BDF8';
+    ctx.strokeStyle = '#0284C7';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(doorX, doorY, 14, Math.PI, Math.PI * 1.5);
     ctx.stroke();
 
-    // Corner Structural Columns
-    ctx.fillStyle = '#38BDF8';
+    // Structural Columns
+    ctx.fillStyle = '#0F172A';
     [
       [x, y],
       [x + w, y],
@@ -812,83 +1054,134 @@ function drawCADBlueprintFloorplan(ctx, width, height, rooms, selectedFloor, obs
       ctx.fillRect(cx - 3, cy - 3, 6, 6);
     });
 
-    // Room Tag
     ctx.font = 'bold 8.5px JetBrains Mono, monospace';
-    ctx.fillStyle = '#E2E8F0';
-    ctx.fillText(`${id} • ${name.toUpperCase()}`, x + 8, y + 16);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillText(`${id} • ${name.toUpperCase()}`, x + 8, y + 15);
     ctx.font = '7.5px JetBrains Mono, monospace';
     ctx.fillStyle = '#64748B';
-    ctx.fillText(`[LEVEL ${floor}]`, x + 8, y + 27);
+    ctx.fillText(`FLOOR ${floor}`, x + 8, y + 25);
   });
 
-  // 5. Collapsed Structural Rubble
   if (obstacles) {
     obstacles.forEach((obs) => {
-      ctx.fillStyle = '#1E293B';
-      ctx.strokeStyle = '#F59E0B';
+      ctx.fillStyle = '#FEF3C7';
+      ctx.strokeStyle = '#D97706';
       ctx.lineWidth = 1.5;
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
       ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
 
-      ctx.fillStyle = '#FBBF24';
+      ctx.fillStyle = '#B45309';
       ctx.font = 'bold 8px JetBrains Mono, monospace';
       ctx.fillText(`⊘ ${obs.id}`, obs.x + 4, obs.y + 12);
     });
   }
 }
 
-function drawArchitecturalRoomOverlays(ctx, rooms, selectedFloor, isCutaway) {
+function drawArchitecturalRoomOverlays(ctx, rooms, selectedFloor, isDaylightPlan) {
   rooms.forEach((room) => {
     if (selectedFloor !== 'ALL' && room.floor !== Number(selectedFloor)) return;
 
     const { x, y, w, h, id, name, floor, type } = room;
 
-    // Room Bounding Box with subtle tactical glass tint
-    ctx.fillStyle = 'rgba(6, 182, 212, 0.06)';
-    ctx.fillRect(x, y, w, h);
+    if (isDaylightPlan) {
+      // Realistic flooring finish per floor / zone
+      ctx.fillStyle =
+        type === 'SHAFT'
+          ? 'rgba(226, 232, 240, 0.92)'
+          : floor === 1
+          ? 'rgba(255, 251, 235, 0.85)' // warm travertine / wood
+          : floor === 2
+          ? 'rgba(240, 253, 250, 0.82)'
+          : 'rgba(239, 246, 255, 0.82)';
+      ctx.fillRect(x, y, w, h);
+      drawRoomInteriorProps2D(ctx, room);
+    } else {
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+      ctx.fillRect(x, y, w, h);
+    }
 
-    ctx.strokeStyle = room.floor === 1 ? '#06B6D4' : room.floor === 2 ? '#10B981' : '#A78BFA';
-    ctx.lineWidth = 1.6;
+    // Crisp Room Partition Walls + Doorway Cutout
+    ctx.strokeStyle = isDaylightPlan
+      ? floor === 1
+        ? '#475569'
+        : floor === 2
+        ? '#059669'
+        : '#4F46E5'
+      : room.floor === 1
+      ? '#06B6D4'
+      : room.floor === 2
+      ? '#10B981'
+      : '#A78BFA';
+    ctx.lineWidth = isDaylightPlan ? 2.2 : 1.6;
     ctx.strokeRect(x, y, w, h);
 
-    // Header Badge
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(x, y, Math.min(w, 175), 18);
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = 'bold 8px JetBrains Mono, monospace';
-    ctx.fillText(`${id} • ${name.toUpperCase()}`, x + 6, y + 12);
+    // Doorway swing arc on lower edge
+    if (type !== 'SHAFT') {
+      ctx.strokeStyle = isDaylightPlan ? '#64748B' : '#38BDF8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x + 14, y + h, 11, Math.PI, Math.PI * 1.5);
+      ctx.stroke();
+    }
 
-    // Elevator / Shaft Highlight
+    // Clean Header Tag (clipped to room width so labels never spill outside room box)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 2, y + 2, Math.max(20, w - 4), 17);
+    ctx.clip();
+    ctx.fillStyle = isDaylightPlan ? 'rgba(255, 255, 255, 0.94)' : 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(x + 2, y + 2, Math.max(20, w - 4), 17);
+    ctx.fillStyle = isDaylightPlan ? '#0F172A' : '#F8FAFC';
+    ctx.font = 'bold 8px JetBrains Mono, monospace';
+    ctx.fillText(`${id} • ${name.toUpperCase()}`, x + 7, y + 13);
+    ctx.restore();
+
+    // Stairwell / Elevator Relay Core Highlight
     if (type === 'SHAFT') {
-      ctx.strokeStyle = '#EC4899';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#6366F1';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
       ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
       ctx.setLineDash([]);
-      ctx.fillStyle = '#F472B6';
+      ctx.fillStyle = '#4338CA';
       ctx.font = 'bold 7.5px JetBrains Mono, monospace';
-      ctx.fillText('▲ VERTICAL SHAFT CORE ▼', x + 8, y + 28);
+      ctx.fillText('▲ STAIRWELL RELAY SHAFT ▼', x + 8, y + h - 6);
     }
   });
 }
 
 function drawVerticalElevationView(ctx, width, height, numFloors, env, drones, anims, selectedFloor) {
-  // Ground Terrain Foundation
-  ctx.fillStyle = '#0F172A';
-  ctx.fillRect(50, 50, width - 100, height - 90);
+  // Daylight Sky Gradient & Ground Street
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, height - 40);
+  skyGrad.addColorStop(0, '#E0F2FE');
+  skyGrad.addColorStop(1, '#F8FAFC');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, width, height - 40);
 
-  // Exterior Building Outline
-  ctx.strokeStyle = '#38BDF8';
+  // Adjacent Neighbouring Building Silhouettes in Background for Real-Life Context
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillRect(10, height - 210, 32, 170);
+  ctx.fillRect(width - 42, height - 260, 32, 220);
+
+  // Asphalt Street & Sidewalk Base
+  ctx.fillStyle = '#94A3B8';
+  ctx.fillRect(0, height - 42, width, 12);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, height - 30, width, 30);
+
+  // Main Cutaway Building Structure
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(50, 50, width - 100, height - 90);
+  ctx.strokeStyle = '#334155';
   ctx.lineWidth = 4;
   ctx.strokeRect(50, 50, width - 100, height - 90);
 
-  // Roof Helipad & Comms Mast Structure
-  ctx.fillStyle = '#0284C7';
+  // Roof Parapet, HVAC Unit & Helipad Penthouse
+  ctx.fillStyle = '#475569';
   ctx.fillRect(width / 2 - 80, 24, 160, 26);
-  ctx.strokeStyle = '#38BDF8';
+  ctx.strokeStyle = '#1E293B';
   ctx.strokeRect(width / 2 - 80, 24, 160, 26);
 
-  // Helipad [ H ]
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -898,101 +1191,129 @@ function drawVerticalElevationView(ctx, width, height, numFloors, env, drones, a
   ctx.font = 'bold 9px JetBrains Mono, monospace';
   ctx.fillText('H', width / 2 - 3.5, 40.5);
 
-  // Flashing Comms Antenna Mast
-  ctx.strokeStyle = '#94A3B8';
+  // Rooftop Antenna Mast
+  ctx.strokeStyle = '#475569';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(width / 2 - 120, 50);
-  ctx.lineTo(width / 2 - 120, 10);
+  ctx.lineTo(width / 2 - 120, 12);
   ctx.stroke();
   ctx.fillStyle = '#EF4444';
   ctx.beginPath();
-  ctx.arc(width / 2 - 120, 10, 3.5, 0, Math.PI * 2);
+  ctx.arc(width / 2 - 120, 12, 3.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Draw Vertical Floors and Slabs
+  // Draw Vertical Floors, Glass Window Bays & Reinforced Slabs
   const floorHeight = (height - 110) / numFloors;
 
   for (let f = 0; f < numFloors; f++) {
-    const floorNum = numFloors - f; // Top to bottom
+    const floorNum = numFloors - f;
     const floorY = 50 + f * floorHeight;
 
-    // Floor Slab (Reinforced Concrete 12px thick)
-    ctx.fillStyle = '#1E293B';
+    // Subtle interior wall backdrop & window panes
+    ctx.fillStyle = floorNum % 2 === 0 ? '#F8FAFC' : '#F1F5F9';
+    ctx.fillRect(52, floorY, width - 104, floorHeight - 12);
+
+    // Glazed Exterior Window Bays
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1;
+    for (let wx = 78; wx < width - 120; wx += 140) {
+      if (Math.abs(wx - width / 2) > 55) {
+        ctx.fillRect(wx, floorY + 14, 72, Math.max(18, floorHeight - 40));
+        ctx.strokeRect(wx, floorY + 14, 72, Math.max(18, floorHeight - 40));
+      }
+    }
+
+    // Concrete Floor Slab
+    ctx.fillStyle = '#64748B';
     ctx.fillRect(50, floorY + floorHeight - 12, width - 100, 12);
     ctx.strokeStyle = '#334155';
     ctx.strokeRect(50, floorY + floorHeight - 12, width - 100, 12);
 
-    // Floor Name Badge
-    ctx.fillStyle = '#38BDF8';
+    // Floor Label
+    ctx.fillStyle = '#0F172A';
     ctx.font = 'bold 9.5px JetBrains Mono, monospace';
-    ctx.fillText(`LEVEL ${floorNum} • FL SLAB ${floorNum * 6}m`, 65, floorY + 22);
+    ctx.fillText(`FLOOR ${floorNum} (${floorNum * 4}m)`, 62, floorY + 20);
 
-    // Vertical Columns
+    // Structural Columns
     for (let c = 120; c < width - 100; c += 140) {
-      ctx.fillStyle = '#0F2338';
-      ctx.fillRect(c, floorY, 14, floorHeight - 12);
-      ctx.strokeStyle = '#1E3A5F';
-      ctx.strokeRect(c, floorY, 14, floorHeight - 12);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(c, floorY, 10, floorHeight - 12);
     }
   }
 
-  // Central Vertical Elevator Shaft Traversing All Floors
+  // Central Vertical Stairwell & Relay Shaft
   const shaftX = width / 2 - 35;
   const shaftW = 70;
-  ctx.fillStyle = 'rgba(236, 72, 153, 0.08)';
+  ctx.fillStyle = 'rgba(99, 102, 241, 0.08)';
   ctx.fillRect(shaftX, 50, shaftW, height - 102);
-  ctx.strokeStyle = '#EC4899';
+  ctx.strokeStyle = '#4F46E5';
   ctx.lineWidth = 2;
   ctx.setLineDash([4, 4]);
   ctx.strokeRect(shaftX, 50, shaftW, height - 102);
   ctx.setLineDash([]);
 
-  // Steel Elevator Cables
-  ctx.strokeStyle = '#94A3B8';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(shaftX + 20, 50);
-  ctx.lineTo(shaftX + 20, height - 52);
-  ctx.moveTo(shaftX + 50, 50);
-  ctx.lineTo(shaftX + 50, height - 52);
-  ctx.stroke();
-
-  ctx.fillStyle = '#F472B6';
+  ctx.fillStyle = '#4338CA';
   ctx.font = 'bold 8px JetBrains Mono, monospace';
-  ctx.fillText('ELEVATOR CORE', shaftX + 4, 68);
+  ctx.fillText('STAIRWELL CORE', shaftX + 2, 66);
 
   // Victims on Floor Levels
   if (env?.victims) {
     env.victims.forEach((v, vIdx) => {
       const f = v.floor || 1;
       const vy = 50 + (numFloors - f) * floorHeight + floorHeight - 24;
-      const vx = 100 + (vIdx * 55) % (width - 240);
+      const vx = 100 + ((vIdx * 55) % (width - 240));
 
       ctx.fillStyle = v.detected ? '#10B981' : '#EF4444';
       ctx.beginPath();
       ctx.arc(vx, vy, 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#E2E8F0';
+      ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 7.5px JetBrains Mono, monospace';
-      ctx.fillText(`👤 SURVIVOR #${vIdx + 1} (L${f})`, vx + 8, vy + 3);
+      ctx.fillText(`Survivor #${vIdx + 1} (F${f})`, vx + 8, vy + 3);
     });
+  }
+
+  // Cross-Floor Mesh Links in Elevation View
+  const topology = drones.length > 1 ? env?.topology : null;
+  if (drones.length > 1) {
+    const getPos = (d) => ({
+      dx: 120 + (d.x / 800) * (width - 260),
+      dy: 50 + (numFloors - (d.floor || 1)) * floorHeight + 35
+    });
+    const relayDrone = drones.find((d) => (d.current_role || '').toLowerCase().includes('relay'));
+    if (relayDrone) {
+      const rp = getPos(relayDrone);
+      drones.forEach((d) => {
+        if (d.drone_id === relayDrone.drone_id) return;
+        const dp = getPos(d);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(rp.dx, rp.dy);
+        ctx.lineTo(dp.dx, dp.dy);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
   }
 
   // Drones Navigating Vertical Floors
   drones.forEach((d, idx) => {
     const f = d.floor || 1;
     const droneColor = d.assigned_color || d.assignedColor || DRONE_PALETTE[idx % DRONE_PALETTE.length];
-    const dy = 50 + (numFloors - f) * floorHeight + 35 + ((idx % 3) * 15);
-    const dx = 120 + ((d.x / 800) * (width - 260));
+    const dy = 50 + (numFloors - f) * floorHeight + 35 + (idx % 3) * 14;
+    const dx = 120 + (d.x / 800) * (width - 260);
 
     ctx.save();
     ctx.translate(dx, dy);
 
-    // Quadrotor Icon
     ctx.strokeStyle = droneColor;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-8, -8);
     ctx.lineTo(8, 8);
@@ -1006,9 +1327,9 @@ function drawVerticalElevationView(ctx, width, height, numFloors, env, drones, a
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#F8FAFC';
+    ctx.fillStyle = '#0F172A';
     ctx.font = 'bold 8px JetBrains Mono, monospace';
-    ctx.fillText(`${d.drone_id} [Z=${Math.round(d.z || 12)}m]`, 12, 3);
+    ctx.fillText(`${d.drone_id} (F${f})`, 12, 3);
     ctx.restore();
   });
 }

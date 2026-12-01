@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { formatDegradedSummary } from '../utils/droneDiagnostics';
 import {
   Camera,
   Eye,
@@ -16,7 +17,12 @@ import {
   Activity,
   CheckCircle2,
   AlertTriangle,
-  ChevronDown
+  ChevronDown,
+  X,
+  RotateCcw,
+  RotateCw,
+  Move,
+  Compass
 } from 'lucide-react';
 
 const DRONE_COLORS = [
@@ -310,6 +316,13 @@ const DEFAULT_INITIAL_DRONES = [
   }
 ];
 
+const CHASE_CAM_PRESETS = {
+  S: { label: 'S', w: 220, h: 140 },
+  M: { label: 'M', w: 300, h: 190 },
+  L: { label: 'L', w: 380, h: 240 },
+  XL: { label: 'XL', w: 460, h: 290 }
+};
+
 export const ThreeBuildingSimulation = ({
   simState,
   selectedDroneId = 'UAV-Alpha',
@@ -317,17 +330,67 @@ export const ThreeBuildingSimulation = ({
   showFpvPip = true,
   showTrajectories = true,
   showBeams = true,
+  showCommLinks = true,
+  showCoverage = true,
   buildingComplexity
 }) => {
   const mountRef = useRef(null);
   const [activeFpvDrone, setActiveFpvDrone] = useState(selectedDroneId);
   const [cameraPreset, setCameraPreset] = useState('OVERVIEW');
   const [floorView, setFloorView] = useState('ALL'); // 'ALL' or floor number '1', '2', etc.
-  const [dragMode, setDragMode] = useState('PAN'); // 'PAN' (Drag to scroll) vs 'ORBIT' (Rotate)
-  const [isFpvExpanded, setIsFpvExpanded] = useState(false);
-  const [showTaskMatrix, setShowTaskMatrix] = useState(true);
+  const [dragMode, setDragMode] = useState('ORBIT'); // 'ORBIT' (3D Rotate) vs 'PAN' (Drag to pan)
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [chaseSize, setChaseSize] = useState('M'); // 'S' | 'M' | 'L' | 'XL'
+  const [showTaskMatrix, setShowTaskMatrix] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null); // 'STOREYS' | 'ROOMS' | 'FPV' | null
+  const [roleToast, setRoleToast] = useState(null);
+  const lastRoleEventKeyRef = useRef(null);
   const toolbarRef = useRef(null);
+  const chaseFrameRef = useRef(null);
+
+  // Live refs so animation loop always reads current UI selections without stale closures
+  const activeFpvDroneRef = useRef(selectedDroneId);
+  const showFpvPipRef = useRef(showFpvPip);
+  const chaseSizeRef = useRef('M');
+  const autoRotateRef = useRef(false);
+  const simStateRef = useRef(simState);
+  const showCommLinksRef = useRef(showCommLinks);
+  const showCoverageRef = useRef(showCoverage);
+  const chaseLookAtRef = useRef(new THREE.Vector3(0, 8, 0));
+  const chaseInitializedRef = useRef(false);
+  const chaseRaycasterRef = useRef(new THREE.Raycaster());
+
+  useEffect(() => {
+    activeFpvDroneRef.current = activeFpvDrone;
+    chaseInitializedRef.current = false;
+  }, [activeFpvDrone]);
+
+  useEffect(() => {
+    showFpvPipRef.current = showFpvPip;
+  }, [showFpvPip]);
+
+  useEffect(() => {
+    chaseSizeRef.current = chaseSize;
+  }, [chaseSize]);
+
+  useEffect(() => {
+    simStateRef.current = simState;
+  }, [simState]);
+
+  useEffect(() => {
+    showCommLinksRef.current = showCommLinks;
+  }, [showCommLinks]);
+
+  useEffect(() => {
+    showCoverageRef.current = showCoverage;
+  }, [showCoverage]);
+
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+    if (controlsRef.current) {
+      controlsRef.current.autoRotate = autoRotate;
+    }
+  }, [autoRotate]);
 
   // Active complexity resolution
   const activeComplexity = (
@@ -363,6 +426,10 @@ export const ThreeBuildingSimulation = ({
   const dustParticlesRef = useRef(null);
   const animFrameRef = useRef(null);
   const stairwellShaftRef = useRef(null);
+  const meshLinksGroupRef = useRef(new THREE.Group());
+  const coverageTilesGroupRef = useRef(new THREE.Group());
+  const coverageTilesRef = useRef([]);
+  const solidObstructionMeshesRef = useRef([]);
   const timeRef = useRef(0);
   const targetLerpRef = useRef({ active: false, target: new THREE.Vector3(), camPos: new THREE.Vector3() });
 
@@ -463,6 +530,24 @@ export const ThreeBuildingSimulation = ({
     controls.update();
   }, []);
 
+  // Programmatic 3D rotation around the building focal target
+  const rotateBuilding = useCallback((deltaAzimuthRad, deltaPolarRad = 0) => {
+    const camera = mainCameraRef.current;
+    const controls = controlsRef.current;
+    if (!camera || !controls) return;
+    targetLerpRef.current.active = false;
+    setCameraPreset('CUSTOM');
+
+    const offset = camera.position.clone().sub(controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += deltaAzimuthRad;
+    spherical.phi = Math.max(0.15, Math.min(Math.PI / 2 - 0.04, spherical.phi + deltaPolarRad));
+    offset.setFromSpherical(spherical);
+
+    camera.position.copy(controls.target).add(offset);
+    controls.update();
+  }, []);
+
   // Smooth focus transition to a designated room or target point
   const focusRoom = useCallback((roomKey) => {
     const targets = ROOM_TARGETS_MAP[activeComplexity] || ROOM_TARGETS_MAP.MEDIUM;
@@ -551,11 +636,11 @@ export const ThreeBuildingSimulation = ({
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 580;
 
-    // 1. Scene & Atmospheric Overcast Sky
+    // 1. Scene & Clean Daylight Sky
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color('#7A99BA');
-    scene.fog = new THREE.FogExp2('#7A99BA', 0.0055);
+    scene.background = new THREE.Color('#DCE6F2');
+    scene.fog = new THREE.FogExp2('#DCE6F2', 0.0042);
 
     // 2. Main Perspective Camera
     const mainCamera = new THREE.PerspectiveCamera(46, width / height, 0.5, 450);
@@ -563,8 +648,8 @@ export const ThreeBuildingSimulation = ({
     mainCamera.position.copy(activeMeta.overviewCam);
     mainCamera.lookAt(activeMeta.overviewTarget);
 
-    // 3. FPV Camera for Drone Nose (Picture-in-Picture)
-    const fpvCamera = new THREE.PerspectiveCamera(75, 220 / 140, 0.2, 200);
+    // 3. Chase Camera for 3rd-Person Drone Perspective (Picture-in-Picture)
+    const fpvCamera = new THREE.PerspectiveCamera(68, 300 / 190, 0.15, 240);
     fpvCameraRef.current = fpvCamera;
 
     // 4. WebGL Renderer with Shadows & Antialiasing
@@ -581,23 +666,28 @@ export const ThreeBuildingSimulation = ({
     });
     container.appendChild(renderer.domElement);
 
-    // 5. Orbit Controls with Full Screen-Space Panning
+    // 5. Orbit Controls — default Left-Drag = 3D Rotate around building, Right-Drag = Pan
     const controls = new OrbitControls(mainCamera, renderer.domElement);
     controlsRef.current = controls;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
+    controls.enableRotate = true;
+    controls.rotateSpeed = 0.85;
     controls.enablePan = true;
     controls.screenSpacePanning = true;
-    controls.panSpeed = 1.4;
-    controls.minDistance = 4;
+    controls.panSpeed = 1.25;
+    controls.autoRotate = autoRotateRef.current;
+    controls.autoRotateSpeed = 1.6;
+    controls.minDistance = 6;
     controls.maxDistance = 280;
-    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minPolarAngle = 0.1;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.target.copy(activeMeta.overviewTarget);
 
     controls.mouseButtons = {
-      LEFT: THREE.MOUSE.PAN,
+      LEFT: THREE.MOUSE.ROTATE,
       MIDDLE: THREE.MOUSE.DOLLY,
-      RIGHT: THREE.MOUSE.ROTATE
+      RIGHT: THREE.MOUSE.PAN
     };
 
     controls.addEventListener('start', () => {
@@ -660,8 +750,42 @@ export const ThreeBuildingSimulation = ({
       generatorMat: new THREE.MeshStandardMaterial({ color: 0xD97706, roughness: 0.5, metalness: 0.4 })
     };
 
-    // Attach building root group
+    // Attach building root group, live 3D P2P mesh links, and 3D explored coverage tiles
     scene.add(buildingRootGroupRef.current);
+    scene.add(meshLinksGroupRef.current);
+    scene.add(coverageTilesGroupRef.current);
+
+    // Build 16x12 floor coverage tiles (shows which building zones the swarm has scanned)
+    const tileGroup = coverageTilesGroupRef.current;
+    while (tileGroup.children.length > 0) tileGroup.remove(tileGroup.children[0]);
+    coverageTilesRef.current = [];
+    const gridCols = 16;
+    const gridRows = 12;
+    const tileW = 64 / gridCols;
+    const tileD = 44 / gridRows;
+    const sharedTileGeo = new THREE.PlaneGeometry(tileW * 0.92, tileD * 0.92);
+    for (let r = 0; r < gridRows; r++) {
+      const rowTiles = [];
+      for (let c = 0; c < gridCols; c++) {
+        const tileMat = new THREE.MeshBasicMaterial({
+          color: 0x10B981,
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const tileMesh = new THREE.Mesh(sharedTileGeo, tileMat);
+        tileMesh.rotation.x = -Math.PI / 2;
+        tileMesh.position.set(
+          ((c + 0.5) / gridCols - 0.5) * 64,
+          0.12,
+          ((r + 0.5) / gridRows - 0.5) * 44
+        );
+        tileGroup.add(tileMesh);
+        rowTiles.push(tileMesh);
+      }
+      coverageTilesRef.current.push(rowTiles);
+    }
 
     // Dust particles
     const dustCount = 200;
@@ -774,7 +898,11 @@ export const ThreeBuildingSimulation = ({
           }
 
           if (droneGroup.userData.targetRot !== undefined) {
-            droneGroup.rotation.y = THREE.MathUtils.lerp(droneGroup.rotation.y, droneGroup.userData.targetRot, 0.08);
+            // Shortest angular path so drone never spins 360° across -PI/+PI
+            let yawDiff = droneGroup.userData.targetRot - droneGroup.rotation.y;
+            while (yawDiff > Math.PI) yawDiff -= 2 * Math.PI;
+            while (yawDiff < -Math.PI) yawDiff += 2 * Math.PI;
+            droneGroup.rotation.y += yawDiff * 0.10;
           }
           if (droneGroup.userData.targetBank !== undefined) {
             droneGroup.rotation.z = THREE.MathUtils.lerp(droneGroup.rotation.z, droneGroup.userData.targetBank, 0.08);
@@ -810,20 +938,117 @@ export const ThreeBuildingSimulation = ({
         }
       });
 
-      // Update FPV Camera (Tactical Chase View to see Drone Movement clearly)
-      const activeMesh = droneMeshes[activeFpvDrone];
-      if (activeMesh) {
-        const chaseDist = 3.6;
-        const chaseHeight = 1.8;
-        const offset = new THREE.Vector3(0, chaseHeight, chaseDist);
-        offset.applyEuler(activeMesh.rotation);
+      // Update 60 FPS Live 3D P2P Wireless Mesh Links between active UAVs
+      const linksGroup = meshLinksGroupRef.current;
+      const curState = simStateRef.current;
+      const edges = curState?.topology?.edges || [];
+      const curDrones = curState?.drones || [];
+      if (linksGroup) {
+        while (linksGroup.children.length > 0) {
+          const child = linksGroup.children[0];
+          linksGroup.remove(child);
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) child.material.dispose();
+        }
+        if (showCommLinksRef.current && edges.length > 0) {
+          edges.forEach((edge, eIdx) => {
+            const m1 = droneMeshes[edge.source];
+            const m2 = droneMeshes[edge.target];
+            if (!m1 || !m2 || !m1.visible || !m2.visible) return;
+            const d1 = curDrones.find((d) => d.drone_id === edge.source);
+            const d2 = curDrones.find((d) => d.drone_id === edge.target);
+            const isRelayBridge =
+              d1?.current_role === 'Communication relay' || d2?.current_role === 'Communication relay';
+            const isWeak = (edge.loss_prob || 0) > 0.25 || edge.cross_floor;
 
-        fpvCamera.position.copy(activeMesh.position).add(offset);
-        fpvCamera.lookAt(
-          activeMesh.position.x,
-          activeMesh.position.y + 0.35,
-          activeMesh.position.z
+            const startPt = m1.position.clone();
+            const endPt = m2.position.clone();
+            const dist = startPt.distanceTo(endPt);
+            if (dist < 0.2) return;
+
+            const linkColor = isRelayBridge ? 0x4F46E5 : isWeak ? 0xF59E0B : 0x10B981;
+            const beamRadius = isRelayBridge ? 0.14 : 0.08;
+            const cylGeo = new THREE.CylinderGeometry(beamRadius, beamRadius, dist, 6, 1, true);
+            const cylMat = new THREE.MeshBasicMaterial({
+              color: linkColor,
+              transparent: true,
+              opacity: isRelayBridge ? 0.8 : 0.55,
+              depthWrite: false
+            });
+            const beam = new THREE.Mesh(cylGeo, cylMat);
+            beam.position.copy(startPt).add(endPt).multiplyScalar(0.5);
+            beam.quaternion.setFromUnitVectors(
+              new THREE.Vector3(0, 1, 0),
+              endPt.clone().sub(startPt).normalize()
+            );
+            linksGroup.add(beam);
+
+            // Animated data packet pulse traveling along relay/mesh link
+            const packetT = (t * 0.9 + eIdx * 0.23) % 1.0;
+            const pktPos = startPt.clone().lerp(endPt, packetT);
+            const pktGeo = new THREE.SphereGeometry(isRelayBridge ? 0.26 : 0.18, 8, 8);
+            const pktMat = new THREE.MeshBasicMaterial({ color: linkColor });
+            const pktMesh = new THREE.Mesh(pktGeo, pktMat);
+            pktMesh.position.copy(pktPos);
+            linksGroup.add(pktMesh);
+          });
+        }
+      }
+
+      // Update Smooth Third-Person Chase Camera with Wall/Slab Occlusion Clamping
+      const currentFpvId = activeFpvDroneRef.current;
+      const activeMesh = droneMeshes[currentFpvId];
+      if (activeMesh) {
+        const yaw = activeMesh.rotation.y;
+        const fwdX = Math.cos(yaw);
+        const fwdZ = -Math.sin(yaw);
+
+        const chaseDist = 4.5;
+        const chaseHeight = 1.65;
+        const desiredCamPos = new THREE.Vector3(
+          activeMesh.position.x - fwdX * chaseDist,
+          activeMesh.position.y + chaseHeight,
+          activeMesh.position.z - fwdZ * chaseDist
         );
+
+        // Raycast from drone toward desired chase camera against ONLY solid Mesh objects (never Sprites)
+        const camDir = desiredCamPos.clone().sub(activeMesh.position);
+        const camDist = camDir.length();
+        const safeCamPos = desiredCamPos.clone();
+        const solidMeshes = solidObstructionMeshesRef.current;
+        if (camDist > 0.3 && solidMeshes && solidMeshes.length > 0) {
+          try {
+            camDir.normalize();
+            chaseRaycasterRef.current.camera = fpvCamera;
+            chaseRaycasterRef.current.set(activeMesh.position, camDir);
+            chaseRaycasterRef.current.far = camDist;
+            const hits = chaseRaycasterRef.current.intersectObjects(solidMeshes, false);
+            const solidHit = hits.find((h) => h.distance > 0.65);
+            if (solidHit) {
+              const pulledDist = Math.max(1.35, solidHit.distance * 0.78);
+              safeCamPos.copy(activeMesh.position).addScaledVector(camDir, pulledDist);
+              safeCamPos.y = Math.max(safeCamPos.y, activeMesh.position.y + 0.85);
+            }
+          } catch (rayErr) {
+            // Fall back safely to unclamped chase position
+          }
+        }
+
+        const desiredLookAt = new THREE.Vector3(
+          activeMesh.position.x + fwdX * 9.5,
+          activeMesh.position.y - 0.35,
+          activeMesh.position.z + fwdZ * 9.5
+        );
+
+        if (!chaseInitializedRef.current) {
+          fpvCamera.position.copy(safeCamPos);
+          chaseLookAtRef.current.copy(desiredLookAt);
+          chaseInitializedRef.current = true;
+        } else {
+          fpvCamera.position.lerp(safeCamPos, 0.16);
+          chaseLookAtRef.current.lerp(desiredLookAt, 0.18);
+        }
+        fpvCamera.lookAt(chaseLookAtRef.current);
       }
 
       const curW = container.clientWidth || width;
@@ -837,36 +1062,58 @@ export const ThreeBuildingSimulation = ({
         renderer.clear();
         renderer.render(scene, mainCamera);
 
-        // PASS 2: FPV PiP
-        if (showFpvPip && activeMesh && fpvCamera) {
-          const pipW = Math.round(isFpvExpanded ? Math.min(curW * 0.55, 420) : Math.min(curW * 0.32, 230));
-          const pipH = Math.round(pipW * (140 / 220));
-          const pipX = curW - pipW - 14;
-          const pipY = 14;
+        // PASS 2: Resizable Chase Camera PiP (reads live DOM box dimensions for exact alignment)
+        const shouldShowFpv = showFpvPipRef.current;
+        if (shouldShowFpv && activeMesh && fpvCamera) {
+          const preset = CHASE_CAM_PRESETS[chaseSizeRef.current] || CHASE_CAM_PRESETS.M;
+          const domEl = chaseFrameRef.current;
+          const frameW = domEl?.clientWidth || Math.min(preset.w, Math.round(curW * 0.56));
+          const frameH = domEl?.clientHeight || Math.min(preset.h, Math.round(curH * 0.56));
+          const pipW = frameW - 2;
+          const pipH = frameH - 46; // fits cleanly between 26px top header & 20px bottom bar
+          const pipX = curW - frameW - 11;
+          const pipY = 32;
 
           if (pipW > 20 && pipH > 20 && pipX >= 0) {
+            const ud = activeMesh.userData || {};
+            const hiddenOverlays = [
+              ud.beamMesh,
+              ud.halo,
+              ud.pulseRing,
+              ud.diamond,
+              ud.scanCone,
+              ud.groundPing,
+              ud.badgeSprite
+            ].filter(Boolean);
+            const prevVis = hiddenOverlays.map((o) => o.visible);
+            const prevMeshLinksVis = linksGroup ? linksGroup.visible : true;
+            const prevDroneVis = activeMesh.visible;
+
             try {
+              // Temporarily hide large halo/beam overlays on chased drone & ensure chased drone itself is visible
+              activeMesh.visible = true;
+              hiddenOverlays.forEach((o) => {
+                o.visible = false;
+              });
+              if (linksGroup) linksGroup.visible = true;
+
               renderer.setScissorTest(true);
               renderer.setScissor(pipX, pipY, pipW, pipH);
               renderer.setViewport(pipX, pipY, pipW, pipH);
 
-              // Set bright white background for FPV PiP so drone movement is crystal clear
-              const prevBg = scene.background;
-              const prevFog = scene.fog;
-              scene.background = new THREE.Color(0xffffff);
-              scene.fog = null;
-
               fpvCamera.aspect = pipW / pipH;
+              fpvCamera.fov = 72;
               fpvCamera.updateProjectionMatrix();
               renderer.clearDepth();
               renderer.render(scene, fpvCamera);
-
-              // Restore scene background and fog for main pass
-              scene.background = prevBg;
-              scene.fog = prevFog;
             } catch (fpvErr) {
               console.warn('PiP render warning:', fpvErr);
             } finally {
+              activeMesh.visible = prevDroneVis;
+              hiddenOverlays.forEach((o, i) => {
+                o.visible = prevVis[i];
+              });
+              if (linksGroup) linksGroup.visible = prevMeshLinksVis;
               renderer.setScissorTest(false);
             }
           }
@@ -919,17 +1166,29 @@ export const ThreeBuildingSimulation = ({
     }
     floorGroupsRef.current = {};
 
-    // Reconstruct architecture based on selected building complexity
+    // Reconstruct architecture & real-life neighborhood surroundings based on complexity
     if (activeComplexity === 'LOW') {
+      buildRealLifeSiteSurroundings(root, mats, 76, 52);
       build2FloorHouse(root, mats, floorGroupsRef);
     } else if (activeComplexity === 'HIGH') {
+      buildRealLifeSiteSurroundings(root, mats, 84, 58);
       build5FloorComplex(root, mats, floorGroupsRef);
     } else {
+      buildRealLifeSiteSurroundings(root, mats, 76, 52);
       build3FloorClinic(root, mats, floorGroupsRef);
     }
 
     // Build Central Vertical Stairwell RF Waveguide Shaft (Line-of-Sight propagation anchor)
     buildStairwellWaveguide(root, activeMeta.numFloors, stairwellShaftRef);
+
+    // Cache ONLY opaque THREE.Mesh objects for Chase Camera wall-occlusion raycasting (excludes Sprites)
+    const solidMeshes = [];
+    root.traverse((obj) => {
+      if (obj.isMesh && !obj.isSprite && (!obj.material?.transparent || obj.material?.opacity > 0.45)) {
+        solidMeshes.push(obj);
+      }
+    });
+    solidObstructionMeshesRef.current = solidMeshes;
 
     // Reset floor view to ALL
     setFloorView('ALL');
@@ -1126,11 +1385,11 @@ export const ThreeBuildingSimulation = ({
       const droneId = drone.drone_id;
       const colorHex = DRONE_COLORS[idx % DRONE_COLORS.length];
       const floorLevel = Math.max(1, Math.min(5, drone.floor || 1));
-      const baseAlt = getFloorBaseY(floorLevel) + 5.5;
+      const baseAlt = getFloorBaseY(floorLevel) + 6.4;
 
-      const worldX = ((drone.x - 400) / 400) * 33;
-      const worldZ = ((drone.y - 300) / 300) * 23;
-      const worldY = baseAlt + (drone.z ? (drone.z / 36) * 2.0 : 0);
+      const worldX = ((drone.x - 400) / 400) * 24;
+      const worldZ = ((drone.y - 300) / 300) * 16;
+      const worldY = baseAlt + (drone.z ? (drone.z / 36) * 1.4 : 0);
 
       if (!droneMeshes[droneId]) {
         const droneGroup = createQuadcopterMesh(colorHex, idx, droneId, drone.current_role, floorLevel, drone.battery || 98);
@@ -1203,10 +1462,10 @@ export const ThreeBuildingSimulation = ({
       const traj = drone.trajectory || [];
       if (showTrajectories && traj.length > 1) {
         const points = traj.map((pt) => {
-          const px = ((pt.x - 400) / 400) * 33;
-          const pz = ((pt.y - 300) / 300) * 23;
+          const px = ((pt.x - 400) / 400) * 24;
+          const pz = ((pt.y - 300) / 300) * 16;
           const ptFloor = Math.max(1, Math.min(5, pt.floor || (pt.z && pt.z >= 10.0 ? 2 : 1)));
-          const pFloorY = getFloorBaseY(ptFloor) + 4.2;
+          const pFloorY = getFloorBaseY(ptFloor) + 6.1;
           return new THREE.Vector3(px, pFloorY, pz);
         });
 
@@ -1234,15 +1493,67 @@ export const ThreeBuildingSimulation = ({
         }
       }
     });
-  }, [simState, showTrajectories, activeComplexity]);
+
+    // Update 3D explored floor coverage heatmap tiles (shows where swarm has scanned)
+    const covGroup = coverageTilesGroupRef.current;
+    const covTiles = coverageTilesRef.current;
+    const pherGrid = simState?.pheromone_grid;
+    if (covGroup) {
+      covGroup.visible = Boolean(showCoverage);
+      const selectedFlNum = floorView !== 'ALL' ? parseInt(floorView, 10) : 1;
+      covGroup.position.y = getFloorBaseY(selectedFlNum);
+      if (pherGrid && covTiles.length > 0) {
+        for (let r = 0; r < covTiles.length; r++) {
+          for (let c = 0; c < covTiles[r].length; c++) {
+            const tile = covTiles[r][c];
+            const cell = pherGrid[r]?.[c];
+            if (!tile || !tile.material) continue;
+            const explored = cell?.explored || 0;
+            if (explored > 0.06) {
+              tile.material.color.setHex(cell?.victim_cue > 0.2 ? 0xF59E0B : 0x10B981);
+              tile.material.opacity = Math.min(0.42, explored * 0.40);
+            } else {
+              tile.material.opacity = 0.0;
+            }
+          }
+        }
+      }
+    }
+  }, [simState, showTrajectories, showCoverage, floorView, activeComplexity]);
 
   const activeDroneObj = (simState?.drones || DEFAULT_INITIAL_DRONES).find((d) => d.drone_id === activeFpvDrone);
   const activeRole = activeDroneObj?.current_role || 'Search and exploration';
   const isRelay = activeRole.toLowerCase().includes('relay');
 
-  const recentRoleChangeEvent = (simState?.recent_events || []).find(
-    (e) => e.eventType === 'ROLE_CHANGED' || e.eventType === 'TASK_REASSIGNED'
-  );
+  // Show a calm, plain-English role-adaptation notice ONCE per unique event (stays 6s so observers can read it)
+  useEffect(() => {
+    if ((simState?.sim_time ?? 0) === 0 && (simState?.step ?? 0) === 0) {
+      lastRoleEventKeyRef.current = null;
+      setRoleToast(null);
+      return;
+    }
+    const eventsSource = Array.isArray(simState?.step_events)
+      ? simState.step_events
+      : simState?.recent_events || [];
+    const latestRoleEvent = eventsSource.find(
+      (e) => e.eventType === 'ROLE_CHANGED' && e.droneId
+    );
+    if (!latestRoleEvent) return;
+
+    const eventKey = `${latestRoleEvent.timestamp ?? ''}-${latestRoleEvent.droneId ?? ''}-${latestRoleEvent.newRole ?? ''}`;
+    if (lastRoleEventKeyRef.current === eventKey) return;
+
+    lastRoleEventKeyRef.current = eventKey;
+    setRoleToast(latestRoleEvent);
+    const timer = setTimeout(() => {
+      setRoleToast((cur) => {
+        if (!cur) return null;
+        const curKey = `${cur.timestamp ?? ''}-${cur.droneId ?? ''}-${cur.newRole ?? ''}`;
+        return curKey === eventKey ? null : cur;
+      });
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [simState?.step_events, simState?.recent_events, simState?.sim_time, simState?.step]);
 
   const totalVictimsCount =
     simState?.total_victims ||
@@ -1255,69 +1566,53 @@ export const ThreeBuildingSimulation = ({
   const deliveredPayloadsCount = rawVictims.filter((v) => v.payload_status === 'DELIVERED').length;
 
   return (
-    <div className="relative border border-cyan-500/40 rounded-2xl overflow-hidden bg-[#0A101D] shadow-[0_0_35px_rgba(6,182,212,0.2)] flex flex-col">
-      {/* Top 3D Arena Command Header & Dynamic HUD Dropdowns */}
-      <div ref={toolbarRef} className="w-full bg-[#080E1C]/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between text-[11px] font-mono select-none gap-2 z-10">
-        <div className="flex items-center space-x-3">
+    <div className="relative border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm flex flex-col">
+      {/* Slim Light Viewport Toolbar (tabular-nums & fixed widths prevent jitter) */}
+      <div ref={toolbarRef} className="w-full bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between text-xs select-none gap-2 z-10 tabular-nums">
+        <div className="flex items-center space-x-3 shrink-0">
           <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="font-bold text-white tracking-wider flex items-center">
-              {activeComplexity === 'HIGH' ? (
-                <Building className="w-3.5 h-3.5 mr-1 text-purple-400" />
-              ) : activeComplexity === 'MEDIUM' ? (
-                <Activity className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-              ) : (
-                <Home className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-              )}
+            {activeComplexity === 'HIGH' ? (
+              <Building className="w-4 h-4 text-blue-600 shrink-0" />
+            ) : activeComplexity === 'MEDIUM' ? (
+              <Activity className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <Home className="w-4 h-4 text-blue-600 shrink-0" />
+            )}
+            <span className="font-semibold text-slate-800">
               {activeMeta.title}
             </span>
           </div>
 
-          <div className="bg-slate-950/85 backdrop-blur-md border border-slate-800 px-3 py-1 rounded-xl text-[10px] font-mono text-slate-200 flex flex-wrap items-center space-x-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-bold text-white">
-              VICTIMS: {detectedVictimsCount} / {totalVictimsCount}
+          <div className="hidden sm:flex items-center space-x-2.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] text-slate-600 shrink-0">
+            <span className="font-medium text-slate-800 w-32 font-mono">
+              Victims: {detectedVictimsCount}/{totalVictimsCount} ({rescuePercent}%)
             </span>
-            <span className="text-slate-500">|</span>
-            <span className="text-emerald-400 font-bold">
-              {rescuePercent}% LOCATED
-            </span>
-            {deliveredPayloadsCount > 0 && (
-              <>
-                <span className="text-slate-500">|</span>
-                <span className="text-amber-400 font-bold flex items-center space-x-1">
-                  <span>📦</span>
-                  <span>{deliveredPayloadsCount} BEACONS DROPPED</span>
-                </span>
-              </>
-            )}
-            <span className="text-slate-500">|</span>
-            <span className="text-cyan-400 font-bold flex items-center space-x-1" title="Central Stairwell Line-of-Sight RF Waveguide Active">
-              <span>📶</span>
-              <span>STAIRWELL LOS ACTIVE</span>
+            <span className="text-slate-300">|</span>
+            <span className="text-amber-700 font-medium w-20 font-mono">
+              Beacons: {deliveredPayloadsCount}
             </span>
           </div>
         </div>
 
-        {/* HUD Controls Group: Storeys, Zoom Room, FPV, Task Matrix */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* STOREYS HUD Dropdown */}
+        {/* Viewport Controls: Storeys, Camera Focus, FPV, HUD */}
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {/* STOREYS Dropdown */}
           <div className="relative">
             <button
               onClick={() => setOpenDropdown(openDropdown === 'STOREYS' ? null : 'STOREYS')}
-              className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center space-x-1.5 transition cursor-pointer ${
                 openDropdown === 'STOREYS' || floorView !== 'ALL'
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
               title="Filter building storeys / floors"
             >
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>STOREYS: {activeStoreys.find((s) => s.id === floorView)?.label || 'All Floors'}</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'STOREYS' ? 'rotate-180 text-cyan-400' : 'text-slate-500'}`} />
+              <Layers className="w-3.5 h-3.5 text-blue-600" />
+              <span>{activeStoreys.find((s) => s.id === floorView)?.label || 'All Floors'}</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'STOREYS' ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
             </button>
             {openDropdown === 'STOREYS' && (
-              <div className="absolute top-full mt-1.5 left-0 min-w-[160px] bg-slate-950/95 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-1.5 shadow-2xl z-30 space-y-1">
+              <div className="absolute top-full mt-1 left-0 min-w-[160px] bg-white border border-slate-200 rounded-xl p-1 shadow-lg z-30 space-y-0.5">
                 {activeStoreys.map((s) => {
                   const isSelected = floorView === s.id;
                   return (
@@ -1327,8 +1622,8 @@ export const ThreeBuildingSimulation = ({
                         setFloorView(s.id);
                         setOpenDropdown(null);
                       }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-2 transition cursor-pointer ${
-                        isSelected ? 'bg-cyan-500 text-slate-950 font-extrabold' : 'text-slate-300 hover:bg-slate-850 hover:text-white'
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition cursor-pointer ${
+                        isSelected ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       <span>{s.icon}</span>
@@ -1340,23 +1635,23 @@ export const ThreeBuildingSimulation = ({
             )}
           </div>
 
-          {/* ZOOM ROOM HUD Dropdown */}
+          {/* ZOOM ROOM Dropdown */}
           <div className="relative">
             <button
               onClick={() => setOpenDropdown(openDropdown === 'ROOMS' ? null : 'ROOMS')}
-              className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center space-x-1.5 transition cursor-pointer ${
                 openDropdown === 'ROOMS' || cameraPreset !== 'OVERVIEW'
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
-              title="Focus and zoom camera directly to room"
+              title="Focus camera on room"
             >
-              <Home className="w-3.5 h-3.5 text-cyan-400" />
-              <span>ZOOM ROOM: {activeRoomTargets[cameraPreset]?.name || 'Overview'}</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'ROOMS' ? 'rotate-180 text-cyan-400' : 'text-slate-500'}`} />
+              <Home className="w-3.5 h-3.5 text-blue-600" />
+              <span>{activeRoomTargets[cameraPreset]?.name || 'Overview'}</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'ROOMS' ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
             </button>
             {openDropdown === 'ROOMS' && (
-              <div className="absolute top-full mt-1.5 left-0 min-w-[175px] bg-slate-950/95 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-1.5 shadow-2xl z-30 space-y-1">
+              <div className="absolute top-full mt-1 left-0 min-w-[175px] bg-white border border-slate-200 rounded-xl p-1 shadow-lg z-30 space-y-0.5">
                 {Object.keys(activeRoomTargets).map((key) => {
                   const rm = activeRoomTargets[key];
                   const isSelected = cameraPreset === key;
@@ -1367,11 +1662,11 @@ export const ThreeBuildingSimulation = ({
                         focusRoom(key);
                         setOpenDropdown(null);
                       }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-2 transition cursor-pointer ${
-                        isSelected ? 'bg-cyan-500 text-slate-950 font-extrabold' : 'text-slate-300 hover:bg-slate-850 hover:text-white'
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition cursor-pointer ${
+                        isSelected ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      <span className="text-sm">{rm.icon}</span>
+                      <span>{rm.icon}</span>
                       <span>{rm.name}</span>
                     </button>
                   );
@@ -1380,23 +1675,23 @@ export const ThreeBuildingSimulation = ({
             )}
           </div>
 
-          {/* FPV HUD Dropdown */}
+          {/* FPV Dropdown */}
           <div className="relative">
             <button
               onClick={() => setOpenDropdown(openDropdown === 'FPV' ? null : 'FPV')}
-              className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
+              className={`w-32 justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center space-x-1 transition cursor-pointer ${
                 openDropdown === 'FPV'
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
-              title="Switch active onboard FPV camera drone"
+              title="Switch active chase camera drone"
             >
-              <Video className="w-3.5 h-3.5 text-cyan-400" />
-              <span>FPV: {activeFpvDrone}</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === 'FPV' ? 'rotate-180 text-cyan-400' : 'text-slate-500'}`} />
+              <Video className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span className="truncate">{activeFpvDrone}</span>
+              <ChevronDown className={`w-3 h-3 shrink-0 transition-transform ${openDropdown === 'FPV' ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
             </button>
             {openDropdown === 'FPV' && (
-              <div className="absolute top-full mt-1.5 right-0 min-w-[150px] bg-slate-950/95 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-1.5 shadow-2xl z-30 space-y-1">
+              <div className="absolute top-full mt-1 right-0 min-w-[180px] bg-white border border-slate-200 rounded-xl p-1 shadow-lg z-30 space-y-0.5">
                 {(simState?.drones || DEFAULT_INITIAL_DRONES).map((d, idx) => {
                   const isSelected = activeFpvDrone === d.drone_id;
                   const color = DRONE_COLORS[idx % DRONE_COLORS.length];
@@ -1408,15 +1703,15 @@ export const ThreeBuildingSimulation = ({
                         if (onSelectDrone) onSelectDrone(d.drone_id);
                         setOpenDropdown(null);
                       }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center justify-between transition cursor-pointer ${
-                        isSelected ? 'bg-cyan-500 text-slate-950 font-extrabold' : 'text-slate-300 hover:bg-slate-850 hover:text-white'
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between transition cursor-pointer ${
+                        isSelected ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       <span className="flex items-center space-x-1.5">
                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
                         <span>{d.drone_id}</span>
                       </span>
-                      <span className="text-[9px] opacity-75">{d.current_role || 'Search'}</span>
+                      <span className="text-[10px] opacity-75 truncate max-w-[75px]">{d.current_role || 'Search'}</span>
                     </button>
                   );
                 })}
@@ -1424,16 +1719,16 @@ export const ThreeBuildingSimulation = ({
             )}
           </div>
 
-          {/* TASK MATRIX HUD Toggle */}
+          {/* Optional Floating Roster Toggle */}
           <button
             onClick={() => setShowTaskMatrix(!showTaskMatrix)}
-            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
-              showTaskMatrix ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center space-x-1.5 transition cursor-pointer ${
+              showTaskMatrix ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title="Toggle Tactical UAV Role & Search Task Matrix HUD"
+            title="Toggle floating UAV roster overlay"
           >
-            <Activity className="w-3.5 h-3.5 text-cyan-400" />
-            <span>{showTaskMatrix ? 'Hide HUD' : 'Show HUD'}</span>
+            <Activity className="w-3.5 h-3.5 text-blue-600" />
+            <span>Overlay</span>
           </button>
         </div>
       </div>
@@ -1442,74 +1737,156 @@ export const ThreeBuildingSimulation = ({
       <div
         ref={mountRef}
         onDoubleClick={handleCanvasDoubleClick}
-        style={{ width: '100%', height: '580px' }}
+        style={{ width: '100%', height: '560px' }}
         className={`relative block ${
-          dragMode === 'PAN' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
+          dragMode === 'PAN' ? 'cursor-grab active:cursor-grabbing' : 'cursor-move'
         }`}
       >
-        {/* On-Screen FPV Inset Video Frame Badge (Picture-in-Picture) */}
+        {/* 3D BUILDING ROTATION & CAMERA CONTROLS (Bottom-Left) */}
+        <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-xs border border-slate-200 rounded-xl p-1 shadow-md flex items-center space-x-1 z-20 text-[11px] font-medium text-slate-700">
+          <button
+            onClick={() => setDragMode(dragMode === 'ORBIT' ? 'PAN' : 'ORBIT')}
+            className={`px-2 py-1 rounded-lg flex items-center space-x-1 transition cursor-pointer ${
+              dragMode === 'ORBIT' ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-100 text-slate-600'
+            }`}
+            title="Toggle Left-Drag between 3D Rotate and Pan"
+          >
+            {dragMode === 'ORBIT' ? <Compass className="w-3.5 h-3.5 text-blue-600" /> : <Move className="w-3.5 h-3.5 text-slate-600" />}
+            <span>{dragMode === 'ORBIT' ? '3D Rotate' : 'Pan Mode'}</span>
+          </button>
+
+          <span className="h-4 w-px bg-slate-200" />
+
+          <button
+            onClick={() => rotateBuilding(-Math.PI / 4)}
+            className="px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-700 transition cursor-pointer flex items-center space-x-1"
+            title="Rotate building 45° counter-clockwise"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>45°</span>
+          </button>
+
+          <button
+            onClick={() => rotateBuilding(Math.PI / 4)}
+            className="px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-700 transition cursor-pointer flex items-center space-x-1"
+            title="Rotate building 45° clockwise"
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+            <span>45°</span>
+          </button>
+
+          <button
+            onClick={() => setAutoRotate(!autoRotate)}
+            className={`px-2 py-1 rounded-lg transition cursor-pointer ${
+              autoRotate ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 text-slate-700'
+            }`}
+            title="Toggle smooth 360° building auto-rotation"
+          >
+            360° Auto
+          </button>
+
+          <button
+            onClick={() => {
+              setAutoRotate(false);
+              focusRoom('OVERVIEW');
+            }}
+            className="px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-600 transition cursor-pointer"
+            title="Reset 3D camera to Overview"
+          >
+            Reset
+          </button>
+        </div>
+
+        {/* On-Screen Chase Camera Inset Video Frame (Matched pixel-exact to WebGL scissor box, resizable S/M/L/XL) */}
         {showFpvPip && (
           <div
-            className={`absolute bottom-3 right-3 rounded-xl border-2 border-white shadow-[0_0_25px_rgba(255,255,255,0.45)] overflow-hidden pointer-events-auto transition-all duration-200 z-20 ${
-              isFpvExpanded ? 'w-[360px] h-[230px]' : 'w-[230px] h-[146px]'
-            }`}
-            style={{ backgroundColor: 'transparent' }}
+            ref={chaseFrameRef}
+            className="absolute bottom-3 right-3 rounded-xl border border-slate-300 shadow-lg overflow-hidden pointer-events-auto flex flex-col justify-between z-20"
+            style={{
+              width: `${(CHASE_CAM_PRESETS[chaseSize] || CHASE_CAM_PRESETS.M).w}px`,
+              maxWidth: '56%',
+              height: `${(CHASE_CAM_PRESETS[chaseSize] || CHASE_CAM_PRESETS.M).h}px`,
+              maxHeight: '56%',
+              backgroundColor: 'transparent'
+            }}
           >
-            {/* White-Themed Header Bar */}
-            <div className="bg-white/95 border-b border-slate-200 px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono text-slate-900 shadow-sm">
-              <span className="flex items-center space-x-1.5 font-bold">
-                <Video className="w-3.5 h-3.5 text-red-600 animate-pulse" />
-                <span className="font-extrabold tracking-wide text-slate-900">{activeFpvDrone} ONBOARD FPV</span>
+            <div className="h-[26px] bg-white/95 border-b border-slate-200 px-2 flex items-center justify-between text-[10px] text-slate-800 shrink-0 gap-1">
+              <span className="flex items-center space-x-1 font-semibold truncate">
+                <Video className="w-3 h-3 text-blue-600 shrink-0" />
+                <span className="truncate">{activeFpvDrone}</span>
               </span>
-              <button
-                onClick={() => setIsFpvExpanded(!isFpvExpanded)}
-                className="text-slate-600 hover:text-slate-950 transition p-0.5 cursor-pointer"
-                title="Expand FPV View"
-              >
-                <Maximize2 className="w-3 h-3" />
-              </button>
-            </div>
-
-            {/* High-Contrast Crosshair */}
-            <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-              <div className="w-7 h-7 border border-cyan-600/70 rounded-full flex items-center justify-center">
-                <div className="w-1.5 h-1.5 bg-cyan-600 rounded-full" />
+              <div className="flex items-center space-x-0.5 bg-slate-100 rounded p-0.5 shrink-0" title="Resize Chase Camera">
+                {Object.keys(CHASE_CAM_PRESETS).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => setChaseSize(sz)}
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-semibold transition cursor-pointer ${
+                      chaseSize === sz
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* White-Themed High-Contrast Telemetry Bar */}
-            <div className="absolute bottom-1 left-2 right-2 flex items-center justify-between text-[9px] font-mono text-slate-900 font-bold drop-shadow-sm pointer-events-none bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded border border-slate-200">
-              <span className="text-slate-700">CHASE CAM • 30 FPS</span>
-              <span className={isRelay ? 'text-purple-700 font-extrabold' : 'text-emerald-700 font-extrabold'}>
-                {isRelay ? '⚡ RELAY (0.10%/s)' : 'SEARCH (0.35%/s)'}
+            <div className="flex-1 relative pointer-events-none flex items-center justify-center">
+              <div className="w-5 h-5 border border-blue-600/45 rounded-full flex items-center justify-center">
+                <div className="w-1 h-1 bg-blue-600/70 rounded-full" />
+              </div>
+            </div>
+
+            <div className="h-[20px] flex items-center justify-between text-[9px] text-slate-700 font-medium pointer-events-none bg-white/95 border-t border-slate-200 px-2.5 shrink-0">
+              <span>CHASE VIEW ({chaseSize})</span>
+              <span className={isRelay ? 'text-indigo-700 font-semibold' : 'text-emerald-700 font-semibold'}>
+                {activeRole.includes('Thermal') || activeRole.includes('Victim')
+                  ? 'Thermal Search'
+                  : activeRole.includes('Mapping')
+                  ? 'LiDAR Mapping'
+                  : isRelay
+                  ? 'Mesh Relay (0.04%/step)'
+                  : 'Search (0.12%/step)'}
               </span>
             </div>
           </div>
         )}
 
-        {/* TOP CENTER: ROLE ADAPTATION BANNER */}
-        {recentRoleChangeEvent && (
-          <div className="absolute top-3 left-1/2 transform -translate-x-1/2 bg-purple-950/90 border border-purple-500/60 text-purple-200 px-4 py-1.5 rounded-xl text-xs font-mono backdrop-blur-md shadow-[0_0_20px_rgba(168,85,247,0.4)] flex items-center space-x-2 z-20 pointer-events-none animate-bounce">
-            <Zap className="w-4 h-4 text-purple-400 animate-pulse" />
-            <span className="font-bold text-white">AUTONOMOUS ADAPTATION:</span>
-            <span>
-              {recentRoleChangeEvent.droneId} role changed from{' '}
-              <span className="text-amber-400 font-bold">{recentRoleChangeEvent.previousRole || 'SEARCH'}</span> ➔{' '}
-              <span className="text-purple-400 font-bold">{recentRoleChangeEvent.newRole || 'COMM RELAY'}</span>{' '}
-              (Drain: 0.10%/s)
-            </span>
+        {/* NON-REPEATING, CALM, PLAIN-ENGLISH ROLE ADAPTATION NOTICE */}
+        {roleToast && (
+          <div className="absolute top-3 left-1/2 transform -translate-x-1/2 max-w-[90%] bg-white/95 border border-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs shadow-md flex items-start space-x-2.5 z-20">
+            <Zap className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <div className="leading-snug">
+              <div>
+                <strong className="text-slate-900">{roleToast.droneId}</strong> switched role:{' '}
+                <span className="text-slate-500">{roleToast.previousRole || 'Search'}</span> →{' '}
+                <span className="text-blue-700 font-semibold">{roleToast.newRole || 'Comm Relay'}</span>
+              </div>
+              <div className="text-[11px] text-slate-500 mt-0.5">
+                {roleToast.reason || 'Healthy neighbors keep sweeping unfinished rooms while mesh coverage stays connected.'}
+              </div>
+            </div>
+            <button
+              onClick={() => setRoleToast(null)}
+              className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer shrink-0"
+              title="Dismiss"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 
-        {/* TOP-RIGHT: UAV TACTICAL ROSTER & ROLE SWITCH MATRIX HUD */}
+        {/* OPTIONAL FLOATING ROSTER OVERLAY (hidden by default to prevent clutter) */}
         {showTaskMatrix && (
-          <div className="absolute top-3 right-3 w-80 bg-slate-950/90 backdrop-blur-md border border-cyan-500/30 rounded-xl p-2.5 text-[10px] font-mono shadow-2xl z-20 pointer-events-auto">
-            <div className="flex items-center justify-between pb-1.5 border-b border-slate-800 text-cyan-400 font-bold">
+          <div className="absolute top-3 right-3 w-72 bg-white/95 backdrop-blur-sm border border-slate-200 rounded-xl p-3 text-xs shadow-lg z-20 pointer-events-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-slate-800 font-semibold">
               <span className="flex items-center">
-                <Activity className="w-3.5 h-3.5 mr-1" />
-                UAV ROLE & SEARCH TASK MATRIX
+                <Activity className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
+                Active Fleet Roster
               </span>
-              <span className="text-[9px] text-slate-400">{(simState?.drones || DEFAULT_INITIAL_DRONES).length} ACTIVE</span>
+              <span className="text-[11px] text-slate-500">{(simState?.drones || DEFAULT_INITIAL_DRONES).length} UAVs</span>
             </div>
 
             <div className="mt-2 space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -1539,58 +1916,59 @@ export const ThreeBuildingSimulation = ({
                       };
                       setCameraPreset('CUSTOM');
                     }}
-                    className={`p-1.5 rounded-lg border transition cursor-pointer flex flex-col space-y-1 ${
+                    className={`p-2 rounded-lg border transition cursor-pointer flex flex-col space-y-1 ${
                       d.drone_id === selectedDroneId
-                        ? 'bg-cyan-950/50 border-cyan-500/70'
-                        : isSwitchedRole
-                        ? 'bg-purple-950/30 border-purple-500/40'
-                        : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
+                        ? 'bg-blue-50 border-blue-300'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                     }`}
                     title="Click to zoom directly to this UAV"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-1.5">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-                        <span className="font-bold text-white">{d.drone_id}</span>
-                        <span className="text-[9px] text-slate-400">F{floorLevel}</span>
+                        <span className="font-semibold text-slate-800">{d.drone_id}</span>
+                        <span className="text-[10px] text-slate-500">F{floorLevel}</span>
                       </div>
 
                       <span
-                        className={`px-1.5 py-0.2 rounded font-bold text-[9px] ${
+                        className={`px-1.5 py-0.5 rounded font-medium text-[10px] ${
                           isRelayRole
-                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                            : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                            : 'bg-blue-50 text-blue-700 border border-blue-200'
                         }`}
                       >
-                        {isRelayRole ? '⚡ RELAY (0.10%/s)' : '🔍 SEARCH (0.35%/s)'}
+                        {isRelayRole ? 'Relay' : 'Search'}
                       </span>
                     </div>
 
-                    <div className="text-[9px] text-slate-300 flex items-center justify-between">
-                      <span className="truncate max-w-[170px]">
+                    <div className="text-[11px] text-slate-600 flex items-center justify-between">
+                      <span className="truncate max-w-[165px]">
                         {isRelayRole
-                          ? '⚡ Eco Loiter (Mesh Anchor)'
-                          : `🔍 ${assignedTask?.title || 'Sector Autonomous Patrol'}`}
+                          ? 'Eco Loiter (Mesh Anchor)'
+                          : assignedTask?.title || 'Autonomous Patrol'}
                       </span>
                       <span
-                        className={`font-bold ${
+                        className={`font-semibold ${
                           (d.battery || 100) < 30
-                            ? 'text-red-400'
+                            ? 'text-red-600'
                             : (d.battery || 100) < 60
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
+                            ? 'text-amber-600'
+                            : 'text-emerald-700'
                         }`}
                       >
-                        🔋 {Math.round(d.battery || 100)}%
+                        {Math.round(d.battery || 100)}%
                       </span>
                     </div>
 
-                    {isSwitchedRole && (
-                      <div className="text-[8.5px] bg-purple-950/80 border border-purple-500/40 text-purple-300 px-1 py-0.5 rounded flex items-center space-x-1">
-                        <Zap className="w-2.5 h-2.5 text-purple-400" />
-                        <span>ROLE ADAPTED: Battery preserved (-0.10%/s)</span>
-                      </div>
-                    )}
+                    {(() => {
+                      const degText = formatDegradedSummary(d);
+                      if (!degText && !isSwitchedRole) return null;
+                      return (
+                        <div className={`text-[10px] px-1.5 py-0.5 rounded ${degText ? 'text-amber-700 bg-amber-50' : 'text-indigo-700 bg-indigo-50'}`}>
+                          {degText ? `Degraded: ${degText}` : 'Role adapted (0.04%/step)'}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -1599,37 +1977,196 @@ export const ThreeBuildingSimulation = ({
         )}
       </div>
 
-      {/* Bottom Status & Color Trajectory Legend */}
-      <div className="w-full bg-[#080E1C]/95 border-t border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between text-[10px] font-mono text-slate-400 select-none gap-2">
-        <div className="flex items-center space-x-4">
-          <span className="flex items-center space-x-1.5 text-emerald-400 font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>Casualty Detected (Green)</span>
+      {/* Bottom Status & Legend */}
+      <div className="w-full bg-slate-50 border-t border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600 select-none gap-2">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex items-center space-x-1.5 font-medium text-emerald-700">
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/35 border border-emerald-600" />
+            <span>Scanned Floor Area</span>
           </span>
-          <span className="flex items-center space-x-1.5 text-red-400 font-bold">
-            <span className="w-2 h-2 rounded-full bg-red-400" />
-            <span>Unidentified Casualty (Red)</span>
+          <span className="flex items-center space-x-1.5 font-medium text-emerald-700">
+            <span className="w-3 h-0.5 bg-emerald-500 rounded" />
+            <span>Mesh Link</span>
           </span>
-          <span className="flex items-center space-x-1.5">
-            <span className="w-2.5 h-1 bg-red-500 rounded" />
-            <span className="text-slate-300">UAV-Alpha</span>
+          <span className="flex items-center space-x-1.5 font-medium text-indigo-700">
+            <span className="w-3 h-0.5 bg-indigo-600 rounded" />
+            <span>Relay Bridge</span>
           </span>
-          <span className="flex items-center space-x-1.5">
-            <span className="w-2.5 h-1 bg-emerald-500 rounded" />
-            <span className="text-slate-300">UAV-Beta</span>
+          <span className="flex items-center space-x-1.5 font-medium text-emerald-700">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Survivor Found</span>
           </span>
-          <span className="flex items-center space-x-1.5">
-            <span className="w-2.5 h-1 bg-blue-500 rounded" />
-            <span className="text-slate-300">UAV-Gamma</span>
+          <span className="flex items-center space-x-1.5 font-medium text-red-700">
+            <span className="w-2 h-2 rounded-full bg-red-500" />
+            <span>Unlocated Survivor</span>
           </span>
         </div>
-        <div className="flex items-center space-x-3 text-cyan-400 font-bold">
-          <span>Controls: Left Drag to Pan • Wheel to Zoom • Double-Click to Focus</span>
+        <div className="text-slate-500">
+          Left-Drag: 3D Rotate • Right-Drag: Pan • Scroll: Zoom • Chase Cam: S/M/L/XL
         </div>
       </div>
     </div>
   );
 };
+
+// =============================================================================
+// REAL-LIFE SURROUNDINGS, GLAZED WINDOWS & ARCHITECTURAL FACADE HELPERS
+// =============================================================================
+
+function buildRealLifeSiteSurroundings(rootGroup, mats, bWidth, bLength) {
+  const siteGroup = new THREE.Group();
+
+  // Landscaped Ground Lawn
+  const lawnMat = new THREE.MeshStandardMaterial({ color: 0x7A9A71, roughness: 0.95 });
+  const lawnMesh = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), lawnMat);
+  lawnMesh.rotation.x = -Math.PI / 2;
+  lawnMesh.position.y = -0.35;
+  lawnMesh.receiveShadow = true;
+  siteGroup.add(lawnMesh);
+
+  // Paved Concrete Sidewalk Apron & Curbstone around Building
+  const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.85 });
+  const apronW = bWidth + 18;
+  const apronL = bLength + 18;
+  const sidewalkMesh = new THREE.Mesh(new THREE.BoxGeometry(apronW, 0.25, apronL), sidewalkMat);
+  sidewalkMesh.position.set(0, -0.22, 0);
+  sidewalkMesh.receiveShadow = true;
+  siteGroup.add(sidewalkMesh);
+
+  // Front Two-Lane Asphalt Road
+  const roadZ = bLength / 2 + 16;
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+  const roadMesh = new THREE.Mesh(new THREE.BoxGeometry(240, 0.2, 16), roadMat);
+  roadMesh.position.set(0, -0.26, roadZ);
+  roadMesh.receiveShadow = true;
+  siteGroup.add(roadMesh);
+
+  // Dashed Center Road Line & Crosswalk
+  const stripeMat = new THREE.MeshBasicMaterial({ color: 0xF8FAFC });
+  for (let x = -100; x <= 100; x += 14) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.45), stripeMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(x, -0.14, roadZ);
+    siteGroup.add(dash);
+  }
+  for (let cw = -6; cw <= 6; cw += 2.2) {
+    const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 10), stripeMat);
+    bar.rotation.x = -Math.PI / 2;
+    bar.position.set(cw, -0.13, roadZ);
+    siteGroup.add(bar);
+  }
+
+  // Stylized Courtyard Trees outside Building Footprint
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6B4423, roughness: 0.9 });
+  const leafMatA = new THREE.MeshStandardMaterial({ color: 0x2E7D32, roughness: 0.8 });
+  const leafMatB = new THREE.MeshStandardMaterial({ color: 0x388E3C, roughness: 0.8 });
+  const treeCoords = [
+    [-bWidth / 2 - 12, -18],
+    [-bWidth / 2 - 13, 6],
+    [-bWidth / 2 - 11, 22],
+    [bWidth / 2 + 12, -16],
+    [bWidth / 2 + 13, 8],
+    [bWidth / 2 + 11, 22],
+    [-26, -bLength / 2 - 14],
+    [26, -bLength / 2 - 14]
+  ];
+  treeCoords.forEach(([tx, tz], tIdx) => {
+    const tree = new THREE.Group();
+    tree.position.set(tx, -0.25, tz);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 4.2, 7), trunkMat);
+    trunk.position.y = 2.1;
+    trunk.castShadow = true;
+    tree.add(trunk);
+
+    const canopy1 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.1, 1), tIdx % 2 === 0 ? leafMatA : leafMatB);
+    canopy1.position.y = 5.4;
+    canopy1.castShadow = true;
+    tree.add(canopy1);
+    siteGroup.add(tree);
+  });
+
+  // 3 Neighboring Real-Life City Buildings placed cleanly beyond drone airspace
+  const neighborSpecs = [
+    { x: -84, z: -8, w: 34, d: 42, h: 30, floors: 3, color: 0xD6CCC2 },
+    { x: 84, z: -6, w: 32, d: 38, h: 40, floors: 4, color: 0xCBD5E1 },
+    { x: 0, z: -74, w: 62, d: 28, h: 34, floors: 3, color: 0xE2E8F0 }
+  ];
+  const nGlassMat = new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.25, metalness: 0.35 });
+  const nTrimMat = new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.7 });
+
+  neighborSpecs.forEach((nb) => {
+    const nbGroup = new THREE.Group();
+    nbGroup.position.set(nb.x, -0.3, nb.z);
+
+    const nbBody = new THREE.Mesh(
+      new THREE.BoxGeometry(nb.w, nb.h, nb.d),
+      new THREE.MeshStandardMaterial({ color: nb.color, roughness: 0.82 })
+    );
+    nbBody.position.y = nb.h / 2;
+    nbBody.castShadow = true;
+    nbBody.receiveShadow = true;
+    nbGroup.add(nbBody);
+
+    // Parapet Roof Cap
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(nb.w + 1.2, 1.0, nb.d + 1.2), nTrimMat);
+    cap.position.y = nb.h + 0.5;
+    nbGroup.add(cap);
+
+    // Architectural Window Strips Facing the Central Site
+    for (let fl = 0; fl < nb.floors; fl++) {
+      const wy = 4.5 + fl * (nb.h / nb.floors);
+      const winBand = new THREE.Mesh(
+        new THREE.BoxGeometry(nb.w * 0.78, 3.2, nb.d + 0.3),
+        nGlassMat
+      );
+      winBand.position.y = wy;
+      nbGroup.add(winBand);
+
+      const sideBand = new THREE.Mesh(
+        new THREE.BoxGeometry(nb.w + 0.3, 3.2, nb.d * 0.72),
+        nGlassMat
+      );
+      sideBand.position.y = wy;
+      nbGroup.add(sideBand);
+    }
+    siteGroup.add(nbGroup);
+  });
+
+  rootGroup.add(siteGroup);
+}
+
+function addExteriorGlazingWindows(parent, x, y, z, span, count, axis = 'X') {
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.5, metalness: 0.5 });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x93C5FD,
+    roughness: 0.15,
+    metalness: 0.35,
+    transparent: true,
+    opacity: 0.72
+  });
+  const sillMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.7 });
+
+  const winW = Math.min(6.2, (span * 0.68) / Math.max(1, count));
+  const winH = 4.4;
+  for (let i = 0; i < count; i++) {
+    const offset = count === 1 ? 0 : ((i + 0.5) / count - 0.5) * span * 0.78;
+    const wx = axis === 'X' ? x + offset : x;
+    const wz = axis === 'Z' ? z + offset : z;
+
+    const winGroup = new THREE.Group();
+    winGroup.position.set(wx, y, wz);
+    if (axis === 'Z') winGroup.rotation.y = Math.PI / 2;
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.45, winH + 0.45, 2.05), frameMat);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(winW - 0.15, winH - 0.15, 2.12), glassMat);
+    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.2, winH, 2.15), frameMat);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.8, 0.35, 2.4), sillMat);
+    sill.position.y = -winH / 2 - 0.2;
+
+    winGroup.add(frame, glass, mullion, sill);
+    parent.add(winGroup);
+  }
+}
 
 // =============================================================================
 // PROCEDURAL ARCHITECTURE BUILDERS: 2-FLOOR, 3-FLOOR, 5-FLOOR BUILDINGS
@@ -1672,18 +2209,21 @@ function build2FloorHouse(rootGroup, mats, floorGroupsRef) {
   porchMesh.receiveShadow = true;
   groundFloorGroup.add(porchMesh);
 
-  // Cutaway perimeter walls (front wall low for camera line of sight)
+  // Cutaway perimeter walls (front wall low for camera line of sight) + Real-Life Glazed Windows
   const wallThick = 1.8;
   createWallMesh(groundFloorGroup, mats.wallMat, houseWidth + wallThick, groundWallH, wallThick, 0, groundWallH / 2, -houseLength / 2);
   createWallMesh(groundFloorGroup, mats.wallMat, wallThick, groundWallH, houseLength, -houseWidth / 2, groundWallH / 2, 0);
   createWallMesh(groundFloorGroup, mats.wallMat, wallThick, groundWallH, houseLength, houseWidth / 2, groundWallH / 2, 0);
   createWallMesh(groundFloorGroup, mats.wallMat, houseWidth + wallThick, 1.0, wallThick, 0, 0.5, houseLength / 2);
+  addExteriorGlazingWindows(groundFloorGroup, 0, 5.4, -houseLength / 2, houseWidth, 4, 'X');
+  addExteriorGlazingWindows(groundFloorGroup, -houseWidth / 2, 5.4, 0, houseLength, 3, 'Z');
+  addExteriorGlazingWindows(groundFloorGroup, houseWidth / 2, 5.4, 0, houseLength, 3, 'Z');
 
-  // Interior partition walls
-  createWallMesh(groundFloorGroup, mats.wallMat, wallThick, 8.5, 18, -4, 4.25, -18);
-  createWallMesh(groundFloorGroup, mats.wallMat, wallThick, 8.5, 18, -4, 4.25, 18);
-  createWallMesh(groundFloorGroup, mats.wallMat, 30, 8.5, wallThick, -21, 4.25, 0);
-  createWallMesh(groundFloorGroup, mats.wallMat, 30, 8.5, wallThick, 21, 4.25, 0);
+  // Architectural interior cutaway dividers (4.6m tall so drones fly cleanly above without clipping walls)
+  createWallMesh(groundFloorGroup, mats.wallMat, wallThick, 4.6, 18, -4, 2.3, -18);
+  createWallMesh(groundFloorGroup, mats.wallMat, wallThick, 4.6, 18, -4, 2.3, 18);
+  createWallMesh(groundFloorGroup, mats.wallMat, 28, 4.6, wallThick, -21, 2.3, 0);
+  createWallMesh(groundFloorGroup, mats.wallMat, 28, 4.6, wallThick, 21, 2.3, 0);
 
   // 3D Room Banners
   create3DRoomBadge(groundFloorGroup, '🛋️ 1F: LIVING ROOM (COLLAPSED BEAM)', -20, 10.8, -14);
@@ -1725,6 +2265,8 @@ function build2FloorHouse(rootGroup, mats, floorGroupsRef) {
   createWallMesh(secondFloorGroup, mats.wallMat, secondFloorWidth + wallThick, secondWallH, wallThick, 18, secondFloorY + secondWallH / 2, -houseLength / 2);
   createWallMesh(secondFloorGroup, mats.wallMat, wallThick, secondWallH, secondFloorLength, houseWidth / 2, secondFloorY + secondWallH / 2, -13);
   createWallMesh(secondFloorGroup, mats.wallMat, secondFloorWidth, secondWallH, wallThick, 18, secondFloorY + secondWallH / 2, -13);
+  addExteriorGlazingWindows(secondFloorGroup, 18, secondFloorY + 4.9, -houseLength / 2, secondFloorWidth, 3, 'X');
+  addExteriorGlazingWindows(secondFloorGroup, houseWidth / 2, secondFloorY + 4.9, -13, secondFloorLength, 2, 'Z');
 
   create3DRoomBadge(secondFloorGroup, '🛏️ 2F: MASTER BEDROOM (CRUSHED BED)', 22, secondFloorY + secondWallH + 0.8, -18);
   create3DRoomBadge(secondFloorGroup, '🧸 2F: 2ND BEDROOM & STUDY (RUBBLE)', 14, secondFloorY + secondWallH + 0.8, -6);
@@ -1780,11 +2322,14 @@ function build3FloorClinic(rootGroup, mats, floorGroupsRef) {
   createWallMesh(floor1Group, mats.wallMat, wallThick, 10.5, bLength, -bWidth / 2, 5.25, 0);
   createWallMesh(floor1Group, mats.wallMat, wallThick, 10.5, bLength, bWidth / 2, 5.25, 0);
   createWallMesh(floor1Group, mats.wallMat, bWidth + wallThick, 1.2, wallThick, 0, 0.6, bLength / 2);
+  addExteriorGlazingWindows(floor1Group, 0, 5.4, -bLength / 2, bWidth, 5, 'X');
+  addExteriorGlazingWindows(floor1Group, -bWidth / 2, 5.4, 0, bLength, 3, 'Z');
+  addExteriorGlazingWindows(floor1Group, bWidth / 2, 5.4, 0, bLength, 3, 'Z');
 
-  // Partitions
-  createWallMesh(floor1Group, mats.wallMat, wallThick, 8.5, 24, -8, 4.25, -16);
-  createWallMesh(floor1Group, mats.wallMat, wallThick, 8.5, 24, 8, 4.25, -16);
-  createWallMesh(floor1Group, mats.wallMat, 32, 8.5, wallThick, -24, 4.25, 2);
+  // Interior cutaway room dividers (4.6m tall so drones cruise smoothly above)
+  createWallMesh(floor1Group, mats.wallMat, wallThick, 4.6, 22, -8, 2.3, -16);
+  createWallMesh(floor1Group, mats.wallMat, wallThick, 4.6, 22, 8, 2.3, -16);
+  createWallMesh(floor1Group, mats.wallMat, 30, 4.6, wallThick, -24, 2.3, 2);
 
   // Badges
   create3DRoomBadge(floor1Group, '🩹 1F: EMERGENCY TRIAGE BAY', -22, 10.8, -14);
@@ -1824,9 +2369,12 @@ function build3FloorClinic(rootGroup, mats, floorGroupsRef) {
   createWallMesh(floor2Group, mats.wallMat, f2Width + wallThick, 10.0, wallThick, 0, floorH + 5.0, -bLength / 2);
   createWallMesh(floor2Group, mats.wallMat, wallThick, 10.0, f2Length, -f2Width / 2, floorH + 5.0, -5);
   createWallMesh(floor2Group, mats.wallMat, wallThick, 10.0, f2Length, f2Width / 2, floorH + 5.0, -5);
+  addExteriorGlazingWindows(floor2Group, 0, floorH + 5.0, -bLength / 2, f2Width, 4, 'X');
+  addExteriorGlazingWindows(floor2Group, -f2Width / 2, floorH + 5.0, -5, f2Length, 2, 'Z');
+  addExteriorGlazingWindows(floor2Group, f2Width / 2, floorH + 5.0, -5, f2Length, 2, 'Z');
 
-  // Partition
-  createWallMesh(floor2Group, mats.wallMat, wallThick, 8.5, 26, 0, floorH + 4.25, -15);
+  // Interior floor 2 partition divider
+  createWallMesh(floor2Group, mats.wallMat, wallThick, 4.6, 24, 0, floorH + 2.3, -15);
 
   create3DRoomBadge(floor2Group, '🛏️ 2F: INPATIENT WARD (COLLAPSE)', -18, floorH + 10.8, -12);
   create3DRoomBadge(floor2Group, '🚨 2F: ICU TRAUMA BAY', 18, floorH + 10.8, -12);
@@ -1860,6 +2408,8 @@ function build3FloorClinic(rootGroup, mats, floorGroupsRef) {
 
   createWallMesh(floor3Group, mats.wallMat, f3Width + wallThick, 9.5, wallThick, 0, floorH * 2 + 4.75, -bLength / 2);
   createWallMesh(floor3Group, mats.wallMat, wallThick, 9.5, f3Length, f3Width / 2, floorH * 2 + 4.75, -10);
+  addExteriorGlazingWindows(floor3Group, 0, floorH * 2 + 4.9, -bLength / 2, f3Width, 3, 'X');
+  addExteriorGlazingWindows(floor3Group, f3Width / 2, floorH * 2 + 4.9, -10, f3Length, 2, 'Z');
 
   create3DRoomBadge(floor3Group, '🔬 3F: PATHOLOGY & DIAGNOSTICS LAB', -12, floorH * 2 + 10.5, -14);
   create3DRoomBadge(floor3Group, '🔭 3F: OBSERVATION ROOF DECK', 14, floorH * 2 + 10.5, 4);
@@ -1916,6 +2466,9 @@ function build5FloorComplex(rootGroup, mats, floorGroupsRef) {
   createWallMesh(f1Group, mats.wallMat, wallThick, 10.5, bLength, -bWidth / 2, 5.25, 0);
   createWallMesh(f1Group, mats.wallMat, wallThick, 10.5, bLength, bWidth / 2, 5.25, 0);
   createWallMesh(f1Group, mats.wallMat, bWidth + wallThick, 1.2, wallThick, 0, 0.6, bLength / 2);
+  addExteriorGlazingWindows(f1Group, 0, 5.4, -bLength / 2, bWidth, 5, 'X');
+  addExteriorGlazingWindows(f1Group, -bWidth / 2, 5.4, 0, bLength, 3, 'Z');
+  addExteriorGlazingWindows(f1Group, bWidth / 2, 5.4, 0, bLength, 3, 'Z');
 
   // Heavy structural concrete support pillars
   [-22, 22].forEach((px) => {
@@ -1945,6 +2498,9 @@ function build5FloorComplex(rootGroup, mats, floorGroupsRef) {
   createWallMesh(f2Group, mats.wallMat, wallThick, 10.5, bLength, -bWidth / 2, floorH + 5.25, 0);
   createWallMesh(f2Group, mats.wallMat, wallThick, 10.5, bLength, bWidth / 2, floorH + 5.25, 0);
   createWallMesh(f2Group, mats.wallMat, bWidth + wallThick, 1.2, wallThick, 0, floorH + 0.6, bLength / 2);
+  addExteriorGlazingWindows(f2Group, 0, floorH + 5.4, -bLength / 2, bWidth, 5, 'X');
+  addExteriorGlazingWindows(f2Group, -bWidth / 2, floorH + 5.4, 0, bLength, 3, 'Z');
+  addExteriorGlazingWindows(f2Group, bWidth / 2, floorH + 5.4, 0, bLength, 3, 'Z');
 
   create3DRoomBadge(f2Group, '🏛️ 2F: GRAND CENTRAL ATRIUM', 0, floorH + 10.8, -4);
   create3DRoomBadge(f2Group, '🛡️ 2F: SECURITY & RECEPTION LOBBY', 22, floorH + 10.8, 16);
@@ -1968,6 +2524,9 @@ function build5FloorComplex(rootGroup, mats, floorGroupsRef) {
   createWallMesh(f3Group, mats.wallMat, f3Width + wallThick, 10.0, wallThick, 0, floorH * 2 + 5.0, -bLength / 2);
   createWallMesh(f3Group, mats.wallMat, wallThick, 10.0, f3Length, -f3Width / 2, floorH * 2 + 5.0, -4);
   createWallMesh(f3Group, mats.wallMat, wallThick, 10.0, f3Length, f3Width / 2, floorH * 2 + 5.0, -4);
+  addExteriorGlazingWindows(f3Group, 0, floorH * 2 + 5.0, -bLength / 2, f3Width, 4, 'X');
+  addExteriorGlazingWindows(f3Group, -f3Width / 2, floorH * 2 + 5.0, -4, f3Length, 2, 'Z');
+  addExteriorGlazingWindows(f3Group, f3Width / 2, floorH * 2 + 5.0, -4, f3Length, 2, 'Z');
 
   create3DRoomBadge(f3Group, '🩺 3F: SURGICAL ICU & TRAUMA', -18, floorH * 2 + 10.5, -12);
   create3DRoomBadge(f3Group, '🛏️ 3F: INPATIENT MEDICAL WARD', 18, floorH * 2 + 10.5, -12);
@@ -1993,6 +2552,9 @@ function build5FloorComplex(rootGroup, mats, floorGroupsRef) {
   createWallMesh(f4Group, mats.wallMat, f4Width + wallThick, 9.5, wallThick, 0, floorH * 3 + 4.75, -bLength / 2);
   createWallMesh(f4Group, mats.wallMat, wallThick, 9.5, f4Length, -f4Width / 2, floorH * 3 + 4.75, -8);
   createWallMesh(f4Group, mats.wallMat, wallThick, 9.5, f4Length, f4Width / 2, floorH * 3 + 4.75, -8);
+  addExteriorGlazingWindows(f4Group, 0, floorH * 3 + 4.8, -bLength / 2, f4Width, 4, 'X');
+  addExteriorGlazingWindows(f4Group, -f4Width / 2, floorH * 3 + 4.8, -8, f4Length, 2, 'Z');
+  addExteriorGlazingWindows(f4Group, f4Width / 2, floorH * 3 + 4.8, -8, f4Length, 2, 'Z');
 
   create3DRoomBadge(f4Group, '💾 4F: SERVER VAULT & DATA CENTER', -16, floorH * 3 + 10.2, -14);
   create3DRoomBadge(f4Group, '💼 4F: EXECUTIVE CORPORATE OFFICES', 16, floorH * 3 + 10.2, -14);
@@ -3083,6 +3645,7 @@ function createQuadcopterMesh(colorHex, idx, droneId, role, floor = 1, battery =
     pulseRing,
     groundPing,
     diamond,
+    scanCone,
     badgeSprite,
     beamMesh
   };

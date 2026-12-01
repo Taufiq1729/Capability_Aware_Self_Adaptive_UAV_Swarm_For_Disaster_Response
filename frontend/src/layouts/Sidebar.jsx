@@ -13,11 +13,11 @@ import {
 import { useSwarm } from '../context/SwarmContext';
 
 const navItems = [
-  { path: '/simulation', label: 'Tactical Swarm Arena', icon: Compass, tag: '3D' },
-  { path: '/edge-lab', label: 'Edge AI & ET-GOA Lab', icon: Cpu, tag: 'AI' },
-  { path: '/coordination', label: 'Decentralized P2P', icon: Network, tag: 'MESH' },
-  { path: '/analytics', label: 'Research Benchmark', icon: BarChart3, tag: 'DATA' },
-  { path: '/about', label: 'About SAFE-SWARM', icon: Info, tag: 'INFO' },
+  { path: '/simulation', label: 'Swarm Arena', icon: Compass },
+  { path: '/edge-lab', label: 'Edge AI Lab', icon: Cpu },
+  { path: '/coordination', label: 'P2P Mesh', icon: Network },
+  { path: '/analytics', label: 'Benchmarks', icon: BarChart3 },
+  { path: '/about', label: 'Architecture', icon: Info },
 ];
 
 export const Sidebar = () => {
@@ -32,19 +32,19 @@ export const Sidebar = () => {
     <aside
       className={`${
         collapsed ? 'w-16 px-2' : 'w-56 px-3'
-      } bg-[#070B14]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col justify-between h-[calc(100vh-49px)] sticky top-[49px] py-3 select-none z-20 transition-all duration-200 shrink-0`}
+      } bg-white border-r border-slate-200 flex flex-col justify-between h-[calc(100vh-53px)] sticky top-[53px] py-4 select-none z-20 transition-all duration-200 shrink-0`}
     >
       <div className="space-y-4">
         {/* Collapse Toggle Header */}
         <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
           {!collapsed && (
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">
-              WORKSPACE
+            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              Navigation
             </span>
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer"
             title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
@@ -61,37 +61,24 @@ export const Sidebar = () => {
                 to={item.path}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                  `group relative flex items-center ${
-                    collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3 py-2.5'
-                  } rounded-xl text-xs font-medium transition-all duration-150 ${
+                  `group flex items-center ${
+                    collapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
+                  } rounded-xl text-sm transition-all duration-150 ${
                     isActive
-                      ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.12)] font-semibold'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
+                      ? 'bg-blue-50 text-blue-700 border border-blue-200 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent font-medium'
                   }`
                 }
               >
                 {({ isActive }) => (
-                  <>
-                    <div className="flex items-center space-x-2.5 min-w-0">
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300'
-                        }`}
-                      />
-                      {!collapsed && <span className="font-mono truncate">{item.label}</span>}
-                    </div>
-                    {!collapsed && (
-                      <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${
-                          isActive
-                            ? 'bg-cyan-500/20 text-cyan-300'
-                            : 'bg-slate-900 text-slate-500'
-                        }`}
-                      >
-                        {item.tag}
-                      </span>
-                    )}
-                  </>
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                      }`}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </div>
                 )}
               </NavLink>
             );
@@ -99,40 +86,40 @@ export const Sidebar = () => {
         </nav>
       </div>
 
-      {/* Compact Swarm Health Summary Pill */}
-      <div className="border-t border-slate-800/80 pt-3">
+      {/* Compact Swarm Health Summary */}
+      <div className="border-t border-slate-200 pt-3">
         {collapsed ? (
-          <div className="flex flex-col items-center space-y-1.5 text-[10px] font-mono">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" title={`Nominal: ${healthyCount}`} />
+          <div className="flex flex-col items-center space-y-1.5 text-[10px]">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" title={`Nominal: ${healthyCount}`} />
             {degradedCount > 0 && (
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" title={`Degraded: ${degradedCount}`} />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" title={`Degraded: ${degradedCount}`} />
             )}
             {criticalCount > 0 && (
-              <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-ping" title={`Critical: ${criticalCount}`} />
+              <span className="w-2.5 h-2.5 rounded-full bg-red-500" title={`Critical: ${criticalCount}`} />
             )}
           </div>
         ) : (
-          <div className="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800/80 space-y-2 text-[11px] font-mono">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-slate-600">
               <span className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="text-[10px] uppercase font-bold">Fleet Health</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                <span className="font-medium">Fleet Health</span>
               </span>
-              <span className="text-emerald-400 font-bold">{healthyCount}/{drones.length} OK</span>
+              <span className="text-emerald-700 font-semibold">{healthyCount}/{drones.length} OK</span>
             </div>
-            <div className="flex items-center space-x-1 h-1.5 rounded-full overflow-hidden bg-slate-800">
+            <div className="flex items-center space-x-0.5 h-1.5 rounded-full overflow-hidden bg-slate-200">
               {drones.length > 0 && (
                 <>
                   <div
-                    className="bg-emerald-400 h-full transition-all"
+                    className="bg-emerald-500 h-full transition-all"
                     style={{ width: `${(healthyCount / drones.length) * 100}%` }}
                   />
                   <div
-                    className="bg-amber-400 h-full transition-all"
+                    className="bg-amber-500 h-full transition-all"
                     style={{ width: `${(degradedCount / drones.length) * 100}%` }}
                   />
                   <div
-                    className="bg-red-400 h-full transition-all"
+                    className="bg-red-500 h-full transition-all"
                     style={{ width: `${(criticalCount / drones.length) * 100}%` }}
                   />
                 </>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSwarm } from '../context/SwarmContext';
 import { Link } from 'react-router-dom';
+import { formatDegradedSummary } from '../utils/droneDiagnostics';
 import {
   Activity,
   ShieldCheck,
@@ -461,6 +462,11 @@ export const OverviewDashboard = () => {
                       >
                         {healthStatus}
                       </span>
+                      {droneObj && formatDegradedSummary(droneObj) && (
+                        <div className="text-[10px] text-amber-400 mt-1">
+                          {formatDegradedSummary(droneObj)}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 pr-3 text-cyan-300 font-bold">
                       {Math.round(conf * 100)}%

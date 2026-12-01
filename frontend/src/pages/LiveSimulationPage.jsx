@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useSwarm } from '../context/SwarmContext';
 import { CanvasSimulation } from '../simulation/CanvasSimulation';
 import { ThreeBuildingSimulation } from '../simulation/ThreeBuildingSimulation';
+import { formatDegradedSummary } from '../utils/droneDiagnostics';
 import {
   Play,
   Pause,
@@ -29,6 +30,73 @@ import {
   Crosshair
 } from 'lucide-react';
 
+const StablePopoverSelect = ({ value, options, onChange, widthClass = 'w-full', compact = false }) => {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onOutsideClick = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    return () => document.removeEventListener('mousedown', onOutsideClick);
+  }, [open]);
+
+  const activeOpt = options.find((opt) => opt.value === value) || options[0];
+
+  return (
+    <div ref={rootRef} className={`relative ${widthClass}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg ${
+          compact ? 'px-2 py-1.5 text-xs' : 'px-2.5 py-1.5 text-sm font-semibold'
+        } text-slate-900 transition cursor-pointer text-left`}
+      >
+        <span className="truncate flex items-center gap-1.5">
+          {activeOpt?.dotClass && <span className={`w-2 h-2 rounded-full shrink-0 ${activeOpt.dotClass}`} />}
+          <span>{activeOpt?.label || value}</span>
+        </span>
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full mt-1 w-full min-w-[175px] bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-40 max-h-56 overflow-y-auto">
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 transition cursor-pointer ${
+                  isSelected
+                    ? 'bg-blue-50 text-blue-700 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  {opt.dotClass && <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotClass}`} />}
+                  <span className="truncate">{opt.label}</span>
+                </span>
+                {opt.badge && (
+                  <span className="text-[10px] font-medium text-slate-400 shrink-0">{opt.badge}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 class SimErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -43,25 +111,25 @@ class SimErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="border border-cyan-500/30 rounded-2xl p-6 bg-slate-950 text-center space-y-4">
-          <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto" />
-          <h3 className="text-base font-bold text-white font-mono">3D Viewport Safe Recovery Mode</h3>
-          <p className="text-xs text-slate-400 font-mono">
+        <div className="border border-slate-200 rounded-xl p-6 bg-white text-center space-y-4 shadow-sm">
+          <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" />
+          <h3 className="text-base font-semibold text-slate-900">3D Viewport Recovery</h3>
+          <p className="text-xs text-slate-500">
             {this.state.error?.message || 'A WebGL display condition was safely intercepted.'}
           </p>
           <div className="flex items-center justify-center space-x-3">
             <button
               onClick={() => this.setState({ hasError: false, error: null })}
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold font-mono transition"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition cursor-pointer"
             >
               Reload 3D Arena
             </button>
             {this.props.onFallback && (
               <button
                 onClick={this.props.onFallback}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono transition"
+                className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
               >
-                Switch to 2D Blueprint
+                Switch to 2D Map
               </button>
             )}
           </div>
@@ -109,7 +177,7 @@ export const LiveSimulationPage = () => {
   const [showTrajectories, setShowTrajectories] = useState(true);
   const [showBeams, setShowBeams] = useState(true);
 
-  // Foxglove-style Collapsible Tabbed Inspector Drawer
+  // Collapsible Tabbed Inspector Drawer
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [activeTab, setActiveTab] = useState('NODE'); // 'NODE' | 'FLEET' | 'TRIAGE' | 'ENV'
   const [showInfoModal, setShowInfoModal] = useState(false);
@@ -152,7 +220,7 @@ export const LiveSimulationPage = () => {
     (d) => d.current_role === 'Communication relay' || d.currentRole === 'Communication relay'
   );
 
-  // Management-by-Exception: Find active anomalies/adaptations for the slim alert banner
+  // Quiet status count (no popup/layout-jumping banner)
   const exceptionDrones = drones.filter(
     (d) =>
       (d.operational_status || d.operationalStatus) !== 'HEALTHY' ||
@@ -211,32 +279,32 @@ export const LiveSimulationPage = () => {
   const diagnosis = droneDetails?.diagnosis;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* =================================================================== */}
-      {/* 1. UNIFIED SLIM TACTICAL COMMAND STRIP (Auterion / FlightHub Style) */}
+      {/* 1. CLEAN UNIFIED COMMAND BAR                                        */}
       {/* =================================================================== */}
       <div
         ref={configBarRef}
-        className="relative z-40 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-xl px-3.5 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono"
+        className="relative z-40 bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs"
       >
-        {/* Left: Scenario Config (Fleet & Building Complexity) */}
+        {/* Left: Fleet, Building & View Switcher */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Fleet Size Dropdown */}
           <div className="relative">
             <button
               onClick={() => setOpenConfigDropdown(openConfigDropdown === 'FLEET' ? null : 'FLEET')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium border flex items-center space-x-1.5 transition cursor-pointer ${
                 openConfigDropdown === 'FLEET'
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              <Users className="w-3.5 h-3.5 text-cyan-400" />
+              <Users className="w-3.5 h-3.5 text-blue-600" />
               <span>{drones.length || droneCount || 6} UAVs</span>
-              <ChevronDown className="w-3 h-3 text-slate-500" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
             {openConfigDropdown === 'FLEET' && (
-              <div className="absolute top-full mt-1.5 left-0 min-w-[180px] bg-slate-950 border border-cyan-500/50 rounded-xl p-1 shadow-2xl z-50 space-y-0.5">
+              <div className="absolute top-full mt-1 left-0 min-w-[160px] bg-white border border-slate-200 rounded-xl p-1 shadow-lg z-50 space-y-0.5">
                 {[3, 4, 6, 8, 10, 12].map((cnt) => (
                   <button
                     key={cnt}
@@ -244,14 +312,14 @@ export const LiveSimulationPage = () => {
                       handleReset(cnt, 42, buildingComplexity);
                       setOpenConfigDropdown(null);
                     }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg font-bold flex items-center justify-between transition cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg font-medium flex items-center justify-between transition cursor-pointer ${
                       (drones.length || droneCount) === cnt
-                        ? 'bg-cyan-500 text-slate-950'
-                        : 'text-slate-300 hover:bg-slate-800'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     <span>{cnt} UAVs</span>
-                    <span className="text-[10px] opacity-75">Swarm</span>
+                    <span className="text-[10px] opacity-75">Fleet</span>
                   </button>
                 ))}
               </div>
@@ -262,22 +330,22 @@ export const LiveSimulationPage = () => {
           <div className="relative">
             <button
               onClick={() => setOpenConfigDropdown(openConfigDropdown === 'COMPLEXITY' ? null : 'COMPLEXITY')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold border flex items-center space-x-1.5 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium border flex items-center space-x-1.5 transition cursor-pointer ${
                 openConfigDropdown === 'COMPLEXITY'
-                  ? 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              <Building className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{numFloors}-Floor Arena</span>
-              <ChevronDown className="w-3 h-3 text-slate-500" />
+              <Building className="w-3.5 h-3.5 text-emerald-600" />
+              <span>{numFloors}-Floor Building</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
             {openConfigDropdown === 'COMPLEXITY' && (
-              <div className="absolute top-full mt-1.5 left-0 min-w-[200px] bg-slate-950 border border-emerald-500/50 rounded-xl p-1 shadow-2xl z-50 space-y-0.5">
+              <div className="absolute top-full mt-1 left-0 min-w-[190px] bg-white border border-slate-200 rounded-xl p-1 shadow-lg z-50 space-y-0.5">
                 {[
-                  { id: 'LOW', label: '2-Floor House', tag: 'LOW' },
-                  { id: 'MEDIUM', label: '3-Floor Annex', tag: 'MED' },
-                  { id: 'HIGH', label: '5-Floor Complex', tag: 'HIGH' }
+                  { id: 'LOW', label: '2-Floor House', tag: 'Low' },
+                  { id: 'MEDIUM', label: '3-Floor Clinic', tag: 'Med' },
+                  { id: 'HIGH', label: '5-Floor Complex', tag: 'High' }
                 ].map((c) => (
                   <button
                     key={c.id}
@@ -285,10 +353,10 @@ export const LiveSimulationPage = () => {
                       handleReset(drones.length || droneCount, 42, c.id);
                       setOpenConfigDropdown(null);
                     }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg font-bold flex items-center justify-between transition cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg font-medium flex items-center justify-between transition cursor-pointer ${
                       (buildingComplexity === c.id || env?.complexity === c.id)
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'text-slate-300 hover:bg-slate-800'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     <span>{c.label}</span>
@@ -300,23 +368,23 @@ export const LiveSimulationPage = () => {
           </div>
 
           {/* 3D / 2D Switcher */}
-          <div className="flex items-center bg-slate-950 rounded-lg p-0.5 border border-slate-800">
+          <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
             <button
               onClick={() => setSimulationEngine('3D_ARENA')}
-              className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
                 simulationEngine === '3D_ARENA'
-                  ? 'bg-cyan-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              3D Arena
+              3D View
             </button>
             <button
               onClick={() => setSimulationEngine('2D_CAD')}
-              className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
                 simulationEngine === '2D_CAD'
-                  ? 'bg-slate-800 text-cyan-300'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               2D Map
@@ -324,43 +392,43 @@ export const LiveSimulationPage = () => {
           </div>
         </div>
 
-        {/* Center: Mission Transport Controls */}
-        <div className="flex items-center bg-slate-950 rounded-lg p-1 border border-slate-800 space-x-1">
+        {/* Center: Mission Transport Controls (fixed widths so Start/Pause never shifts neighbors) */}
+        <div className="flex items-center bg-slate-50 rounded-lg p-1 border border-slate-200 space-x-1 shrink-0">
           {isRunning ? (
             <button
               onClick={handlePause}
-              className="flex items-center space-x-1.5 px-3 py-1 rounded-md font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer"
+              className="w-24 justify-center flex items-center space-x-1.5 py-1 rounded-md font-semibold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer shrink-0"
             >
-              <Pause className="w-3.5 h-3.5 fill-current" />
-              <span>PAUSE</span>
+              <Pause className="w-3.5 h-3.5 fill-current shrink-0" />
+              <span>Pause</span>
             </button>
           ) : (
             <button
               onClick={handleStart}
-              className="flex items-center space-x-1.5 px-3 py-1 rounded-md font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+              className="w-24 justify-center flex items-center space-x-1.5 py-1 rounded-md font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer shrink-0"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>RUN SWARM</span>
+              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+              <span>Start</span>
             </button>
           )}
 
           <button
             onClick={() => handleReset(drones.length || 6, 42, buildingComplexity)}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md transition cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-md transition cursor-pointer shrink-0"
             title="Reset Simulation"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
 
-          <div className="flex items-center border-l border-slate-800 pl-1.5 space-x-0.5">
+          <div className="flex items-center border-l border-slate-200 pl-1.5 space-x-0.5 shrink-0">
             {[1, 2, 4].map((spd) => (
               <button
                 key={spd}
                 onClick={() => handleSpeedChange(spd)}
-                className={`px-1.5 py-0.5 rounded font-bold transition cursor-pointer ${
+                className={`w-8 py-0.5 rounded font-medium transition cursor-pointer ${
                   simSpeed === spd
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
                 {spd}x
@@ -369,77 +437,70 @@ export const LiveSimulationPage = () => {
           </div>
         </div>
 
-        {/* Right: Coverage, Separation Safety Shield, Info Modal, & Drawer Toggle */}
-        <div className="flex items-center space-x-2">
-          <div
-            className="hidden xl:flex items-center space-x-1.5 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800"
-            title="Auterion-Style Inter-Agent Collision Avoidance & Geofence"
+        {/* Right: Fixed-Width Metrics, Adapted Chip, Help & Inspector Toggle */}
+        <div className="flex items-center space-x-2 shrink-0 tabular-nums">
+          <button
+            onClick={() => {
+              if (exceptionDrones.length > 0) {
+                setSelectedDroneId(exceptionDrones[0].drone_id);
+                setDrawerOpen(true);
+                setActiveTab('NODE');
+              }
+            }}
+            disabled={exceptionDrones.length === 0}
+            className={`w-28 justify-center flex items-center space-x-1.5 py-1.5 rounded-lg border font-medium transition shrink-0 ${
+              exceptionDrones.length > 0
+                ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200 cursor-pointer'
+                : 'bg-slate-50 text-slate-500 border-slate-200 cursor-default'
+            }`}
+            title={exceptionDrones.length > 0 ? 'Click to inspect adapted UAV' : 'All UAVs operating normally'}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-slate-400">Sep:</span>
-            <span className="font-bold text-emerald-400">{minSeparationMeters}</span>
+            <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${exceptionDrones.length > 0 ? 'text-amber-600' : 'text-slate-400'}`} />
+            <span>{exceptionDrones.length} Adapted</span>
+          </button>
+
+          <div
+            className="hidden xl:flex items-center justify-center space-x-1.5 bg-slate-50 w-24 py-1.5 rounded-lg border border-slate-200 text-slate-700 shrink-0"
+            title="Minimum Inter-Agent Separation"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="text-slate-500">Sep:</span>
+            <span className="font-semibold text-emerald-700 font-mono">{minSeparationMeters}</span>
           </div>
 
-          <div className="flex items-center space-x-1.5 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-slate-400">Coverage:</span>
-            <span className="font-bold text-cyan-400">{simState?.coverage_percent ?? 0}%</span>
+          <div className="flex items-center justify-between space-x-1.5 bg-slate-50 w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 shrink-0">
+            <span className="text-slate-500">Cov:</span>
+            <span className="font-semibold text-blue-700 font-mono">{simState?.coverage_percent ?? 0}%</span>
           </div>
 
           <button
             onClick={() => setShowInfoModal(true)}
-            className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition cursor-pointer"
-            title="Role Adaptation & Battery Architecture Info"
+            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer shrink-0"
+            title="Architecture Info"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
 
           <button
             onClick={() => setDrawerOpen(!drawerOpen)}
-            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border font-bold transition cursor-pointer ${
+            className={`w-28 justify-center flex items-center space-x-1.5 py-1.5 rounded-lg border font-medium transition cursor-pointer shrink-0 ${
               drawerOpen
-                ? 'bg-cyan-950/70 text-cyan-300 border-cyan-500/40'
-                : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
-            title={drawerOpen ? 'Collapse Inspector for Fullscreen Map' : 'Open Tactical Inspector'}
           >
-            {drawerOpen ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
+            {drawerOpen ? <PanelRightClose className="w-3.5 h-3.5 shrink-0" /> : <PanelRightOpen className="w-3.5 h-3.5 shrink-0" />}
             <span className="hidden sm:inline">{drawerOpen ? 'Hide Panel' : 'Inspector'}</span>
           </button>
         </div>
       </div>
 
       {/* =================================================================== */}
-      {/* 2. MANAGEMENT-BY-EXCEPTION ALERT STRIP (Anduril Lattice Pattern)    */}
-      {/* =================================================================== */}
-      {exceptionDrones.length > 0 && (
-        <div className="bg-amber-950/40 border border-amber-500/40 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <div className="flex items-center space-x-2 text-amber-300">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 animate-pulse" />
-            <span className="font-bold">ACTIVE SWARM ADAPTATION:</span>
-            <span className="text-slate-200">
-              {exceptionDrones.map((d) => `${d.drone_id} → ${d.current_role || d.currentRole}`).join('  |  ')}
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              setSelectedDroneId(exceptionDrones[0].drone_id);
-              setDrawerOpen(true);
-              setActiveTab('NODE');
-            }}
-            className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer"
-          >
-            Inspect {exceptionDrones[0].drone_id}
-          </button>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* 3. SPATIAL DOMINANCE VIEWPORT + COLLAPSIBLE TABBED INSPECTOR        */}
+      {/* 2. MAIN WORKSPACE: VIEWPORT + INSPECTOR DRAWER                      */}
       {/* =================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* PRIMARY SPATIAL COP VIEWPORT */}
-        <div className={`${drawerOpen ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-2.5 transition-all`}>
+        {/* PRIMARY VIEWPORT */}
+        <div className={`${drawerOpen ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-3 transition-all`}>
           <SimErrorBoundary onFallback={() => setSimulationEngine('2D_CAD')}>
             {simulationEngine === '3D_ARENA' ? (
               <ThreeBuildingSimulation
@@ -452,6 +513,8 @@ export const LiveSimulationPage = () => {
                 showFpvPip={showFpvPip}
                 showTrajectories={showTrajectories}
                 showBeams={showBeams}
+                showCommLinks={showCommLinks}
+                showCoverage={showCoverage}
                 buildingComplexity={buildingComplexity}
               />
             ) : (
@@ -470,42 +533,49 @@ export const LiveSimulationPage = () => {
             )}
           </SimErrorBoundary>
 
-          {/* SWARM STUDIO 3D MISSION REPLAY TIMELINE SCRUBBER */}
-          {missionHistory.length > 1 && (
-            <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2 flex items-center space-x-3 text-[11px] font-mono">
-              <div className="flex items-center space-x-1.5 text-cyan-300 shrink-0">
-                <History className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="font-bold">{replayIndex !== null ? 'REPLAY' : 'TIMELINE'}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={missionHistory.length - 1}
-                value={replayIndex !== null ? replayIndex : missionHistory.length - 1}
-                onChange={(e) => scrubToFrame(parseInt(e.target.value, 10))}
-                className="flex-1 accent-cyan-400 cursor-pointer h-1.5"
-              />
-              <span className="text-slate-400 shrink-0 w-16 text-right">
-                {simState?.sim_time ?? 0}s
-              </span>
-              {replayIndex !== null && (
-                <button
-                  onClick={exitReplay}
-                  className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold hover:bg-emerald-500/30 transition cursor-pointer shrink-0"
-                >
-                  Resume Live
-                </button>
-              )}
+          {/* REPLAY TIMELINE (always rendered to prevent vertical layout shift on Start) */}
+          <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex items-center space-x-3 text-xs shadow-sm tabular-nums">
+            <div className="flex items-center space-x-1.5 text-slate-700 shrink-0 font-medium w-20">
+              <History className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span>{replayIndex !== null ? 'Replay' : 'Timeline'}</span>
             </div>
-          )}
+            <input
+              type="range"
+              min={0}
+              max={Math.max(1, missionHistory.length - 1)}
+              disabled={missionHistory.length <= 1}
+              value={
+                missionHistory.length <= 1
+                  ? 0
+                  : replayIndex !== null
+                  ? replayIndex
+                  : missionHistory.length - 1
+              }
+              onChange={(e) => scrubToFrame(parseInt(e.target.value, 10))}
+              className="flex-1 accent-blue-600 cursor-pointer h-1.5 disabled:opacity-40 disabled:cursor-default"
+            />
+            <span className="text-slate-500 shrink-0 w-16 text-right font-mono">
+              {(simState?.sim_time ?? 0).toFixed(1)}s
+            </span>
+            <button
+              onClick={exitReplay}
+              disabled={replayIndex === null}
+              className={`px-2.5 py-1 rounded-md border font-medium transition shrink-0 w-24 text-center ${
+                replayIndex !== null
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 cursor-pointer'
+                  : 'bg-slate-50 text-slate-400 border-slate-200 cursor-default'
+              }`}
+            >
+              {replayIndex !== null ? 'Resume Live' : 'Live Sync'}
+            </button>
+          </div>
 
-          {/* BOTTOM SWARM INTENT & LAYER MACRO BAR (Hivemind / Palladyne SwarmOS Pattern) */}
-          <div className="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-            {/* Shield AI Hivemind / Palladyne Intent Modes */}
-            <div className="flex flex-wrap items-center gap-1">
-              <span className="text-slate-500 flex items-center mr-1">
-                <Crosshair className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                Intent:
+          {/* CLEAN BOTTOM INTENT & LAYER BAR */}
+          <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-slate-500 flex items-center mr-1 font-medium">
+                <Crosshair className="w-3.5 h-3.5 mr-1 text-blue-600" />
+                Mission Mode:
               </span>
               {[
                 { id: 'DISPERSED_SEARCH', label: 'Dispersed Search' },
@@ -516,12 +586,12 @@ export const LiveSimulationPage = () => {
                 <button
                   key={intent.id}
                   onClick={() => setSwarmIntent(intent.id)}
-                  className={`px-2 py-1 rounded-md border transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
                     swarmIntent === intent.id
                       ? intent.id === 'EMERGENCY_RTB'
-                        ? 'bg-red-950 text-red-300 border-red-500/50 font-bold'
-                        : 'bg-emerald-950 text-emerald-300 border-emerald-500/50 font-bold'
-                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : 'bg-blue-50 text-blue-700 border-blue-200'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   {intent.label}
@@ -529,34 +599,33 @@ export const LiveSimulationPage = () => {
               ))}
             </div>
 
-            {/* Layer Visibility */}
             <div className="flex items-center space-x-1.5">
-              <span className="text-slate-500 flex items-center mr-1">
-                <Layers className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+              <span className="text-slate-500 flex items-center mr-1 font-medium">
+                <Layers className="w-3.5 h-3.5 mr-1 text-slate-500" />
                 Layers:
               </span>
               {simulationEngine === '3D_ARENA' ? (
                 <>
                   <button
                     onClick={() => setShowBeams(!showBeams)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showBeams ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showBeams ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     Beams
                   </button>
                   <button
                     onClick={() => setShowTrajectories(!showTrajectories)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showTrajectories ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showTrajectories ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     Trails
                   </button>
                   <button
                     onClick={() => setShowFpvPip(!showFpvPip)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showFpvPip ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showFpvPip ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     FPV Cam
@@ -566,102 +635,52 @@ export const LiveSimulationPage = () => {
                 <>
                   <button
                     onClick={() => setShowCoverage(!showCoverage)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showCoverage ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showCoverage ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     Coverage
                   </button>
                   <button
                     onClick={() => setShowCommLinks(!showCommLinks)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showCommLinks ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showCommLinks ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     Mesh
                   </button>
                   <button
                     onClick={() => setShowSmoke(!showSmoke)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showSmoke ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showSmoke ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
                   >
                     Smoke
                   </button>
                   <button
                     onClick={() => setShowPheromones(!showPheromones)}
-                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
-                      showPheromones ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 font-bold' : 'bg-slate-950 text-slate-500 border-slate-800'
+                    className={`px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                      showPheromones ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                     }`}
-                    title="Shalash (2026) Virtual Pheromone Gradient Layer"
                   >
                     Pheromones
                   </button>
                 </>
               )}
             </div>
-
-            {/* Quick Swarm Fault / Self-Healing Macros */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-slate-500 mr-1 hidden sm:inline">Quick Test:</span>
-              <button
-                onClick={() =>
-                  handleInjectFault({
-                    droneId: 'UAV-Alpha',
-                    component: 'rgb_camera',
-                    faultType: 'hardware_failure',
-                    severity: 1.0,
-                    gradual: false
-                  })
-                }
-                className="px-2 py-1 rounded-md bg-orange-950/70 hover:bg-orange-900/80 text-orange-300 border border-orange-500/40 font-bold transition cursor-pointer flex items-center space-x-1"
-              >
-                <Zap className="w-3 h-3" />
-                <span>Fail Alpha Cam</span>
-              </button>
-              <button
-                onClick={() => handleIsolateComm('UAV-Alpha')}
-                className="px-2 py-1 rounded-md bg-purple-950/70 hover:bg-purple-900/80 text-purple-300 border border-purple-500/40 font-bold transition cursor-pointer flex items-center space-x-1"
-                title="Slide 6: Isolate UAV from P2P mesh to verify LOA-2 Local Safe Fallback"
-              >
-                <Radio className="w-3 h-3" />
-                <span>Isolate Alpha (Comm Loss)</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleInjectFault({
-                    droneId: 'UAV-Beta',
-                    component: 'thermal_camera',
-                    faultType: 'sensor_drift',
-                    severity: 0.95,
-                    gradual: false
-                  })
-                }
-                className="px-2 py-1 rounded-md bg-amber-950/70 hover:bg-amber-900/80 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer flex items-center space-x-1"
-              >
-                <Zap className="w-3 h-3" />
-                <span>Fail Beta Thermal</span>
-              </button>
-              <button
-                onClick={clearAllFaults}
-                className="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
-              >
-                Clear Faults
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* FOXGLOVE-STYLE COLLAPSIBLE TABBED INSPECTOR DRAWER */}
+        {/* CLEAN TABBED INSPECTOR DRAWER */}
         {drawerOpen && (
-          <div className="lg:col-span-4 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
             {/* Drawer Navigation Tabs */}
-            <div className="grid grid-cols-4 border-b border-slate-800 bg-slate-950/60 text-[11px] font-mono font-bold">
+            <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 text-xs font-medium">
               {[
                 { id: 'NODE', label: 'Node', icon: Cpu },
                 { id: 'FLEET', label: 'Fleet', icon: Activity },
                 { id: 'TRIAGE', label: 'Triage', icon: Heart },
-                { id: 'ENV', label: 'Env/Fault', icon: Sliders }
+                { id: 'ENV', label: 'Faults', icon: Sliders }
               ].map((t) => {
                 const Icon = t.icon;
                 const isActive = activeTab === t.id;
@@ -671,8 +690,8 @@ export const LiveSimulationPage = () => {
                     onClick={() => setActiveTab(t.id)}
                     className={`py-2.5 px-1 flex items-center justify-center space-x-1 border-b-2 transition cursor-pointer ${
                       isActive
-                        ? 'border-cyan-400 text-cyan-300 bg-cyan-950/30'
-                        : 'border-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-900/50'
+                        ? 'border-blue-600 text-blue-700 bg-white font-semibold'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -682,112 +701,124 @@ export const LiveSimulationPage = () => {
               })}
             </div>
 
-            {/* Tab Content Body */}
-            <div className="p-4 space-y-4 max-h-[600px] overflow-y-auto">
-              {/* TAB 1: SELECTED NODE TELEMETRY & CAPABILITIES */}
+            {/* Tab Content Body (fixed consistent height & tabular numbers to prevent layout jump) */}
+            <div className="p-4 space-y-3.5 h-[620px] overflow-y-auto tabular-nums">
+              {/* TAB 1: SELECTED NODE */}
               {activeTab === 'NODE' && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                     <div>
-                      <label className="text-[10px] font-mono text-cyan-400 uppercase block">
+                      <label className="text-[11px] font-medium text-slate-500 block mb-0.5">
                         Selected UAV
                       </label>
-                      <select
+                      <StablePopoverSelect
                         value={selectedDroneId}
-                        onChange={(e) => setSelectedDroneId(e.target.value)}
-                        className="text-sm font-bold text-slate-100 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 font-mono cursor-pointer mt-0.5"
-                      >
-                        {drones.map((d) => (
-                          <option key={d.drone_id} value={d.drone_id}>
-                            {d.drone_id} ({d.operational_status || d.operationalStatus})
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setSelectedDroneId}
+                        widthClass="w-48"
+                        options={drones.map((d) => {
+                          const st = d.operational_status || d.operationalStatus || 'HEALTHY';
+                          return {
+                            value: d.drone_id,
+                            label: `${d.drone_id}`,
+                            badge: st,
+                            dotClass:
+                              st === 'HEALTHY'
+                                ? 'bg-emerald-500'
+                                : st === 'DEGRADED'
+                                ? 'bg-amber-500'
+                                : 'bg-red-500'
+                          };
+                        })}
+                      />
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
+                      className={`w-24 text-center py-1 rounded-full text-[11px] font-semibold border shrink-0 ${
                         (selectedDroneState?.operational_status || selectedDroneState?.operationalStatus) === 'HEALTHY'
-                          ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : (selectedDroneState?.operational_status || selectedDroneState?.operationalStatus) === 'DEGRADED'
-                          ? 'bg-amber-950/80 text-amber-400 border border-amber-500/30'
-                          : 'bg-red-950/80 text-red-400 border border-red-500/30'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-red-50 text-red-700 border-red-200'
                       }`}
                     >
                       {selectedDroneState?.operational_status || selectedDroneState?.operationalStatus || 'HEALTHY'}
                     </span>
                   </div>
 
-                  {/* Role & Battery Grid */}
-                  <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
-                      <span className="text-[10px] text-slate-400 block">Active Role</span>
-                      <span className="font-bold text-cyan-300 text-[11px] line-clamp-1">
-                        {selectedDroneState?.current_role || selectedDroneState?.currentRole || 'Search'}
-                      </span>
-                      {(selectedDroneState?.role_adapted ||
-                        (selectedDroneState?.initial_role &&
-                          selectedDroneState?.current_role !== selectedDroneState?.initial_role)) && (
-                        <span className="text-[9px] text-purple-300 font-bold block mt-0.5">
-                          Adapted from {selectedDroneState.initial_role}
+                  {/* Role & Battery Grid (fixed height so adaptation subtitle never shifts rows) */}
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 h-[76px] flex flex-col justify-between">
+                      <div>
+                        <span className="text-[11px] text-slate-500 block">Active Role</span>
+                        <span className="font-semibold text-slate-900 text-xs truncate block mt-0.5">
+                          {selectedDroneState?.current_role || selectedDroneState?.currentRole || 'Search'}
                         </span>
-                      )}
-                    </div>
-                    <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
-                      <span className="text-[10px] text-slate-400 block">Battery / Drain</span>
-                      <span className="font-bold text-emerald-400">
-                        {Math.round(selectedDroneState?.battery ?? 100)}%
+                      </div>
+                      <span className="text-[10px] text-indigo-700 font-medium truncate block">
+                        {(selectedDroneState?.role_adapted ||
+                          (selectedDroneState?.initial_role &&
+                            selectedDroneState?.current_role !== selectedDroneState?.initial_role))
+                          ? `Adapted from ${selectedDroneState.initial_role}`
+                          : 'Nominal role assignment'}
                       </span>
-                      <span className="text-[10px] text-cyan-300 block">
-                        -{selectedDroneState?.battery_drain_rate || selectedDroneState?.batteryDrainRate || 0.35}%/s
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 h-[76px] flex flex-col justify-between">
+                      <div>
+                        <span className="text-[11px] text-slate-500 block">Battery</span>
+                        <span className="font-semibold text-emerald-700 text-sm mt-0.5 block font-mono">
+                          {Math.round(selectedDroneState?.battery ?? 100)}%
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-500 font-mono">
+                        Drain: -{(((selectedDroneState?.battery_drain_rate || selectedDroneState?.batteryDrainRate || 0.35) * 0.35)).toFixed(2)}%/step
                       </span>
                     </div>
                   </div>
 
-                  {/* Conlon et al. (2024) ET-GOA Autonomy Level & MQA Surprise */}
-                  <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-[10.5px] font-mono space-y-1.5">
+                  {/* Autonomy Level (fixed height so smoke row never shifts layout) */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Autonomy (ET-GOA):</span>
+                      <span className="text-slate-500">Autonomy Level:</span>
                       <span
-                        className={`px-1.5 py-0.5 rounded font-bold ${
+                        className={`px-2 py-0.5 rounded-md font-medium text-[11px] border ${
                           (selectedDroneState?.autonomy_level || '').includes('LOA-4')
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : (selectedDroneState?.autonomy_level || '').includes('LOA-3')
-                            ? 'bg-purple-950 text-purple-300 border border-purple-500/30'
-                            : 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
                         }`}
                       >
                         {selectedDroneState?.autonomy_level || 'LOA-4: FULL AUTONOMY'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="text-slate-500">MQA Observation Surprise:</span>
-                      <span className="text-cyan-300 font-bold">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-500">Observation Surprise:</span>
+                      <span className="text-slate-800 font-semibold font-mono w-14 text-right">
                         {((selectedDroneState?.mqa_surprise ?? 0.04) * 100).toFixed(1)}%
                       </span>
                     </div>
-                    {dustLevel >= 0.35 && (
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px]">
-                        <span className="text-amber-400">RGB: OBSCURED (Smoke)</span>
-                        <span className="text-emerald-400 font-bold">THERMAL FLIR: CLEAR</span>
-                      </div>
-                    )}
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 text-[11px]">
+                      <span className={dustLevel >= 0.35 ? 'text-amber-700 font-medium' : 'text-slate-500'}>
+                        {dustLevel >= 0.35 ? 'RGB: Obscured (Smoke)' : 'RGB: Clear Optical'}
+                      </span>
+                      <span className="text-emerald-700 font-semibold">Thermal FLIR: Clear</span>
+                    </div>
                   </div>
 
-                  {/* Reis & Reis (2025) B-Spline Signal Reconstruction Sparkline */}
-                  {selectedDroneState?.bspline_history && selectedDroneState.bspline_history.length > 2 && (
-                    <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-[10px] font-mono space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-300 font-bold">B-Spline Telemetry Reconstruction</span>
-                        <span className="text-cyan-400">
-                          RMSE: {(selectedDroneState.bspline_residual ?? 0.01).toFixed(3)}
-                        </span>
-                      </div>
+                  {/* B-Spline Sparkline (always mounted with fixed height so ticks never jump layout) */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] space-y-1.5 h-[106px] flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-700 font-semibold">B-Spline Telemetry</span>
+                      <span className="text-blue-700 font-mono">
+                        RMSE: {(selectedDroneState?.bspline_residual ?? 0.01).toFixed(3)}
+                      </span>
+                    </div>
+                    {selectedDroneState?.bspline_history && selectedDroneState.bspline_history.length > 2 ? (
                       <svg viewBox="0 0 200 38" className="w-full h-9 overflow-visible">
                         <polyline
                           fill="none"
-                          stroke="#F59E0B"
+                          stroke="#D97706"
                           strokeWidth="1.3"
-                          strokeOpacity="0.6"
+                          strokeOpacity="0.65"
                           points={selectedDroneState.bspline_history
                             .map((pt, i, arr) => {
                               const x = (i / Math.max(1, arr.length - 1)) * 200;
@@ -798,7 +829,7 @@ export const LiveSimulationPage = () => {
                         />
                         <polyline
                           fill="none"
-                          stroke="#10B981"
+                          stroke="#059669"
                           strokeWidth="1.8"
                           points={selectedDroneState.bspline_history
                             .map((pt, i, arr) => {
@@ -809,19 +840,23 @@ export const LiveSimulationPage = () => {
                             .join(' ')}
                         />
                       </svg>
-                      <div className="flex items-center justify-between text-[9px] text-slate-500">
-                        <span>● Raw Sensor Stream</span>
-                        <span className="text-emerald-400">● B-Spline Baseline</span>
-                      </div>
+                    ) : (
+                      <svg viewBox="0 0 200 38" className="w-full h-9 overflow-visible">
+                        <line x1="0" y1="19" x2="200" y2="19" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="4 3" />
+                      </svg>
+                    )}
+                    <div className="flex items-center justify-between text-[10px] text-slate-500">
+                      <span className="text-amber-700">● Raw Stream</span>
+                      <span className="text-emerald-700">● B-Spline Smooth</span>
                     </div>
-                  )}
+                  </div>
 
                   {/* Capability Bars */}
-                  <div className="space-y-1.5 text-xs font-mono">
-                    <div className="flex items-center justify-between text-[11px] text-slate-300 font-bold mb-1">
+                  <div className="space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-slate-700 font-semibold">
                       <span>Capability Vector</span>
-                      <span className="text-cyan-400 font-normal">
-                        Conf: {diagnosis?.diagnostic_confidence ?? 0.98}
+                      <span className="text-slate-500 font-normal font-mono text-[11px]">
+                        Conf: {(diagnosis?.diagnostic_confidence ?? 0.98).toFixed(2)}
                       </span>
                     </div>
                     {[
@@ -835,125 +870,159 @@ export const LiveSimulationPage = () => {
                       { key: 'c_Compute', label: 'Compute', val: cap.c_Compute ?? 1.0 }
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between">
-                        <span className="text-slate-400 text-[11px] w-24">{item.label}</span>
-                        <div className="flex-1 mx-2 bg-slate-800 rounded-full h-1.5">
+                        <span className="text-slate-600 text-[11px] w-24">{item.label}</span>
+                        <div className="flex-1 mx-2 bg-slate-200 rounded-full h-1.5">
                           <div
                             className={`h-1.5 rounded-full transition-all ${
-                              item.val > 0.6 ? 'bg-emerald-400' : item.val > 0.35 ? 'bg-amber-400' : 'bg-red-400'
+                              item.val > 0.6 ? 'bg-emerald-500' : item.val > 0.35 ? 'bg-amber-500' : 'bg-red-500'
                             }`}
                             style={{ width: `${Math.round(item.val * 100)}%` }}
                           />
                         </div>
-                        <span className="w-8 text-right font-bold text-[11px] text-slate-200">
+                        <span className="w-10 text-right font-mono font-medium text-[11px] text-slate-700">
                           {item.val.toFixed(2)}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  {/* Adaptation Reason */}
-                  {droneDetails?.adaptation_reason && (
-                    <div className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-xs">
-                      <span className="font-bold text-cyan-400 font-mono text-[10px] uppercase block mb-0.5">
-                        Edge Decision Log
-                      </span>
-                      <p className="text-slate-300 text-[11px] leading-snug">{droneDetails.adaptation_reason}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 2: GLANCEABLE FLEET LIST (Auterion Suite Pattern) */}
-              {activeTab === 'FLEET' && (
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono text-slate-400 flex items-center justify-between pb-1">
-                    <span>Click any node to inspect</span>
-                    <span>{drones.length} Active</span>
+                  {/* Edge Decision Log (fixed height card so wrapping text never shifts layout) */}
+                  <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs h-[82px] overflow-y-auto">
+                    <span className="font-semibold text-blue-800 text-[11px] block mb-0.5">
+                      Edge Decision Log
+                    </span>
+                    <p className="text-slate-700 text-[11px] leading-snug">
+                      {droneDetails?.adaptation_reason || 'Nominal edge monitoring — all onboard sensor and propulsion pipelines stable.'}
+                    </p>
                   </div>
-                  {drones.map((d) => {
-                    const isSelected = d.drone_id === selectedDroneId;
-                    const status = d.operational_status || d.operationalStatus || 'HEALTHY';
-                    const curRole = d.current_role || d.currentRole || 'Search';
-                    const drainRate = d.battery_drain_rate || d.batteryDrainRate || 0.35;
-                    const isRelay = curRole === 'Communication relay';
-                    const color = d.assigned_color || d.assignedColor || '#06B6D4';
-
-                    return (
-                      <div
-                        key={d.drone_id}
-                        onClick={() => setSelectedDroneId(d.drone_id)}
-                        className={`p-2.5 rounded-xl border transition cursor-pointer space-y-1.5 ${
-                          isSelected
-                            ? 'border-cyan-500 bg-cyan-950/30'
-                            : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/40'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-xs font-mono">
-                          <div className="flex items-center space-x-2">
-                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-                            <span className="font-bold text-slate-200">{d.drone_id}</span>
-                            <span className="text-[10px] text-slate-500">FL{d.floor || 1}</span>
-                          </div>
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                              status === 'HEALTHY'
-                                ? 'bg-emerald-950 text-emerald-400'
-                                : status === 'DEGRADED'
-                                ? 'bg-amber-950 text-amber-400'
-                                : 'bg-red-950 text-red-400'
-                            }`}
-                          >
-                            {status}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[10.5px] font-mono">
-                          <span className={isRelay ? 'text-purple-300 font-bold' : 'text-cyan-300'}>
-                            {curRole}
-                          </span>
-                          <span className="text-slate-400">
-                            {Math.round(d.battery)}% (-{drainRate}%/s)
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
                 </div>
               )}
 
-              {/* TAB 3: START CASUALTY TRIAGE & STAIRWELL RELAY */}
+              {/* TAB 2: FLEET TABLE (Shows exactly which subsystem is degraded per UAV) */}
+              {activeTab === 'FLEET' && (
+                <div className="space-y-2.5">
+                  <div className="text-xs text-slate-500 flex items-center justify-between pb-1">
+                    <span>Select a UAV row to inspect</span>
+                    <span className="font-medium text-slate-700">{drones.length} Active</span>
+                  </div>
+                  <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                    <table className="w-full text-left text-[11px]">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                        <tr>
+                          <th className="py-2 px-2.5 font-semibold">UAV</th>
+                          <th className="py-2 px-2 font-semibold">Health / Degraded</th>
+                          <th className="py-2 px-2.5 font-semibold text-right">Role &amp; Bat</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {drones.map((d) => {
+                          const isSelected = d.drone_id === selectedDroneId;
+                          const status = d.operational_status || d.operationalStatus || 'HEALTHY';
+                          const curRole = d.current_role || d.currentRole || 'Search';
+                          const drainRate = d.battery_drain_rate || d.batteryDrainRate || 0.35;
+                          const effectiveDrain = (drainRate * 0.35).toFixed(2);
+                          const isRelay = curRole.toLowerCase().includes('relay');
+                          const color = d.assigned_color || d.assignedColor || '#2563EB';
+                          const detailed = simState?.detailed_drone_states?.[d.drone_id];
+                          const degradedText = formatDegradedSummary(d, detailed);
+
+                          return (
+                            <tr
+                              key={d.drone_id}
+                              onClick={() => setSelectedDroneId(d.drone_id)}
+                              className={`transition cursor-pointer ${
+                                isSelected
+                                  ? 'bg-blue-50/80'
+                                  : 'hover:bg-slate-50'
+                              }`}
+                            >
+                              <td className="py-2 px-2.5 align-top">
+                                <div className="flex items-center space-x-1.5">
+                                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                                  <span className="font-semibold text-slate-900 whitespace-nowrap">{d.drone_id}</span>
+                                </div>
+                                <span className="text-[10px] text-slate-400 pl-3.5 block">FL{d.floor || 1}</span>
+                              </td>
+
+                              <td className="py-2 px-2 align-top">
+                                <span
+                                  className={`inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold ${
+                                    status === 'HEALTHY'
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : status === 'DEGRADED'
+                                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                      : 'bg-red-50 text-red-700 border border-red-200'
+                                  }`}
+                                >
+                                  {status}
+                                </span>
+                                <span className={`block mt-1 text-[10px] leading-tight ${
+                                  degradedText ? 'text-amber-700 font-medium' : 'text-slate-400'
+                                }`}>
+                                  {degradedText ? `Degraded: ${degradedText}` : 'All systems OK'}
+                                </span>
+                              </td>
+
+                              <td className="py-2 px-2.5 text-right align-top">
+                                <span className={`block font-medium truncate max-w-[115px] ml-auto ${
+                                  isRelay ? 'text-indigo-700' : 'text-slate-700'
+                                }`}>
+                                  {curRole.includes('Search')
+                                    ? 'Search'
+                                    : curRole.includes('Victim')
+                                    ? 'Thermal'
+                                    : curRole.includes('Mapping')
+                                    ? 'LiDAR Map'
+                                    : isRelay
+                                    ? 'Relay'
+                                    : 'Safe RTL'}
+                                </span>
+                                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                                  {Math.round(d.battery)}% (-{effectiveDrain}%)
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: CASUALTY TRIAGE */}
               {activeTab === 'TRIAGE' && (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-4 gap-1.5 text-center font-mono">
-                    <div className="bg-red-950/40 border border-red-500/30 rounded-lg p-1.5">
-                      <span className="text-[9px] text-red-400 font-bold block">RED</span>
-                      <span className="text-sm font-extrabold text-red-200">
+                  <div className="grid grid-cols-4 gap-1.5 text-center">
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-2">
+                      <span className="text-[10px] text-red-700 font-semibold block">RED</span>
+                      <span className="text-sm font-bold text-red-900">
                         {rawVictims.filter((v) => v.triage_tag === 'RED').length}
                       </span>
                     </div>
-                    <div className="bg-amber-950/40 border border-amber-500/30 rounded-lg p-1.5">
-                      <span className="text-[9px] text-amber-400 font-bold block">YELLOW</span>
-                      <span className="text-sm font-extrabold text-amber-200">
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-2">
+                      <span className="text-[10px] text-amber-700 font-semibold block">YELLOW</span>
+                      <span className="text-sm font-bold text-amber-900">
                         {rawVictims.filter((v) => v.triage_tag === 'YELLOW').length}
                       </span>
                     </div>
-                    <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-lg p-1.5">
-                      <span className="text-[9px] text-emerald-400 font-bold block">GREEN</span>
-                      <span className="text-sm font-extrabold text-emerald-200">
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
+                      <span className="text-[10px] text-emerald-700 font-semibold block">GREEN</span>
+                      <span className="text-sm font-bold text-emerald-900">
                         {rawVictims.filter((v) => v.triage_tag === 'GREEN').length}
                       </span>
                     </div>
-                    <div className="bg-cyan-950/40 border border-cyan-500/30 rounded-lg p-1.5">
-                      <span className="text-[9px] text-cyan-400 font-bold block">DROPS</span>
-                      <span className="text-sm font-extrabold text-cyan-200">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-2">
+                      <span className="text-[10px] text-blue-700 font-semibold block">DROPS</span>
+                      <span className="text-sm font-bold text-blue-900">
                         {rawVictims.filter((v) => v.payload_status === 'DELIVERED').length}
                       </span>
                     </div>
                   </div>
 
-                  {/* Skydio 3D Scan: Floor-by-Floor Coverage Progress */}
-                  <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5 text-[10px] font-mono">
-                    <span className="text-slate-400 font-bold uppercase block">Floor-by-Floor Scan Progress</span>
+                  {/* Floor Scan Progress */}
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+                    <span className="text-slate-700 font-semibold block">Floor Scan Progress</span>
                     {Array.from({ length: numFloors }, (_, i) => {
                       const fl = i + 1;
                       const floorDrones = drones.filter((d) => (d.floor || 1) === fl).length;
@@ -961,31 +1030,31 @@ export const LiveSimulationPage = () => {
                       const flPct = Math.min(99, Math.max(8, Math.round(baseCov * (floorDrones > 0 ? 1.05 : 0.65) - i * 6)));
                       return (
                         <div key={fl} className="flex items-center space-x-2">
-                          <span className="w-6 text-cyan-300 font-bold">{fl}F</span>
-                          <div className="flex-1 bg-slate-800 rounded-full h-1.5">
+                          <span className="w-6 text-slate-700 font-semibold">{fl}F</span>
+                          <div className="flex-1 bg-slate-200 rounded-full h-1.5">
                             <div
-                              className="h-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all"
+                              className="h-1.5 rounded-full bg-blue-600 transition-all"
                               style={{ width: `${flPct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right text-slate-300">{flPct}%</span>
+                          <span className="w-8 text-right text-slate-600 font-mono">{flPct}%</span>
                         </div>
                       );
                     })}
                   </div>
 
                   {/* Stairwell Relay Status */}
-                  <div className="p-2.5 rounded-xl border border-cyan-500/30 bg-cyan-950/30 text-xs font-mono space-y-1">
+                  <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-cyan-300 font-bold flex items-center space-x-1">
-                        <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+                      <span className="text-slate-800 font-semibold flex items-center space-x-1.5">
+                        <Radio className="w-3.5 h-3.5 text-blue-600" />
                         <span>Stairwell Relay</span>
                       </span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-900/60 text-cyan-200 font-bold">
-                        {stairwellRelayDrone ? 'ANCHORED' : 'STANDBY'}
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                        {stairwellRelayDrone ? 'Anchored' : 'Standby'}
                       </span>
                     </div>
-                    <p className="text-[10.5px] text-slate-300 font-sans">
+                    <p className="text-[11px] text-slate-600">
                       {stairwellRelayDrone
                         ? `${stairwellRelayDrone.drone_id} bridging inter-floor RF link (FL ${stairwellRelayDrone.floor || 2}).`
                         : 'Monitoring inter-floor RF links for partition.'}
@@ -1001,30 +1070,30 @@ export const LiveSimulationPage = () => {
                       return (
                         <div
                           key={v.id || idx}
-                          className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs font-mono space-y-1"
+                          className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-200 text-[11px] truncate pr-2">
+                            <span className="font-semibold text-slate-800 truncate pr-2">
                               {v.name || `Casualty #${v.id}`}
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                                 isRed
-                                  ? 'bg-red-950 text-red-300'
+                                  ? 'bg-red-50 text-red-700 border border-red-200'
                                   : isYellow
-                                  ? 'bg-amber-950 text-amber-300'
-                                  : 'bg-emerald-950 text-emerald-300'
+                                  ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               }`}
                             >
                               {v.triage_tag || 'DELAYED'}
                             </span>
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[11px] text-slate-500">
                             Floor {v.floor || 1} • {v.vital_temp_c || 37.0}°C • {v.pulse_bpm || 80} BPM
                           </div>
                           {isDelivered && (
-                            <div className="text-[10px] text-emerald-400 font-bold flex items-center space-x-1">
-                              <CheckCircle2 className="w-3 h-3" />
+                            <div className="text-[11px] text-emerald-700 font-medium flex items-center space-x-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Beacon Dropped ({v.payload_delivered_by || 'UAV'})</span>
                             </div>
                           )}
@@ -1035,16 +1104,16 @@ export const LiveSimulationPage = () => {
                 </div>
               )}
 
-              {/* TAB 4: ENVIRONMENT & EDGE FAULT INJECTOR */}
+              {/* TAB 4: ENVIRONMENT & FAULT INJECTOR */}
               {activeTab === 'ENV' && (
-                <div className="space-y-4 text-xs font-mono">
-                  <div className="space-y-3 pb-3 border-b border-slate-800">
+                <div className="space-y-4 text-xs">
+                  <div className="space-y-3 pb-3 border-b border-slate-200">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="flex items-center text-slate-300">
-                          <Wind className="w-3.5 h-3.5 mr-1 text-amber-400" /> Smoke / Dust:
+                        <span className="flex items-center text-slate-700 font-medium">
+                          <Wind className="w-3.5 h-3.5 mr-1.5 text-amber-600" /> Smoke / Dust:
                         </span>
-                        <span className="font-bold text-amber-400">{Math.round(dustLevel * 100)}%</span>
+                        <span className="font-semibold text-slate-900 font-mono">{Math.round(dustLevel * 100)}%</span>
                       </div>
                       <input
                         type="range"
@@ -1053,16 +1122,16 @@ export const LiveSimulationPage = () => {
                         step="0.05"
                         value={dustLevel}
                         onChange={onDustChange}
-                        className="w-full accent-amber-500 cursor-pointer"
+                        className="w-full accent-blue-600 cursor-pointer"
                       />
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="flex items-center text-slate-300">
-                          <Radio className="w-3.5 h-3.5 mr-1 text-cyan-400" /> P2P Comm Range:
+                        <span className="flex items-center text-slate-700 font-medium">
+                          <Radio className="w-3.5 h-3.5 mr-1.5 text-blue-600" /> P2P Comm Range:
                         </span>
-                        <span className="font-bold text-cyan-400">{commRange}m</span>
+                        <span className="font-semibold text-slate-900 font-mono">{commRange}m</span>
                       </div>
                       <input
                         type="range"
@@ -1071,78 +1140,138 @@ export const LiveSimulationPage = () => {
                         step="10"
                         value={commRange}
                         onChange={onCommRangeChange}
-                        className="w-full accent-cyan-500 cursor-pointer"
+                        className="w-full accent-blue-600 cursor-pointer"
                       />
                     </div>
                   </div>
 
-                  {/* Fault Injector */}
-                  <div className="space-y-2.5">
+                  {/* Custom Fault Injector */}
+                  <div className="space-y-2.5 pb-3 border-b border-slate-200">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-200 uppercase">Edge Fault Injector</span>
-                      {injectStatus && <span className="text-cyan-400 animate-pulse">{injectStatus}</span>}
+                      <span className="font-semibold text-slate-800">Fault Simulation</span>
+                      {injectStatus && <span className="text-blue-600 font-medium">{injectStatus}</span>}
                     </div>
 
                     <div>
-                      <label className="text-[10px] text-slate-400 block mb-0.5">Target Drone</label>
-                      <select
+                      <label className="text-[11px] text-slate-500 block mb-1">Target Drone</label>
+                      <StablePopoverSelect
                         value={selectedDroneId}
-                        onChange={(e) => setSelectedDroneId(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-slate-200"
-                      >
-                        {drones.map((d) => (
-                          <option key={d.drone_id} value={d.drone_id}>
-                            {d.drone_id}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setSelectedDroneId}
+                        compact
+                        options={drones.map((d) => {
+                          const st = d.operational_status || d.operationalStatus || 'HEALTHY';
+                          return {
+                            value: d.drone_id,
+                            label: d.drone_id,
+                            badge: st,
+                            dotClass:
+                              st === 'HEALTHY'
+                                ? 'bg-emerald-500'
+                                : st === 'DEGRADED'
+                                ? 'bg-amber-500'
+                                : 'bg-red-500'
+                          };
+                        })}
+                      />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[10px] text-slate-400 block mb-0.5">Component</label>
-                        <select
+                        <label className="text-[11px] text-slate-500 block mb-1">Component</label>
+                        <StablePopoverSelect
                           value={selectedComponent}
-                          onChange={(e) => setSelectedComponent(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-slate-200"
-                        >
-                          <option value="rgb_camera">RGB Camera</option>
-                          <option value="thermal_camera">Thermal FLIR</option>
-                          <option value="lidar">LiDAR</option>
-                          <option value="motor">Motor</option>
-                          <option value="battery">Battery</option>
-                          <option value="gps">GPS / GNSS</option>
-                          <option value="comm_radio">Comm Radio</option>
-                        </select>
+                          onChange={setSelectedComponent}
+                          compact
+                          options={[
+                            { value: 'rgb_camera', label: 'RGB Camera' },
+                            { value: 'thermal_camera', label: 'Thermal FLIR' },
+                            { value: 'lidar', label: 'LiDAR' },
+                            { value: 'motor', label: 'Motor' },
+                            { value: 'battery', label: 'Battery' },
+                            { value: 'gps', label: 'GPS / GNSS' },
+                            { value: 'comm_radio', label: 'Comm Radio' }
+                          ]}
+                        />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-400 block mb-0.5">Fault Type</label>
-                        <select
+                        <label className="text-[11px] text-slate-500 block mb-1">Fault Type</label>
+                        <StablePopoverSelect
                           value={faultType}
-                          onChange={(e) => setFaultType(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-slate-200"
-                        >
-                          <option value="hardware_failure">Hardware Fail</option>
-                          <option value="sensor_degradation">Sensor Drift</option>
-                          <option value="rapid_discharge">Rapid Drain</option>
-                          <option value="vibration_seizure">High Vibration</option>
-                          <option value="packet_corruption">RF Jamming</option>
-                        </select>
+                          onChange={setFaultType}
+                          compact
+                          options={[
+                            { value: 'hardware_failure', label: 'Hardware Fail' },
+                            { value: 'sensor_degradation', label: 'Sensor Drift' },
+                            { value: 'rapid_discharge', label: 'Rapid Drain' },
+                            { value: 'vibration_seizure', label: 'High Vibration' },
+                            { value: 'packet_corruption', label: 'RF Jamming' }
+                          ]}
+                        />
                       </div>
                     </div>
 
                     <div className="flex items-center space-x-2 pt-1">
                       <button
                         onClick={triggerFault}
-                        className="flex-1 py-2 rounded-lg font-bold bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white transition cursor-pointer"
+                        className="flex-1 py-2 rounded-lg font-medium bg-red-600 hover:bg-red-700 text-white transition cursor-pointer"
                       >
                         Inject Failure
                       </button>
                       <button
                         onClick={clearCurrentFault}
-                        className="px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer"
+                        className="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer font-medium"
                       >
                         Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Fault Scenarios (moved here from viewport footer to declutter map) */}
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-semibold text-slate-500 block">Quick Scenarios</span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() =>
+                          handleInjectFault({
+                            droneId: 'UAV-Alpha',
+                            component: 'rgb_camera',
+                            faultType: 'hardware_failure',
+                            severity: 1.0,
+                            gradual: false
+                          })
+                        }
+                        className="px-2.5 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 font-medium transition cursor-pointer flex items-center justify-center space-x-1"
+                      >
+                        <Zap className="w-3 h-3" />
+                        <span>Fail Alpha Cam</span>
+                      </button>
+                      <button
+                        onClick={() => handleIsolateComm('UAV-Alpha')}
+                        className="px-2.5 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-medium transition cursor-pointer flex items-center justify-center space-x-1"
+                      >
+                        <Radio className="w-3 h-3" />
+                        <span>Isolate Alpha</span>
+                      </button>
+                      <button
+                        onClick={() =>
+                          handleInjectFault({
+                            droneId: 'UAV-Beta',
+                            component: 'thermal_camera',
+                            faultType: 'sensor_drift',
+                            severity: 0.95,
+                            gradual: false
+                          })
+                        }
+                        className="px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition cursor-pointer flex items-center justify-center space-x-1"
+                      >
+                        <Zap className="w-3 h-3" />
+                        <span>Fail Beta Thermal</span>
+                      </button>
+                      <button
+                        onClick={clearAllFaults}
+                        className="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer"
+                      >
+                        Reset All Faults
                       </button>
                     </div>
                   </div>
@@ -1154,38 +1283,38 @@ export const LiveSimulationPage = () => {
       </div>
 
       {/* =================================================================== */}
-      {/* 4. ARCHITECTURE INFO MODAL (Hidden by default to prevent clutter)   */}
+      {/* 3. ARCHITECTURE INFO MODAL                                          */}
       {/* =================================================================== */}
       {showInfoModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-3 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center space-x-2">
-                <Award className="w-5 h-5 text-cyan-400" />
-                <h3 className="text-sm font-bold text-white font-mono">
-                  Autonomous Role Adaptation & Power Dynamics
+                <Award className="w-5 h-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Autonomous Role Adaptation &amp; Power Dynamics
                 </h3>
               </div>
               <button
                 onClick={() => setShowInfoModal(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-xs text-slate-300 space-y-2.5 leading-relaxed">
+            <div className="text-xs text-slate-600 space-y-2.5 leading-relaxed">
               <p>
-                <strong className="text-cyan-300">At Mission Start:</strong> All {drones.length} UAVs deploy in{' '}
+                <strong className="text-slate-900">At Mission Start:</strong> All {drones.length} UAVs deploy in{' '}
                 <em>Search and exploration</em> mode with identical sensor payloads, drawing battery at a uniform{' '}
                 <strong>0.35%/s</strong>.
               </p>
               <p>
-                <strong className="text-emerald-300">Post-Diagnosis Role Switch:</strong> When a drone suffers a
+                <strong className="text-slate-900">Post-Diagnosis Role Switch:</strong> When a drone suffers a
                 hardware failure (e.g., RGB camera or thermal drift), Stage 3 PyTorch isolates the fault and Stage 5
                 transitions it to <em>Communication relay</em>.
               </p>
               <p>
-                <strong className="text-purple-300">Eco-Hover & Task Auction:</strong> The relay node powers down
+                <strong className="text-slate-900">Eco-Hover &amp; Task Auction:</strong> The relay node powers down
                 camera gimbals and enters eco-hover at the central stairwell, cutting battery drain to{' '}
                 <strong>~0.10%/s (3.5× slower)</strong> while peers bid to acquire its surrendered search tasks.
               </p>

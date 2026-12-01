@@ -29,8 +29,8 @@ class SimulationBridge {
 
     if (this.intervalId) clearInterval(this.intervalId);
     
-    // Tick at 500ms intervals (2Hz simulation cycle)
-    const intervalMs = Math.max(100, Math.floor(500 / this.simSpeed));
+    // Tick at 850ms intervals so third-party observers can clearly follow role swaps & mesh routing
+    const intervalMs = Math.max(150, Math.floor(850 / this.simSpeed));
     this.intervalId = setInterval(() => this.tick(), intervalMs);
 
     if (this.io) {
@@ -63,7 +63,12 @@ class SimulationBridge {
 
   async reset(numDrones = 6, seed = 42, buildingComplexity = 'MEDIUM') {
     const wasRunning = this.isRunning;
-    if (this.intervalId) clearInterval(this.intervalId);
+    this.isRunning = false;
+    this.simSpeed = 1.0;
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
     
     try {
       const res = await pythonClient.post('/simulation/reset', {
@@ -89,7 +94,7 @@ class SimulationBridge {
 
   async tick() {
     try {
-      const res = await pythonClient.post('/simulation/step', { dt: 1.0 });
+      const res = await pythonClient.post('/simulation/step', { dt: 0.75 });
       const state = res.data;
       this.latestState = state;
 
@@ -98,9 +103,10 @@ class SimulationBridge {
       // Broadcast telemetry update
       this.io.emit('telemetry_update', state);
 
-      // Check events and broadcast specific socket channels
-      if (state.recent_events && state.recent_events.length > 0) {
-        for (const evt of state.recent_events) {
+      // Broadcast only newly generated events from THIS tick so role-switch listeners don't replay stale events
+      const tickEvents = Array.isArray(state.step_events) ? state.step_events : [];
+      if (tickEvents.length > 0) {
+        for (const evt of tickEvents) {
           if (evt.eventType === 'ROLE_CHANGED') {
             this.io.emit('role_changed', evt);
           } else if (evt.eventType === 'TASK_REASSIGNMENT_REQUESTED') {

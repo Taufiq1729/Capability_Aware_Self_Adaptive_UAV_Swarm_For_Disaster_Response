@@ -3,107 +3,50 @@
 @tailwind utilities;
 
 :root {
-  --bg-dark: #070B14;
-  --bg-card: rgba(11, 17, 30, 0.85);
-  --border-glass: rgba(56, 189, 248, 0.15);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --cyan-accent: #06B6D4;
-  --emerald-accent: #10B981;
-  --amber-accent: #F59E0B;
-  --rose-accent: #EF4444;
+  --bg-page: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --accent-blue: #2563EB;
+  --accent-emerald: #059669;
+  --accent-amber: #D97706;
+  --accent-red: #DC2626;
 }
 
 body {
   margin: 0;
-  background-color: #070B14;
-  color: #F1F5F9;
+  background-color: #F8FAFC;
+  color: #0F172A;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08) 0%, transparent 60%),
-    radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
   min-height: 100vh;
 }
 
-/* Glass card aerospace styling */
 .glass-panel {
-  background: rgba(11, 17, 30, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(56, 189, 248, 0.12);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
 }
 
 .glass-panel-glow {
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(6, 182, 212, 0.3);
-  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
 }
 
-/* Tactical HUD scanline effect */
-.hud-scanline {
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,0),
-    rgba(255,255,255,0) 50%,
-    rgba(0, 0, 0, 0.3) 50%,
-    rgba(0, 0, 0, 0.3)
-  );
-  background-size: 100% 4px;
-}
-
-/* Custom sleek dark scrollbar */
+/* Clean light scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #070B14;
+  background: #F1F5F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E2D4A;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #06B6D4;
-}
-
-/* Signal Pulse Animation */
-@keyframes signal-pulse {
-  0% { transform: scale(0.95); opacity: 0.9; }
-  50% { transform: scale(1.15); opacity: 0.4; }
-  100% { transform: scale(0.95); opacity: 0.9; }
-}
-
-.animate-signal {
-  animation: signal-pulse 2s infinite ease-in-out;
-}
-
-/* Radar Sweep Animation */
-@keyframes radar-sweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.radar-spinner {
-  animation: radar-sweep 4s linear infinite;
-}
-
-/* Neon glow utility classes */
-.glow-cyan {
-  text-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
-}
-
-.glow-emerald {
-  text-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
-}
-
-.glow-amber {
-  text-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
-}
-
-.glow-red {
-  text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+  background: #94A3B8;
 }

@@ -71,6 +71,8 @@ class UAVAgent:
         self.state_history: List[Dict[str, Any]] = []
         self.patrol_waypoints: List[Dict[str, float]] = []
         self.patrol_idx: int = 0
+        self.role_cooldown_steps: int = 0
+        self.status_latched: Optional[str] = None
 
     def set_patrol_route(self, waypoints: List[Dict[str, float]]):
         self.patrol_waypoints = waypoints
@@ -136,9 +138,9 @@ class UAVAgent:
                     self.target_x = max(70.0, min(world_width - 70.0, self.x + random.uniform(-130, 130)))
                     self.target_y = max(70.0, min(world_height - 70.0, self.y + random.uniform(-130, 130)))
 
-        # Boundary clamping
-        self.x = max(20.0, min(world_width - 20.0, self.x))
-        self.y = max(20.0, min(world_height - 20.0, self.y))
+        # Boundary clamping inside building perimeter walls
+        self.x = max(85.0, min(world_width - 85.0, self.x))
+        self.y = max(85.0, min(world_height - 85.0, self.y))
 
         # Append to trajectory trail (limit to 80 points)
         if len(self.trajectory) == 0 or math.hypot(self.x - self.trajectory[-1]["x"], self.y - self.trajectory[-1]["y"]) > 6.0:
@@ -184,21 +186,38 @@ class UAVAgent:
             }
         self.latest_diagnosis = diagnosis
 
-        # 4. Capability Estimation
+        # 4. Capability Estimation (monotonically latch DEGRADED/CRITICAL until explicitly cleared)
         cap_res = self.capability_estimator.estimate(telemetry, diagnosis)
         self.latest_capabilities = cap_res["capability_vector"]
-        self.operational_status = cap_res["operational_status"]
+        raw_status = cap_res["operational_status"]
+        if raw_status == "CRITICAL" or self.status_latched == "CRITICAL":
+            self.status_latched = "CRITICAL"
+            self.operational_status = "CRITICAL"
+        elif raw_status == "DEGRADED" or self.status_latched == "DEGRADED":
+            self.status_latched = "DEGRADED"
+            self.operational_status = "DEGRADED"
+        else:
+            self.operational_status = "HEALTHY"
 
-        # 5. Role Selection (incorporates diagnostic confidence & remaining capabilities)
+        # 5. Role Selection with stabilization cooldown (prevents rapid oscillating switches)
+        if self.role_cooldown_steps > 0:
+            self.role_cooldown_steps -= 1
+
         new_role, feasible_roles, reason = self.role_selector.select_best_role(
             self.current_role,
             self.latest_capabilities,
             telemetry["battery"]["remaining_pct"],
             diagnostic_confidence=diagnosis.get("diagnostic_confidence", 0.95)
         )
+        # Hold non-emergency role transitions until cooldown expires to keep fleet roles legible
+        if new_role != self.current_role and self.role_cooldown_steps > 0 and new_role != "Return to Home / Land":
+            new_role = self.current_role
+            reason = self.adaptation_reason
+
         role_changed = (new_role != self.current_role)
         previous_role = self.current_role
         if role_changed:
+            self.role_cooldown_steps = 12
             self.previous_role = self.current_role
             self.adaptation_reason = reason
             self.role_history.append({

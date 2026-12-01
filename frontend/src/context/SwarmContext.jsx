@@ -6,42 +6,54 @@ const SwarmContext = createContext(null);
 
 const DEFAULT_PATROL_ROUTES = {
   'UAV-Alpha': [
-    { x: 170, y: 130, z: 8, floor: 1 },
-    { x: 260, y: 140, z: 8, floor: 1 },
-    { x: 220, y: 220, z: 8, floor: 1 },
-    { x: 140, y: 180, z: 8, floor: 1 }
+    { x: 115, y: 115, z: 8, floor: 1 },
+    { x: 265, y: 115, z: 8, floor: 1 },
+    { x: 265, y: 270, z: 8, floor: 1 },
+    { x: 115, y: 270, z: 8, floor: 1 }
   ],
   'UAV-Beta': [
-    { x: 380, y: 130, z: 8, floor: 1 },
-    { x: 480, y: 140, z: 8, floor: 1 },
-    { x: 420, y: 240, z: 8, floor: 1 },
-    { x: 340, y: 190, z: 8, floor: 1 }
+    { x: 330, y: 115, z: 8, floor: 1 },
+    { x: 470, y: 115, z: 8, floor: 1 },
+    { x: 470, y: 270, z: 8, floor: 1 },
+    { x: 330, y: 270, z: 8, floor: 1 }
   ],
   'UAV-Gamma': [
-    { x: 590, y: 130, z: 8, floor: 1 },
-    { x: 670, y: 190, z: 8, floor: 1 },
-    { x: 580, y: 260, z: 8, floor: 1 },
-    { x: 520, y: 160, z: 8, floor: 1 }
+    { x: 535, y: 115, z: 8, floor: 1 },
+    { x: 685, y: 115, z: 8, floor: 1 },
+    { x: 685, y: 270, z: 8, floor: 1 },
+    { x: 535, y: 270, z: 8, floor: 1 }
   ],
   'UAV-Delta': [
-    { x: 400, y: 310, z: 18, floor: 2 },
-    { x: 490, y: 360, z: 18, floor: 2 },
-    { x: 340, y: 400, z: 18, floor: 2 },
-    { x: 280, y: 330, z: 18, floor: 2 }
+    { x: 115, y: 325, z: 18, floor: 2 },
+    { x: 265, y: 325, z: 18, floor: 2 },
+    { x: 265, y: 485, z: 18, floor: 2 },
+    { x: 115, y: 485, z: 18, floor: 2 }
   ],
   'UAV-Epsilon': [
-    { x: 600, y: 310, z: 18, floor: 2 },
-    { x: 680, y: 380, z: 18, floor: 2 },
-    { x: 560, y: 430, z: 18, floor: 2 },
-    { x: 490, y: 340, z: 18, floor: 2 }
+    { x: 330, y: 325, z: 18, floor: 2 },
+    { x: 470, y: 325, z: 18, floor: 2 },
+    { x: 470, y: 485, z: 18, floor: 2 },
+    { x: 330, y: 485, z: 18, floor: 2 }
   ],
   'UAV-Zeta': [
-    { x: 180, y: 260, z: 18, floor: 2 },
-    { x: 400, y: 310, z: 18, floor: 2 },
-    { x: 600, y: 310, z: 18, floor: 2 },
-    { x: 410, y: 450, z: 18, floor: 2 }
+    { x: 535, y: 325, z: 18, floor: 3 },
+    { x: 685, y: 325, z: 18, floor: 3 },
+    { x: 685, y: 485, z: 18, floor: 3 },
+    { x: 535, y: 485, z: 18, floor: 3 }
   ]
 };
+
+const DEFAULT_ROOMS = [
+  { id: 'M101', name: 'Emergency Triage Bay', floor: 1, x: 90, y: 70, w: 200, h: 150, type: 'TRIAGE' },
+  { id: 'M102', name: 'Main Clinic Reception & Lobby', floor: 1, x: 310, y: 70, w: 180, h: 150, type: 'RECEPTION' },
+  { id: 'M103', name: 'Pharmacy & Medical Supplies', floor: 1, x: 510, y: 70, w: 190, h: 150, type: 'PHARMACY' },
+  { id: 'M104', name: 'Central Stairwell & Elevator Shaft', floor: 1, x: 90, y: 240, w: 200, h: 150, type: 'SHAFT' },
+  { id: 'M201', name: 'Inpatient Ward A', floor: 2, x: 310, y: 240, w: 190, h: 150, type: 'WARD' },
+  { id: 'M202', name: 'ICU Trauma Bay', floor: 2, x: 520, y: 240, w: 180, h: 150, type: 'ICU' },
+  { id: 'M203', name: 'Doctors Consultation', floor: 2, x: 90, y: 410, w: 200, h: 150, type: 'CONSULTATION' },
+  { id: 'M301', name: 'Pathology & Diagnostics Lab', floor: 3, x: 310, y: 410, w: 190, h: 150, type: 'LABORATORY' },
+  { id: 'M302', name: 'Observation Roof Deck', floor: 3, x: 520, y: 410, w: 180, h: 150, type: 'ROOF_DECK' }
+];
 
 const ALL_DRONE_NAMES = [
   'UAV-Alpha', 'UAV-Beta', 'UAV-Gamma', 'UAV-Delta',
@@ -56,10 +68,10 @@ const ALL_DRONE_COLORS = [
 ];
 
 const SPAWN_POSITIONS = [
-  { x: 65, y: 520 }, { x: 105, y: 520 }, { x: 145, y: 520 },
-  { x: 65, y: 485 }, { x: 105, y: 485 }, { x: 145, y: 485 },
-  { x: 185, y: 520 }, { x: 225, y: 520 }, { x: 185, y: 485 },
-  { x: 225, y: 485 }, { x: 265, y: 520 }, { x: 265, y: 485 }
+  { x: 110, y: 525 }, { x: 220, y: 525 }, { x: 330, y: 525 },
+  { x: 450, y: 525 }, { x: 560, y: 525 }, { x: 670, y: 525 },
+  { x: 150, y: 475 }, { x: 260, y: 475 }, { x: 380, y: 475 },
+  { x: 490, y: 475 }, { x: 600, y: 475 }, { x: 700, y: 475 }
 ];
 
 function createDefaultSimulationState(count = 6, complexity = 'MEDIUM') {
@@ -176,6 +188,7 @@ function createDefaultSimulationState(count = 6, complexity = 'MEDIUM') {
     environment: {
       complexity,
       num_floors: numFloors,
+      rooms: DEFAULT_ROOMS,
       global_dust_level: 0.20,
       victims: initialVictims
     },
@@ -199,6 +212,18 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
   }
 
   const dt = 0.5;
+  const nextStep = (prevState.step || 0) + 1;
+  let nextWearStep = prevState.next_wear_step ?? (10 + Math.floor(Math.random() * 14));
+  let wearTargetId = null;
+  if (nextStep >= nextWearStep) {
+    const eligible = (prevState.drones || []).filter(
+      (dr) => (dr.current_role === 'Search and exploration' || dr.current_role === 'Victim detection') && !dr.role_adapted
+    );
+    if (eligible.length > 0) {
+      wearTargetId = eligible[Math.floor(Math.random() * eligible.length)].drone_id;
+    }
+    nextWearStep = nextStep + 14 + Math.floor(Math.random() * 18);
+  }
   const victimsList = prevState.environment?.victims || [];
   const allVictimsIdentified = victimsList.length > 0 && victimsList.every((v) => v.detected);
   const criticalVictim = victimsList.find((v) => v.triage_tag === 'RED' || v.triage_tag === 'YELLOW');
@@ -218,8 +243,12 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     let nextFloor = d.floor || 1;
     let nextZ = d.z || nextFloor * 8;
 
-    // Only allow Return to Home / Land if drone cannot perform any task (RTL role) OR all victims are identified
-    if (effectiveRole === 'Return to Home / Land' || swarmIntent === 'EMERGENCY_RTB' || allVictimsIdentified) {
+    // Only allow Return to Home / Land if drone cannot perform any task (RTL role) OR all victims found & coverage >= 90%
+    if (
+      effectiveRole === 'Return to Home / Land' ||
+      swarmIntent === 'EMERGENCY_RTB' ||
+      (allVictimsIdentified && (prevState.coverage_percent || 0) >= 90)
+    ) {
       target = { x: d.home_x ?? spawn.x, y: d.home_y ?? spawn.y };
       effectiveRole = 'Return to Home / Land';
     } else if (swarmIntent === 'MESH_HEAL' && (idx === 0 || effectiveRole === 'Communication relay')) {
@@ -228,22 +257,48 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     } else if (swarmIntent === 'VICTIM_CONVERGE' && criticalVictim && effectiveRole !== 'Communication relay') {
       const offsetAngle = (idx / Math.max(1, prevState.drones.length)) * Math.PI * 2;
       target = {
-        x: criticalVictim.x + Math.cos(offsetAngle) * 45,
-        y: criticalVictim.y + Math.sin(offsetAngle) * 45
+        x: criticalVictim.x + Math.cos(offsetAngle) * 65,
+        y: criticalVictim.y + Math.sin(offsetAngle) * 65
       };
       nextFloor = criticalVictim.floor || nextFloor;
       nextZ = nextFloor * 8;
-    } else if (
-      swarmIntent === 'DISPERSED_SEARCH' &&
-      (effectiveRole === 'Search and exploration' || effectiveRole === 'Victim detection')
-    ) {
-      // Assign each drone an individual, distinct undetected victim so drones never bunch up in pairs
-      const undetectedList = victimsList.filter((v) => !v.detected);
-      if (undetectedList.length > 0 && idx < undetectedList.length) {
-        const myVictim = undetectedList[(idx + (d.wpt_idx || 0)) % undetectedList.length];
-        target = { x: myVictim.x, y: myVictim.y };
-        nextFloor = myVictim.floor || nextFloor;
-        nextZ = nextFloor * 8;
+    } else if (swarmIntent === 'DISPERSED_SEARCH' && prevState.pheromone_grid) {
+      // Pick least-explored cell inside or nearest this drone's zone that stays far away from teammates
+      const pGrid = prevState.pheromone_grid;
+      const gRows = pGrid.length || 12;
+      const gCols = pGrid[0]?.length || 16;
+      const curDist = Math.hypot(target.x - d.x, target.y - d.y);
+      if (curDist <= 22.0) {
+        let bestScore = -1e9;
+        let bestFrontier = target;
+        const secCol = idx % 3;
+        const secRow = Math.floor(idx / 3) % 2;
+        const x0 = 95 + secCol * 205;
+        const x1 = x0 + 195;
+        const y0 = 95 + secRow * 205;
+        const y1 = y0 + 195;
+        for (let r = 1; r < gRows - 1; r++) {
+          const cy = (r + 0.5) * (600 / gRows);
+          if (cy < 95 || cy > 505) continue;
+          for (let c = 1; c < gCols - 1; c++) {
+            const cx = (c + 0.5) * (800 / gCols);
+            if (cx < 95 || cx > 705) continue;
+            const unexplored = 1.0 - (pGrid[r]?.[c]?.explored || 0);
+            let minPeer = 999;
+            prevState.drones.forEach((other, j) => {
+              if (j !== idx) {
+                minPeer = Math.min(minPeer, Math.hypot(cx - other.x, cy - other.y));
+              }
+            });
+            const inZone = cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 ? 80 : 0;
+            const sc = unexplored * 200 + inZone + Math.min(160, minPeer) * 0.7 - Math.hypot(cx - d.x, cy - d.y) * 0.25;
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestFrontier = { x: cx, y: cy, floor: d.floor || 1 };
+            }
+          }
+        }
+        target = bestFrontier;
       }
     }
 
@@ -268,8 +323,8 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     nextX = Math.max(40, Math.min(760, nextX));
     nextY = Math.max(40, Math.min(560, nextY));
 
-    // Battery drain (preserve 2 decimals so eco-relay 0.05/tick never rounds back to same value)
-    const drain = (d.battery_drain_rate || (isRelay ? 0.10 : 0.35)) * dt;
+    // Gentle battery drain (~0.12%/step in search, ~0.035%/step in eco-relay)
+    const drain = (d.battery_drain_rate || (isRelay ? 0.10 : 0.35)) * 0.35 * dt;
     const nextBattery = Math.max(8, (d.battery ?? 100) - drain);
 
     // Append to trajectory breadcrumbs
@@ -292,17 +347,17 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     };
   });
 
-  // Inter-Agent Collision Avoidance Separation Vector (Auterion / Swarm Studio)
+  // Inter-Agent Spatial Dispersion (keeps every UAV safely distanced across the map)
   const drones = rawDrones.map((d, i) => {
     let sepX = 0;
     let sepY = 0;
     rawDrones.forEach((other, j) => {
-      if (i === j || (d.floor || 1) !== (other.floor || 1)) return;
+      if (i === j) return;
       const dx = d.x - other.x;
       const dy = d.y - other.y;
       const dist = Math.hypot(dx, dy);
-      if (dist > 0.1 && dist < 44) {
-        const push = ((44 - dist) / 44) * 5.0;
+      if (dist > 0.1 && dist < 85) {
+        const push = ((85 - dist) / 85) * 14.0;
         sepX += (dx / dist) * push;
         sepY += (dy / dist) * push;
       }
@@ -324,16 +379,10 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     };
     caps.c_Energy = Number(Math.max(0.05, droneBattery / 100).toFixed(3));
 
-    // Spontaneous disaster-environment component wear (starts at step 6, every 7 steps)
+    // Random stochastic disaster wear (random eligible drone at random intervals)
     let wearNote = null;
-    if (
-      nextStep >= 6 &&
-      (nextStep - 6) % 7 === 0 &&
-      i === (Math.floor((nextStep - 6) / 7) % prevState.drones.length) &&
-      d.current_role === 'Search and exploration' &&
-      !d.role_adapted
-    ) {
-      const wearMode = Math.floor((nextStep - 6) / 7) % 4;
+    if (d.drone_id === wearTargetId) {
+      const wearMode = Math.floor(Math.random() * 4);
       if (wearMode === 0) {
         caps = { ...caps, c_RGB: 0.18, c_Thermal: 0.94 };
         wearNote = 'Dust/debris fouled RGB optics; Thermal FLIR healthy';
@@ -380,22 +429,22 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
       opStatus = 'CRITICAL';
       adaptationReason =
         caps.c_Communication < 0.55 || d.comm_isolated
-          ? `Comm fault (c_Comm=${caps.c_Communication.toFixed(2)}, Conf=${Math.round(diagConf * 100)}%): Relay barred. Returning to takeoff location.`
-          : `Safety RTL (Bat=${droneBattery.toFixed(1)}%, Conf=${Math.round(diagConf * 100)}%).`;
+          ? `Radio link lost (${Math.round(diagConf * 100)}% confidence) — stepping down from mesh and returning safely to base; nearby healthy drones bridge coverage.`
+          : `Battery critically low (${droneBattery.toFixed(1)}%) — returning to base safely while healthy drones take over this sector.`;
     } else if (nextRole === 'Search and exploration' && caps.c_RGB < 0.50) {
       opStatus = 'DEGRADED';
       if (caps.c_Thermal >= 0.55 && caps.c_Mobility >= 0.35) {
         nextRole = 'Victim detection';
-        adaptationReason = `Autonomous switch (${wearNote || 'RGB degraded'}, Conf=${Math.round(diagConf * 100)}%): Switched to Thermal Victim Detection.`;
+        adaptationReason = `RGB camera obscured (${wearNote || 'dust/smoke'}) — switched to Thermal Victim Detection so heat scans continue uninterrupted.`;
       } else if (caps.c_LiDAR >= 0.50 && caps.c_Localization >= 0.50) {
         nextRole = 'Mapping and reconnaissance';
-        adaptationReason = `Autonomous switch (${wearNote || 'Optics degraded'}, Conf=${Math.round(diagConf * 100)}%): Switched to LiDAR Mapping.`;
+        adaptationReason = `Cameras failed (${wearNote || 'optic wear'}) — switched to LiDAR Mapping to map rooms by laser and guide teammates.`;
       } else if (caps.c_Communication >= 0.55) {
         nextRole = 'Communication relay';
-        adaptationReason = `Autonomous switch (${wearNote || 'Sensors degraded'}, Conf=${Math.round(diagConf * 100)}%): Switched to Eco Communication Relay.`;
+        adaptationReason = `Search sensors offline (${wearNote || 'sensor wear'}) — hovering as a Mesh Comm Relay so teammates stay connected across floors.`;
       }
-    } else if (isDegraded) {
-      opStatus = 'DEGRADED';
+    } else if (isDegraded || d.operational_status === 'DEGRADED' || d.operational_status === 'CRITICAL') {
+      opStatus = d.operational_status === 'CRITICAL' ? 'CRITICAL' : 'DEGRADED';
     }
 
     const roleAdapted = nextRole !== (d.initial_role || 'Search and exploration');
@@ -406,10 +455,10 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
       nextRole === 'Return to Home / Land' || opStatus === 'CRITICAL'
         ? 'LOA-1: EMERGENCY RTL'
         : d.comm_isolated
-        ? 'LOA-2: SAFE LOCAL FALLBACK'
-        : roleAdapted
-        ? 'LOA-3: ROLE-ADAPTED'
-        : 'LOA-4: FULL AUTONOMY';
+          ? 'LOA-2: SAFE LOCAL FALLBACK'
+          : roleAdapted
+            ? 'LOA-3: ROLE-ADAPTED'
+            : 'LOA-4: FULL AUTONOMY';
 
     return {
       ...d,
@@ -436,8 +485,8 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     prevState.pheromone_grid && prevState.pheromone_grid.length === rows
       ? prevState.pheromone_grid
       : Array.from({ length: rows }, () =>
-          Array.from({ length: cols }, () => ({ explored: 0, victim_cue: 0 }))
-        );
+        Array.from({ length: cols }, () => ({ explored: 0, victim_cue: 0 }))
+      );
 
   const pheromoneGrid = prevGrid.map((row, r) =>
     row.map((cell, c) => {
@@ -493,7 +542,11 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
 
   const detectedCount = victims.filter((v) => v.detected).length;
   const simTime = (prevState.sim_time || 0) + dt;
-  const coverage = Math.min(98, (prevState.coverage_percent || 22) + 0.35);
+  const exploredCount = pheromoneGrid.reduce(
+    (acc, row) => acc + row.filter((cell) => cell.explored > 0.12).length,
+    0
+  );
+  const coverage = Math.min(99, Math.max(prevState.coverage_percent || 0, Math.round((exploredCount / (cols * rows)) * 100)));
 
   const newRoleEvents = drones
     .filter((d, idx) => d.current_role !== prevState.drones[idx]?.current_role)
@@ -515,12 +568,14 @@ function stepLocalSimulation(prevState, complexity = 'MEDIUM', swarmIntent = 'DI
     ...prevState,
     sim_time: Math.round(simTime * 10) / 10,
     step: (prevState.step || 0) + 1,
+    next_wear_step: nextWearStep,
     coverage_percent: Math.round(coverage),
     victims_detected: detectedCount,
     total_victims: victims.length,
     drones,
     detailed_drone_states: detailedStates,
     pheromone_grid: pheromoneGrid,
+    step_events: newRoleEvents,
     recent_events: [...newRoleEvents, ...(prevState.recent_events || [])].slice(0, 30),
     environment: {
       ...prevState.environment,
@@ -643,17 +698,16 @@ export const SwarmProvider = ({ children }) => {
     };
   }, []);
 
-  // Autonomous simulation loop with 1.5s backend telemetry watchdog:
-  // Yields to backend when live packets arrive; takes over automatically if backend stream stalls or is offline.
+  // Autonomous simulation loop ONLY when backend socket stream is offline (>6s silent):
+  // Never interleave local steps over live backend Socket.IO packets (prevents state blinking).
   useEffect(() => {
     if (!isRunning) return;
 
-    const intervalMs = Math.max(120, Math.floor(380 / simSpeed));
+    const intervalMs = Math.max(150, Math.floor(750 / simSpeed));
     const timer = setInterval(() => {
       if (replayIndex !== null) return;
-      if (connectionStatus === 'connected' && Date.now() - lastTelemetryAtRef.current < 1500) {
-        return;
-      }
+      if (connectionStatus === 'connected') return;
+      if (Date.now() - lastTelemetryAtRef.current < 6000) return;
       setSimState((prev) => {
         const next = stepLocalSimulation(prev, buildingComplexity, swarmIntent);
         setMissionHistory((hist) => [...hist, next].slice(-120));
@@ -676,6 +730,7 @@ export const SwarmProvider = ({ children }) => {
   const handleStart = async () => {
     userStartedRef.current = true;
     ignoreStopUntilRef.current = Date.now() + 3000;
+    lastTelemetryAtRef.current = Date.now();
     setIsRunning(true);
     try {
       await api.startSimulation();
@@ -710,6 +765,7 @@ export const SwarmProvider = ({ children }) => {
     userStartedRef.current = false;
     ignoreStopUntilRef.current = 0;
     setIsRunning(false);
+    setSimSpeed(1.0);
     setDroneCount(numDrones);
     setBuildingComplexity(complexity);
     setReplayIndex(null);
