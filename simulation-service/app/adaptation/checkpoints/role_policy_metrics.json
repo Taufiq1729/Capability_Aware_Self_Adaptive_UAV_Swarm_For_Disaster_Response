@@ -1,0 +1,8 @@
+{
+  "train_samples": 3600,
+  "val_samples": 900,
+  "test_samples": 1200,
+  "val_accuracy": 0.96,
+  "test_accuracy": 0.9583,
+  "test_macro_f1": 0.9561
+}

@@ -1,10 +1,13 @@
 from typing import Dict, Any, List, Optional, Tuple
 
+from app.adaptation.role_policy_model import RolePolicyEvaluator
+
 class SafetyConstrainedRoleSelector:
     """
     Stage 5: Safety-Constrained Adaptive Role Selector.
-    Enforces STRICT hard constraints and battery safety margins.
-    A weighted score NEVER compensates for a failed mandatory component.
+    Enforces STRICT hard constraints and battery safety margins, then uses
+    the trained PyTorch RolePolicyNet to select the best feasible role from
+    deeper-scan outcomes and mission status.
     """
     ROLES = [
         "Search and exploration",
@@ -16,6 +19,7 @@ class SafetyConstrainedRoleSelector:
 
     def __init__(self, drone_id: str):
         self.drone_id = drone_id
+        self.policy_ai = RolePolicyEvaluator()
 
     def evaluate_role_feasibility(self, cap: Dict[str, float], battery_pct: float) -> Dict[str, bool]:
         """
@@ -96,7 +100,9 @@ class SafetyConstrainedRoleSelector:
         cap: Dict[str, float],
         battery_pct: float,
         mission_needs: Optional[Dict[str, int]] = None,
-        diagnostic_confidence: float = 0.95
+        diagnostic_confidence: float = 0.95,
+        scan_outcome: Optional[Dict[str, Any]] = None,
+        mission_context: Optional[Dict[str, Any]] = None,
     ) -> Tuple[str, List[str], str]:
         """
         Stage 5: Autonomous Safety-Constrained Role Selection.
@@ -152,8 +158,34 @@ class SafetyConstrainedRoleSelector:
         elif current_role == "Communication relay" and cap.get("c_Communication", 0.0) < 0.55:
             current_role_viable = False
 
-        # Autonomous utility calculation for feasible candidate roles
-        # Weighted operational utility matching surviving onboard sensors
+        # Core Role-Switching AI (PyTorch RolePolicyNet) masked by hard safety feasibility
+        if self.policy_ai.checkpoint_loaded:
+            ai_pred = self.policy_ai.predict_role_probabilities(
+                cap=cap,
+                battery_pct=battery_pct,
+                diagnostic_confidence=diagnostic_confidence,
+                scan_outcome=scan_outcome,
+                mission_context=mission_context,
+                current_role=current_role,
+            )
+            probs = ai_pred["probabilities"]
+            feasible_probs = {r: probs.get(r, 0.0) for r in feasible_roles}
+            best_role = max(feasible_probs.items(), key=lambda x: x[1])[0]
+
+            if current_role_viable:
+                current_prob = feasible_probs.get(current_role, 0.0)
+                best_prob = feasible_probs[best_role]
+                if best_prob - current_prob <= 0.15:
+                    return current_role, feasible_roles, "Current role constraints satisfied and operational"
+
+            reason = (
+                f"RolePolicyNet AI adaptation (p={feasible_probs[best_role]:.2f}, "
+                f"Diag Conf: {round(diagnostic_confidence * 100)}%): "
+                f"Switched '{current_role}' -> '{best_role}'"
+            )
+            return best_role, feasible_roles, reason
+
+        # Fallback utility calculation if checkpoint is unavailable
         role_utilities = {}
         for r in feasible_roles:
             if r == "Search and exploration":

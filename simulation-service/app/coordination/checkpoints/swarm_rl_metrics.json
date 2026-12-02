@@ -1,0 +1,7 @@
+{
+  "algorithm": "Parameter-Shared Multi-Agent PPO (MAPPO)",
+  "episodes": 120,
+  "training_time_sec": 115.23,
+  "initial_avg_reward": 20.366,
+  "final_avg_reward": 23.794
+}

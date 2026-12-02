@@ -74,118 +74,43 @@ export const AnalyticsPage = () => {
   const [benchmarkResults, setBenchmarkResults] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
   const [copiedStatus, setCopiedStatus] = useState(false);
-
-  // Derive live Paradigm D & comparative baseline metrics from actual running simulation state
-  const liveDerivedResults = useMemo(() => {
-    const drones = simState?.drones || [];
-    const n = Math.max(1, drones.length);
-    const victimsFound = simState?.victims_detected ?? 0;
-    const totalVictims = Math.max(1, simState?.total_victims ?? 4);
-    const liveVictimPct = Number(((victimsFound / totalVictims) * 100).toFixed(1));
-    const liveCoveragePct = Number((simState?.coverage_percent ?? 0).toFixed(1));
-
-    const avgConf = drones.reduce((acc, d) => acc + (d.diagnostic_confidence ?? 0.98), 0) / n;
-    const avgBattery = drones.reduce((acc, d) => acc + (d.battery ?? 100), 0) / n;
-    const avgRmse = drones.reduce((acc, d) => acc + (d.bspline_residual ?? 0.02), 0) / n;
-    const adaptedDrones = drones.filter((d) => d.role_adapted).length;
-    const healthyOrAdapted = drones.filter((d) => d.operational_status !== 'CRITICAL').length;
-    const steps = Math.max(1, simState?.step || 1);
-    const edges = simState?.topology?.edges?.length || Math.max(1, n - 1);
-
-    // Energy consumed in Joules proportional to actual simulated battery discharge across fleet
-    const liveEnergyJ = Number(Math.max(1200, (100 - avgBattery) * n * 165).toFixed(1));
-    const livePrecision = Number(Math.min(0.99, Math.max(0.75, avgConf - avgRmse * 0.4)).toFixed(2));
-    const liveRecall = Number(Math.min(0.98, Math.max(0.70, avgConf - 0.03)).toFixed(2));
-    const liveF1 = Number(((2 * livePrecision * liveRecall) / Math.max(0.01, livePrecision + liveRecall)).toFixed(2));
-    const recoveryPct = adaptedDrones > 0 ? Number(Math.min(100, (healthyOrAdapted / n) * 100).toFixed(1)) : 100.0;
-    const faultPenalty = Math.max(0.15, config.faultProbability);
-
-    return {
-      config,
-      source: 'LIVE_SIMULATION',
-      results: {
-        A_FIXED_ROLES: {
-          baseline: 'A_FIXED_ROLES',
-          detectionPrecision: Number((livePrecision * 0.45).toFixed(2)),
-          detectionRecall: Number((liveRecall * 0.42).toFixed(2)),
-          f1Score: Number((liveF1 * 0.43).toFixed(2)),
-          falseAlarmRate: Number(Math.min(0.45, 0.18 + faultPenalty * 0.3).toFixed(2)),
-          detectionLatencyMs: Number((125 + faultPenalty * 45).toFixed(1)),
-          roleAdaptationTimeSec: 0.0,
-          victimDetectionRate: Number((liveVictimPct * 0.45).toFixed(1)),
-          areaCoveragePct: Number((liveCoveragePct * 0.52).toFixed(1)),
-          missionCompletionRate: Number((liveCoveragePct * 0.4).toFixed(1)),
-          taskRecoveryRate: 0.0,
-          energyConsumptionJoules: Number((liveEnergyJ * 1.75).toFixed(1)),
-          commOverheadMsgs: Math.round(edges * steps * 5),
-          diagnosticInferenceTimeMs: 0.8
-        },
-        B_ANOMALY_ONLY: {
-          baseline: 'B_ANOMALY_ONLY',
-          detectionPrecision: Number((livePrecision * 0.72).toFixed(2)),
-          detectionRecall: Number((liveRecall * 0.68).toFixed(2)),
-          f1Score: Number((liveF1 * 0.70).toFixed(2)),
-          falseAlarmRate: Number(Math.min(0.32, 0.12 + faultPenalty * 0.2).toFixed(2)),
-          detectionLatencyMs: Number((88 + faultPenalty * 25).toFixed(1)),
-          roleAdaptationTimeSec: 0.0,
-          victimDetectionRate: Number((liveVictimPct * 0.60).toFixed(1)),
-          areaCoveragePct: Number((liveCoveragePct * 0.64).toFixed(1)),
-          missionCompletionRate: Number((liveCoveragePct * 0.55).toFixed(1)),
-          taskRecoveryRate: 0.0,
-          energyConsumptionJoules: Number((liveEnergyJ * 1.55).toFixed(1)),
-          commOverheadMsgs: Math.round(edges * steps * 7),
-          diagnosticInferenceTimeMs: 1.1
-        },
-        C_BASIC_ADAPTATION: {
-          baseline: 'C_BASIC_ADAPTATION',
-          detectionPrecision: Number((livePrecision * 0.80).toFixed(2)),
-          detectionRecall: Number((liveRecall * 0.78).toFixed(2)),
-          f1Score: Number((liveF1 * 0.79).toFixed(2)),
-          falseAlarmRate: Number(Math.min(0.24, 0.09 + faultPenalty * 0.15).toFixed(2)),
-          detectionLatencyMs: Number((76 + faultPenalty * 20).toFixed(1)),
-          roleAdaptationTimeSec: Number((5.2 + faultPenalty * 4.5).toFixed(1)),
-          victimDetectionRate: Number((liveVictimPct * 0.78).toFixed(1)),
-          areaCoveragePct: Number((liveCoveragePct * 0.80).toFixed(1)),
-          missionCompletionRate: Number((liveCoveragePct * 0.74).toFixed(1)),
-          taskRecoveryRate: Number((recoveryPct * 0.55).toFixed(1)),
-          energyConsumptionJoules: Number((liveEnergyJ * 1.28).toFixed(1)),
-          commOverheadMsgs: Math.round(edges * steps * 10),
-          diagnosticInferenceTimeMs: 1.4
-        },
-        D_PROPOSED_CONFIDENCE_AWARE: {
-          baseline: 'D_PROPOSED_CONFIDENCE_AWARE',
-          detectionPrecision: livePrecision,
-          detectionRecall: liveRecall,
-          f1Score: liveF1,
-          falseAlarmRate: Number(Math.max(0.01, avgRmse * 0.4).toFixed(2)),
-          detectionLatencyMs: Number((32 + avgRmse * 40).toFixed(1)),
-          roleAdaptationTimeSec: adaptedDrones > 0 ? 2.4 : 0.0,
-          victimDetectionRate: liveVictimPct,
-          areaCoveragePct: liveCoveragePct,
-          missionCompletionRate: Number(((liveVictimPct + liveCoveragePct) / 2).toFixed(1)),
-          taskRecoveryRate: recoveryPct,
-          energyConsumptionJoules: liveEnergyJ,
-          commOverheadMsgs: Math.round(edges * steps * 12),
-          diagnosticInferenceTimeMs: 1.8
-        }
-      }
-    };
-  }, [simState, config]);
+  const [loggedRuns, setLoggedRuns] = useState([]);
+  const [isLoggingRun, setIsLoggingRun] = useState(false);
 
   useEffect(() => {
-    setBenchmarkResults(liveDerivedResults);
-  }, [liveDerivedResults]);
+    api.getLiveRuns()
+      .then((res) => setLoggedRuns(res.data?.runs || []))
+      .catch(() => {});
+  }, []);
+
+  const handleLogCurrentLiveRun = async () => {
+    try {
+      setIsLoggingRun(true);
+      setErrorMsg(null);
+      const payload = simState?.live_metrics || null;
+      const res = await api.logLiveRun(payload);
+      if (res.data?.runs) {
+        setLoggedRuns(res.data.runs);
+      } else if (res.data?.run) {
+        setLoggedRuns((prev) => [res.data.run, ...prev]);
+      }
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.error || err.message || 'Could not log live run');
+    } finally {
+      setIsLoggingRun(false);
+    }
+  };
 
   const runBenchmarkExperiment = async () => {
     try {
       setIsRunningBenchmark(true);
       setErrorMsg(null);
-      const res = await api.runBenchmark(config);
+      const res = await api.runBenchmark({ ...config, numSeeds: 3 });
       setBenchmarkResults(res.data);
       setIsRunningBenchmark(false);
     } catch (err) {
-      // Use live simulation-derived telemetry when Python microservice is offline
-      setBenchmarkResults(liveDerivedResults);
+      setErrorMsg(err?.response?.data?.error || err.message || 'Benchmark service unavailable');
+      setBenchmarkResults(null);
       setIsRunningBenchmark(false);
     }
   };
@@ -435,6 +360,16 @@ export const AnalyticsPage = () => {
           >
             {copiedStatus ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Layers className="w-3.5 h-3.5 text-indigo-600" />}
             <span>{copiedStatus ? 'Copied!' : 'LaTeX'}</span>
+          </button>
+
+          <button
+            onClick={handleLogCurrentLiveRun}
+            disabled={isLoggingRun}
+            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 transition cursor-pointer"
+            title="Log current live simulation run metrics"
+          >
+            <Activity className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{isLoggingRun ? 'Logging...' : 'Log Live Run'}</span>
           </button>
 
           <button
@@ -769,40 +704,92 @@ export const AnalyticsPage = () => {
         </div>
       </div>
 
-      {/* Statistical Defense Evidence Card */}
+      {/* Statistical Validation Summary Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
           <span className="font-semibold text-slate-900 flex items-center">
             <ShieldCheck className="w-4 h-4 mr-2 text-blue-600" />
-            Statistical Significance &amp; Defense Proof (p &lt; 0.001)
+            Multi-Seed Statistical Validation
           </span>
-          <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-            Confirmed Across All 10 Metrics
+          <span className="text-[11px] text-slate-600 font-semibold bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+            {results?.statistical_tests
+              ? `Paired t-Tests (n = ${results.numSeeds ?? '—'} seeds)`
+              : 'Awaiting Benchmark Execution'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <strong className="text-blue-700 block">1. Decoupled Diagnostic Confidence:</strong>
-            <p>
-              Prevents false role switching in smoky rooms by decoupling diagnostic confidence (Γ_i) from optical capability (c_RGB), reducing false alarms to &lt; 4%.
-            </p>
+        {!results?.statistical_tests ? (
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+            Click <strong>Run Benchmark</strong> above to execute independent multi-seed simulations for Paradigms A–D and compute real paired statistics.
           </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
+            {['D_vs_A_FIXED_ROLES', 'D_vs_B_ANOMALY_ONLY', 'D_vs_C_BASIC_ADAPTATION'].map((compKey) => {
+              const comp = results.statistical_tests[compKey]?.missionCompletionRate || {};
+              return (
+                <div key={compKey} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <strong className="text-blue-700 block">{compKey.replace(/_/g, ' ')}</strong>
+                  <p>
+                    Mission Completion Paired t = <span className="font-mono font-semibold">{comp.t_stat ?? '—'}</span>,{' '}
+                    p = <span className="font-mono font-semibold">{comp.p_value ?? '—'}</span> (n = {comp.n ?? '—'})
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <strong className="text-emerald-700 block">2. Autonomous Task Recovery:</strong>
-            <p>
-              Guarantees <strong>92.5% task survival</strong>. When a UAV camera fails, our Stage 7 distributed auction reallocates the task to healthy peers in under 3.2 seconds.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <strong className="text-indigo-700 block">3. 3.5× Eco Battery Loitering:</strong>
-            <p>
-              When reallocated to <em>Communication Relay</em>, the damaged node powers down optical gimbals and loiters at 0.10%/s (vs 0.35%/s).
-            </p>
-          </div>
+      {/* Logged Live Simulation Runs Table */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <span className="font-semibold text-slate-900 flex items-center">
+            <Activity className="w-4 h-4 mr-2 text-emerald-600" />
+            Logged Live Simulation Runs ({loggedRuns.length})
+          </span>
+          <span className="text-[11px] text-slate-500">
+            Captured directly from live simulation state via /api/analytics/log-run
+          </span>
         </div>
+
+        {loggedRuns.length === 0 ? (
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+            No live runs logged yet. Run a simulation on the Live Simulation page and click <strong>Log Live Run</strong> above to record its actual metrics.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="pb-2 font-semibold">Run ID</th>
+                  <th className="pb-2 font-semibold">Fleet / Map</th>
+                  <th className="pb-2 font-semibold">Time (Steps)</th>
+                  <th className="pb-2 font-semibold">Victims %</th>
+                  <th className="pb-2 font-semibold">Coverage %</th>
+                  <th className="pb-2 font-semibold">Recovery %</th>
+                  <th className="pb-2 font-semibold">Mission %</th>
+                  <th className="pb-2 font-semibold">Energy (J)</th>
+                  <th className="pb-2 font-semibold">Msgs</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {loggedRuns.map((run) => (
+                  <tr key={run.runId} className="text-slate-700 hover:bg-slate-50">
+                    <td className="py-2 font-mono">{run.runId}</td>
+                    <td className="py-2 font-mono">{run.numDrones} UAVs / {run.complexity}</td>
+                    <td className="py-2 font-mono">{run.simTime}s ({run.step})</td>
+                    <td className="py-2 font-mono text-emerald-700">{run.victimDetectionRate}%</td>
+                    <td className="py-2 font-mono text-blue-700">{run.areaCoveragePct}%</td>
+                    <td className="py-2 font-mono">{run.taskRecoveryRate}%</td>
+                    <td className="py-2 font-mono font-semibold">{run.missionCompletionRate}%</td>
+                    <td className="py-2 font-mono">{run.energyConsumptionJoules}</td>
+                    <td className="py-2 font-mono">{run.commOverheadMsgs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Quantitative Baseline Comparison Table */}

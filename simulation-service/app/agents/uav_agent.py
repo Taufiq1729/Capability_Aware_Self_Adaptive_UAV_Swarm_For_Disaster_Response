@@ -7,6 +7,7 @@ from app.edge_ai.anomaly_detector import EdgeAnomalyDetector
 from app.edge_ai.fault_diagnoser import EdgeFaultDiagnoser
 from app.edge_ai.capability_estimator import CapabilityEstimator
 from app.adaptation.role_selector import SafetyConstrainedRoleSelector
+from app.coordination.rl_swarm_controller import SwarmRLController
 
 class UAVAgent:
     """
@@ -57,6 +58,8 @@ class UAVAgent:
         self.fault_diagnoser = EdgeFaultDiagnoser(drone_id)
         self.capability_estimator = CapabilityEstimator(drone_id)
         self.role_selector = SafetyConstrainedRoleSelector(drone_id)
+        self.rl_controller = SwarmRLController()
+        self.prev_heading = (0.0, 0.0)
         
         # Current state cache
         self.latest_telemetry: Dict[str, Any] = {}
@@ -89,9 +92,16 @@ class UAVAgent:
         if tz is not None:
             self.target_z = tz
 
-    def update_motion(self, dt: float = 1.0, world_width: float = 800.0, world_height: float = 600.0):
+    def update_motion(
+        self,
+        dt: float = 1.0,
+        world_width: float = 800.0,
+        world_height: float = 600.0,
+        rl_obs: Optional[List[float]] = None,
+    ):
         """
-        Updates drone position towards target with mobility capability speed modulation.
+        Updates drone position towards target with mobility capability speed modulation
+        and optional trained Multi-Agent PPO (MAPPO) role-specific steering.
         """
         c_mob = self.latest_capabilities.get("c_Mobility", 1.0)
         
@@ -110,7 +120,26 @@ class UAVAgent:
         dy = self.target_y - self.y
         dist = math.hypot(dx, dy)
 
-        if dist > 3.0:
+        if self.current_role != "Return to Home / Land" and rl_obs is not None and self.rl_controller.checkpoint_loaded:
+            rl_vx, rl_vy = self.rl_controller.predict_steering(rl_obs)
+            w_dx = (dx / dist) if dist > 1e-6 else 0.0
+            w_dy = (dy / dist) if dist > 1e-6 else 0.0
+            # Smoothly blend RL policy steering with waypoint guidance + previous heading
+            bx = 0.65 * rl_vx + 0.35 * w_dx
+            by = 0.65 * rl_vy + 0.35 * w_dy
+            sx = 0.70 * bx + 0.30 * self.prev_heading[0]
+            sy = 0.70 * by + 0.30 * self.prev_heading[1]
+            snorm = math.hypot(sx, sy)
+            if snorm > 1e-6:
+                ux, uy = sx / snorm, sy / snorm
+                self.prev_heading = (ux, uy)
+                self.x += ux * effective_speed * dt
+                self.y += uy * effective_speed * dt
+                dz = self.target_z - self.z
+                if abs(dz) > 0.1:
+                    self.z += (dz / max(1.0, abs(dz))) * min(abs(dz), effective_speed * 0.4 * dt)
+                    self.current_floor = max(1, min(5, round(self.z / 7.0)))
+        elif dist > 3.0:
             vx = (dx / dist) * effective_speed
             vy = (dy / dist) * effective_speed
             self.x += vx * dt
@@ -152,7 +181,11 @@ class UAVAgent:
             if len(self.trajectory) > 80:
                 self.trajectory.pop(0)
 
-    def step_edge_intelligence(self, local_smoke_density: float = 0.0) -> Dict[str, Any]:
+    def step_edge_intelligence(
+        self,
+        local_smoke_density: float = 0.0,
+        mission_context: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """
         Executes local edge pipeline:
         Stage 1 Telemetry (role-aware battery) -> Stage 2 Anomaly Detection
@@ -207,7 +240,9 @@ class UAVAgent:
             self.current_role,
             self.latest_capabilities,
             telemetry["battery"]["remaining_pct"],
-            diagnostic_confidence=diagnosis.get("diagnostic_confidence", 0.95)
+            diagnostic_confidence=diagnosis.get("diagnostic_confidence", 0.95),
+            scan_outcome=diagnosis,
+            mission_context=mission_context,
         )
         # Hold non-emergency role transitions until cooldown expires to keep fleet roles legible
         if new_role != self.current_role and self.role_cooldown_steps > 0 and new_role != "Return to Home / Land":

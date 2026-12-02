@@ -7,6 +7,7 @@ from app.environment.disaster_env import DisasterEnvironment
 from app.agents.uav_agent import UAVAgent
 from app.communication.p2p_mesh import P2PCommunicationMesh
 from app.coordination.auction_engine import DistributedAuctionCoordinator
+from app.coordination.rl_swarm_controller import build_drone_rl_observation
 
 DRONE_NAMES = [
     "UAV-Alpha", "UAV-Beta", "UAV-Gamma", "UAV-Delta",
@@ -52,6 +53,12 @@ class SwarmManager:
         self.recent_events: List[Dict[str, Any]] = []
         self._wear_rng = random.Random()
         self.next_wear_step: int = self._wear_rng.randint(12, 24)
+        self.total_comm_msgs: int = 0
+        self.fault_injected_times: Dict[str, float] = {}
+        self.detection_latencies_ms: List[float] = []
+        self.role_adaptation_times_sec: List[float] = []
+        self.tasks_needing_recovery: int = 0
+        self.tasks_recovered: int = 0
         
         self.initialize_swarm()
         self.initialize_tasks()
@@ -194,6 +201,12 @@ class SwarmManager:
         self.mesh.update_topology(positions, comm_healths, drone_floors=drone_floors)
         self.recent_events.clear()
         self.next_wear_step = self._wear_rng.randint(12, 24)
+        self.total_comm_msgs = 0
+        self.fault_injected_times.clear()
+        self.detection_latencies_ms.clear()
+        self.role_adaptation_times_sec.clear()
+        self.tasks_needing_recovery = 0
+        self.tasks_recovered = 0
 
     def inject_fault(self, drone_id: str, component: str, fault_type: str, severity: float = 0.8, gradual: bool = False) -> Dict[str, Any]:
         drone = self.drones.get(drone_id)
@@ -201,6 +214,7 @@ class SwarmManager:
             return {"success": False, "error": f"Drone {drone_id} not found"}
 
         drone.telemetry_gen.inject_fault(component, fault_type, severity, gradual)
+        self.fault_injected_times[drone_id] = self.sim_time
         event = {
             "eventType": "FAULT_INJECTED",
             "droneId": drone_id,
@@ -244,6 +258,12 @@ class SwarmManager:
         all_victims_found = len(self.env.victims) > 0 and all(v.get("detected", False) for v in self.env.victims)
         coverage_pct = self.env.get_coverage_percentage()
         drone_list = list(self.drones.keys())
+        undetected_victims = sum(1 for v in self.env.victims if not v.get("detected", False))
+        mission_context = {
+            "unexplored_ratio": max(0.0, (100.0 - coverage_pct) / 100.0),
+            "undetected_victims_ratio": undetected_victims / max(1, len(self.env.victims)),
+            "mesh_partitioned": len(list(self.mesh.graph.edges())) < max(0, len(self.drones) - 1),
+        }
 
         # Pick at most ONE random eligible drone at random intervals (not sequential Alpha->Beta->Gamma)
         selected_wear_id = None
@@ -301,6 +321,7 @@ class SwarmManager:
                 ])
                 sev = round(self._wear_rng.uniform(0.78, 0.96), 2)
                 drone.telemetry_gen.inject_fault(comp, ftype, severity=sev, gradual=False)
+                self.fault_injected_times[did] = self.sim_time
                 self.recent_events.append({
                     "eventType": "AUTONOMOUS_FAULT_DETECTED",
                     "droneId": did,
@@ -310,8 +331,36 @@ class SwarmManager:
                     "message": f"Autonomous wear: {did} experienced {ftype} on {comp} during disaster sweep."
                 })
             
+            # Build local 18D RL observation and update motion with MAPPO policy steering
+            peer_positions = [(other.x, other.y) for oid, other in self.drones.items() if oid != did]
+            if self.env.smoke_zones:
+                sz = min(self.env.smoke_zones, key=lambda z: math.hypot(z["x"] - drone.x, z["y"] - drone.y))
+                hotspot_xy = (float(sz["x"]), float(sz["y"]))
+            else:
+                hotspot_xy = (drone.target_x, drone.target_y)
+            if peer_positions:
+                relay_xy = (
+                    sum(p[0] for p in peer_positions) / len(peer_positions),
+                    sum(p[1] for p in peer_positions) / len(peer_positions),
+                )
+            else:
+                relay_xy = (drone.x, drone.y)
+            rl_obs = build_drone_rl_observation(
+                x=drone.x,
+                y=drone.y,
+                floor=drone.current_floor,
+                role=drone.current_role,
+                frontier_xy=(drone.target_x, drone.target_y),
+                peer_positions=peer_positions,
+                smoke_density=smoke_val,
+                hotspot_xy=hotspot_xy,
+                relay_xy=relay_xy,
+                width=self.env.width,
+                height=self.env.height,
+            )
+
             # Physical motion + peer separation dispersion so drones maintain clear spacing
-            drone.update_motion(dt=dt, world_width=self.env.width, world_height=self.env.height)
+            drone.update_motion(dt=dt, world_width=self.env.width, world_height=self.env.height, rl_obs=rl_obs)
             for oid, other in self.drones.items():
                 if oid == did:
                     continue
@@ -325,8 +374,12 @@ class SwarmManager:
             
             # Local edge intelligence pipeline (Stages 1-5)
             # Battery consumption is strictly determined by drone.current_role
-            state = drone.step_edge_intelligence(local_smoke_density=smoke_val)
+            state = drone.step_edge_intelligence(local_smoke_density=smoke_val, mission_context=mission_context)
             drone_states.append(state)
+            if state.get("anomaly", {}).get("is_anomalous") and did in self.fault_injected_times:
+                inj_t = self.fault_injected_times.pop(did)
+                inf_ms = float(state.get("diagnosis", {}).get("inference_time_ms", 0.5))
+                self.detection_latencies_ms.append(round((self.sim_time - inj_t) * 1000.0 + inf_ms, 2))
             
             positions[did] = (drone.x, drone.y)
             comm_healths[did] = drone.latest_capabilities.get("c_Communication", 1.0)
@@ -384,6 +437,8 @@ class SwarmManager:
 
             # 2. Check for Role Adaptation & Task Reassignment Need
             if state["role_changed"]:
+                if did in self.fault_injected_times:
+                    self.role_adaptation_times_sec.append(round(self.sim_time - self.fault_injected_times[did], 2))
                 prev_role = state["previous_role"]
                 new_role = state["current_role"]
                 event = {
@@ -423,6 +478,8 @@ class SwarmManager:
                         task["taskStatus"] = "BIDDING"
                         task["previousDrone"] = did
                         task["assignedDrone"] = None
+                        self.tasks_needing_recovery += 1
+                        self.total_comm_msgs += len(list(self.mesh.graph.neighbors(did))) if did in self.mesh.graph else 0
                         self.recent_events.append({
                             "eventType": "TASK_REASSIGNMENT_REQUESTED",
                             "taskId": task["taskId"],
@@ -434,6 +491,8 @@ class SwarmManager:
         # 3. Update P2P Communication Mesh Topology using NetworkX (Stage 6) with 3D Floor Attenuation
         comm_graph = self.mesh.update_topology(positions, comm_healths, drone_floors=drone_floors)
         topology_snapshot = self.mesh.get_topology_snapshot()
+        if dt > 0.0:
+            self.total_comm_msgs += len(comm_graph.edges)
 
         # 4. Process Decentralized Task Auctions with Connected Peers (Stage 7)
         for task_id, auction in list(self.auction_coordinator.active_auctions.items()):
@@ -455,6 +514,7 @@ class SwarmManager:
                         active_faults=list(peer_drone.telemetry_gen.injected_faults.keys())
                     )
                     if bid_val is not None:
+                        self.total_comm_msgs += 1
                         self.recent_events.append({
                             "eventType": "BID_SUBMITTED",
                             "taskId": task_id,
@@ -468,6 +528,8 @@ class SwarmManager:
                 # Resolve auction
                 resolved_auction = self.auction_coordinator.resolve_auction(task_id, self.sim_time)
                 if resolved_auction and resolved_auction["status"] == "RESOLVED":
+                    self.tasks_recovered += 1
+                    self.total_comm_msgs += 1
                     winner_id = resolved_auction["winner_drone_id"]
                     winner_drone = self.drones[winner_id]
                     initiator_id = resolved_auction["initiating_drone_id"]
@@ -503,6 +565,8 @@ class SwarmManager:
                             
                             if task_id not in winner_drone.assigned_tasks:
                                 winner_drone.assigned_tasks.append(task_id)
+                            if initiator_drone and task_id in initiator_drone.assigned_tasks:
+                                initiator_drone.assigned_tasks.remove(task_id)
                             winner_drone.set_target(t["location"]["x"], t["location"]["y"])
                             break
 
@@ -538,6 +602,30 @@ class SwarmManager:
                             self.tasks.append(new_relay_task)
                             initiator_drone.assigned_tasks = [relay_task_id]
                             initiator_drone.set_target(centroid_x, centroid_y)
+                    elif initiator_drone and not initiator_drone.assigned_tasks and initiator_drone.current_role != "Return to Home / Land":
+                        alt_type = "VICTIM_DETECTION" if initiator_drone.current_role == "Victim detection" else "MAPPING"
+                        alt_id = f"TSK-ALT-{initiator_id}-{self.step_count}"
+                        self.tasks.append({
+                            "taskId": alt_id,
+                            "title": f"Adapted {initiator_drone.current_role} ({initiator_id})",
+                            "taskType": alt_type,
+                            "location": {"x": round(initiator_drone.target_x, 1), "y": round(initiator_drone.target_y, 1)},
+                            "assignedDrone": initiator_id,
+                            "previousDrone": None,
+                            "acquiredFrom": None,
+                            "handoverReason": f"RolePolicyNet adapted to {initiator_drone.current_role}",
+                            "handoverConfidence": resolved_auction.get("initiator_confidence", 0.95),
+                            "handoverTimestamp": round(self.sim_time, 1),
+                            "taskStatus": "IN_PROGRESS",
+                            "priority": 8,
+                            "assignedBasedOnHealth": {
+                                "healthStatus": initiator_drone.operational_status,
+                                "confidence": resolved_auction.get("initiator_confidence", 0.95),
+                                "reason": f"Surviving sensors support {initiator_drone.current_role}"
+                            },
+                            "handoverHistory": []
+                        })
+                        initiator_drone.assigned_tasks = [alt_id]
 
                     self.recent_events.append({
                         "eventType": "TASK_REASSIGNED",
@@ -564,5 +652,47 @@ class SwarmManager:
             "tasks": self.tasks,
             "step_events": self.recent_events[prev_event_count:],
             "recent_events": list(reversed(self.recent_events[-15:])),
-            "detailed_drone_states": detailed_states
+            "detailed_drone_states": detailed_states,
+            "live_metrics": self.get_live_run_metrics(),
+        }
+
+    def get_live_run_metrics(self) -> Dict[str, Any]:
+        """Returns real measured metrics accumulated from the current live simulation run."""
+        total_v = max(1, len(self.env.victims))
+        det_v = sum(1 for v in self.env.victims if v.get("detected"))
+        victim_det_rate = (det_v / total_v) * 100.0
+        cov_pct = self.env.get_coverage_percentage()
+        if self.tasks_needing_recovery > 0:
+            task_rec_pct = min(100.0, (self.tasks_recovered / self.tasks_needing_recovery) * 100.0)
+        else:
+            task_rec_pct = 100.0
+        mission_comp = (0.50 * victim_det_rate) + (0.30 * cov_pct) + (0.20 * task_rec_pct)
+        energy_j = sum((100.0 - d.telemetry_gen.battery_level) * 165.0 for d in self.drones.values())
+        avg_lat_ms = (
+            sum(self.detection_latencies_ms) / len(self.detection_latencies_ms)
+            if self.detection_latencies_ms
+            else 0.0
+        )
+        avg_adapt_sec = (
+            sum(self.role_adaptation_times_sec) / len(self.role_adaptation_times_sec)
+            if self.role_adaptation_times_sec
+            else 0.0
+        )
+        return {
+            "baseline": "LIVE_SIMULATION_RUN",
+            "seed": self.seed,
+            "complexity": self.complexity,
+            "numDrones": self.num_drones,
+            "step": self.step_count,
+            "simTime": round(self.sim_time, 1),
+            "victimsDetected": det_v,
+            "totalVictims": len(self.env.victims),
+            "victimDetectionRate": round(victim_det_rate, 2),
+            "areaCoveragePct": round(cov_pct, 2),
+            "taskRecoveryRate": round(task_rec_pct, 2),
+            "missionCompletionRate": round(mission_comp, 2),
+            "detectionLatencyMs": round(avg_lat_ms, 2),
+            "roleAdaptationTimeSec": round(avg_adapt_sec, 2),
+            "energyConsumptionJoules": round(energy_j, 2),
+            "commOverheadMsgs": int(self.total_comm_msgs),
         }

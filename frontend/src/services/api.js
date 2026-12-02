@@ -36,3 +36,5 @@ export const getCoordinationEvents = () => api.get('/coordination/events');
 export const runBenchmark = (payload) => api.post('/analytics/run', payload);
 export const exportBenchmarkCSV = (results) => api.post('/analytics/export-csv', { results }, { responseType: 'blob' });
 export const getExperimentHistory = () => api.get('/analytics/history');
+export const logLiveRun = (metrics = null) => api.post('/analytics/log-run', metrics || {});
+export const getLiveRuns = () => api.get('/analytics/runs');

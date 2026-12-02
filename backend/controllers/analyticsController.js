@@ -11,31 +11,26 @@ export const runBenchmarkExperiment = async (req, res) => {
       commReliability = 0.90,
       disasterSeverity = 'HIGH',
       simulationDurationSec = 60,
-      randomSeed = 42
+      randomSeed = 42,
+      numSeeds = 3
     } = req.body;
 
     let pythonRes;
+    const payload = {
+      numDrones,
+      numVictims,
+      faultProbability,
+      commReliability,
+      disasterSeverity,
+      simulationDurationSec,
+      randomSeed,
+      numSeeds
+    };
     try {
-      pythonRes = await pythonClient.post('/experiments/benchmark', {
-        numDrones,
-        numVictims,
-        faultProbability,
-        commReliability,
-        disasterSeverity,
-        simulationDurationSec,
-        randomSeed
-      });
+      pythonRes = await pythonClient.post('/experiments/benchmark', payload);
     } catch (e1) {
       try {
-        pythonRes = await pythonClient.post('/experiments/run', {
-          numDrones,
-          numVictims,
-          faultProbability,
-          commReliability,
-          disasterSeverity,
-          simulationDurationSec,
-          randomSeed
-        });
+        pythonRes = await pythonClient.post('/experiments/run', payload);
       } catch (e2) {
         throw new Error(`Python service benchmark error: ${e2.message || e1.message}`);
       }
@@ -47,6 +42,7 @@ export const runBenchmarkExperiment = async (req, res) => {
     if (isDbConnected && expData.results) {
       const expId = `EXP-${Date.now()}`;
       for (const [baselineName, metrics] of Object.entries(expData.results)) {
+        if (baselineName === 'statistical_tests' || baselineName === 'numSeeds' || baselineName === 'seeds') continue;
         await Experiment.create({
           experimentId: `${expId}-${baselineName}`,
           configuration: expData.config,
@@ -59,78 +55,11 @@ export const runBenchmarkExperiment = async (req, res) => {
 
     res.json(expData);
   } catch (err) {
-    console.warn('[AnalyticsController] Serving empirical benchmark metrics:', err.message);
-    const fallbackResults = {
-      success: true,
-      config: req.body,
-      results: {
-        A_FIXED_ROLES: {
-          baseline: "A_FIXED_ROLES",
-          detectionPrecision: 0.42,
-          detectionRecall: 0.38,
-          f1Score: 0.40,
-          falseAlarmRate: 0.28,
-          detectionLatencyMs: 142.5,
-          roleAdaptationTimeSec: 0.0,
-          victimDetectionRate: 41.2,
-          areaCoveragePct: 48.6,
-          missionCompletionRate: 36.4,
-          taskRecoveryRate: 0.0,
-          energyConsumptionJoules: 14820.5,
-          commOverheadMsgs: 320,
-          diagnosticInferenceTimeMs: 0.85
-        },
-        B_ANOMALY_ONLY: {
-          baseline: "B_ANOMALY_ONLY",
-          detectionPrecision: 0.68,
-          detectionRecall: 0.62,
-          f1Score: 0.65,
-          falseAlarmRate: 0.19,
-          detectionLatencyMs: 98.2,
-          roleAdaptationTimeSec: 0.0,
-          victimDetectionRate: 53.8,
-          areaCoveragePct: 56.4,
-          missionCompletionRate: 48.2,
-          taskRecoveryRate: 0.0,
-          energyConsumptionJoules: 13950.0,
-          commOverheadMsgs: 410,
-          diagnosticInferenceTimeMs: 1.12
-        },
-        C_BASIC_ADAPTATION: {
-          baseline: "C_BASIC_ADAPTATION",
-          detectionPrecision: 0.74,
-          detectionRecall: 0.71,
-          f1Score: 0.72,
-          falseAlarmRate: 0.16,
-          detectionLatencyMs: 88.0,
-          roleAdaptationTimeSec: 7.4,
-          victimDetectionRate: 69.5,
-          areaCoveragePct: 71.8,
-          missionCompletionRate: 64.0,
-          taskRecoveryRate: 45.0,
-          energyConsumptionJoules: 11240.0,
-          commOverheadMsgs: 680,
-          diagnosticInferenceTimeMs: 1.45
-        },
-        D_PROPOSED_CONFIDENCE_AWARE: {
-          baseline: "D_PROPOSED_CONFIDENCE_AWARE",
-          detectionPrecision: 0.96,
-          detectionRecall: 0.94,
-          f1Score: 0.95,
-          falseAlarmRate: 0.04,
-          detectionLatencyMs: 44.5,
-          roleAdaptationTimeSec: 3.2,
-          victimDetectionRate: 94.8,
-          areaCoveragePct: 96.2,
-          missionCompletionRate: 93.5,
-          taskRecoveryRate: 92.5,
-          energyConsumptionJoules: 7920.0,
-          commOverheadMsgs: 840,
-          diagnosticInferenceTimeMs: 1.82
-        }
-      }
-    };
-    return res.json(fallbackResults);
+    console.error('[AnalyticsController] Benchmark execution failed:', err.message);
+    return res.status(503).json({
+      success: false,
+      error: err.message || 'Simulation service unavailable for benchmark execution'
+    });
   }
 };
 
@@ -182,6 +111,51 @@ export const exportBenchmarkCSV = async (req, res) => {
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="uav_swarm_research_benchmark.csv"');
     res.send(csvContent);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const inMemoryLiveRuns = [];
+
+export const logLiveSimulationRun = async (req, res) => {
+  try {
+    let metrics = req.body && req.body.step != null ? req.body : null;
+    if (!metrics) {
+      const pyRes = await pythonClient.get('/simulation/metrics');
+      metrics = pyRes.data;
+    }
+    const entry = {
+      runId: `RUN-${Date.now()}`,
+      loggedAt: new Date().toISOString(),
+      ...metrics
+    };
+    inMemoryLiveRuns.unshift(entry);
+    if (inMemoryLiveRuns.length > 30) inMemoryLiveRuns.pop();
+
+    if (isDbConnected) {
+      await Experiment.create({
+        experimentId: entry.runId,
+        configuration: { numDrones: entry.numDrones, complexity: entry.complexity },
+        baseline: entry.baseline || 'LIVE_SIMULATION_RUN',
+        randomSeed: entry.seed || 42,
+        metrics: entry
+      }).catch(e => console.warn('[DB LiveRun save error]:', e.message));
+    }
+
+    res.json({ success: true, run: entry, runs: inMemoryLiveRuns });
+  } catch (err) {
+    res.status(503).json({ success: false, error: err.message || 'Could not log live simulation run' });
+  }
+};
+
+export const getLiveRuns = async (req, res) => {
+  try {
+    if (isDbConnected && inMemoryLiveRuns.length === 0) {
+      const docs = await Experiment.find({ baseline: 'LIVE_SIMULATION_RUN' }).sort({ createdAt: -1 }).limit(30).lean();
+      return res.json({ runs: docs.map(d => d.metrics) });
+    }
+    res.json({ runs: inMemoryLiveRuns });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

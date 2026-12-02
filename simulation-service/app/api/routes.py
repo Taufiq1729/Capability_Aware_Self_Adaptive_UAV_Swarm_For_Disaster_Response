@@ -45,6 +45,7 @@ class ExperimentRunRequest(BaseModel):
     disasterSeverity: str = "HIGH"
     simulationDurationSec: int = 60
     randomSeed: int = 42
+    numSeeds: int = 3
 
 @router.get("/health")
 def health():
@@ -103,14 +104,19 @@ def get_simulation_state():
         "environment": swarm_manager.env.to_dict(),
         "topology": swarm_manager.mesh.get_topology_snapshot(),
         "tasks": swarm_manager.tasks,
+        "live_metrics": swarm_manager.get_live_run_metrics(),
         "recent_events": swarm_manager.recent_events[-15:],
         "ai_stack": {
-            "pytorch_model": "SwarmHealthNet-v2 (12-dim multimodal tensor)",
+            "pytorch_model": "SwarmHealthNet-v2 + RolePolicyNet + MAPPO-RL",
             "pytorch_version": torch.__version__,
             "networkx_version": nx.__version__,
             "pettingzoo_version": pettingzoo.__version__
         }
     }
+
+@router.get("/simulation/metrics")
+def get_simulation_metrics():
+    return swarm_manager.get_live_run_metrics()
 
 @router.post("/fault/inject")
 def inject_fault(req: FaultInjectionRequest):
@@ -146,7 +152,9 @@ def run_benchmark(req: ExperimentRunRequest):
         fault_prob=req.faultProbability if req.faultProbability is not None else 0.35,
         comm_reliability=req.commReliability if req.commReliability is not None else 0.90,
         sim_duration_sec=req.simulationDurationSec or 45,
-        seed=req.randomSeed or 42
+        seed=req.randomSeed or 42,
+        num_seeds=req.numSeeds or 3,
+        disaster_severity=req.disasterSeverity or "MEDIUM",
     )
     return {
         "success": True,
