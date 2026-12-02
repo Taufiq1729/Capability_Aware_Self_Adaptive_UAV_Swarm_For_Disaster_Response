@@ -17,8 +17,10 @@ class SafetyConstrainedRoleSelector:
         "Return to Home / Land"
     ]
 
-    def __init__(self, drone_id: str):
+    def __init__(self, drone_id: str, allow_isolated_autonomy: bool = True):
         self.drone_id = drone_id
+        self.allow_isolated_autonomy = allow_isolated_autonomy
+        self.autonomy_mode = "CONNECTED_AUTONOMY"
         self.policy_ai = RolePolicyEvaluator()
 
     def evaluate_role_feasibility(self, cap: Dict[str, float], battery_pct: float) -> Dict[str, bool]:
@@ -29,12 +31,13 @@ class SafetyConstrainedRoleSelector:
         feasibility = {}
 
         # Battery emergency check, severe propulsion failure, or communication link failure
-        # Communication fault bars Relay and all active roles -> direct RTL to takeoff location
+        # In ISOLATED_AUTONOMY mode, communication loss alone does NOT bar local sensing roles
+        # when propulsion, localization, and battery remain physically healthy.
         if (
             battery_pct < 18.0
             or cap.get("c_Energy", 1.0) < 0.18
             or cap.get("c_Mobility", 1.0) < 0.22
-            or cap.get("c_Communication", 1.0) < 0.55
+            or (not self.allow_isolated_autonomy and cap.get("c_Communication", 1.0) < 0.55)
         ):
             return {
                 "Search and exploration": False,
@@ -114,6 +117,7 @@ class SafetyConstrainedRoleSelector:
         """
         # Safety fallback branch: Insufficient diagnostic confidence
         if diagnostic_confidence < 0.60:
+            self.autonomy_mode = "EMERGENCY_RECOVERY"
             return (
                 "Return to Home / Land",
                 ["Return to Home / Land"],
@@ -125,22 +129,30 @@ class SafetyConstrainedRoleSelector:
 
         # Battery emergency check (< 18%)
         if battery_pct < 18.0 or cap.get("c_Energy", 1.0) < 0.18:
+            self.autonomy_mode = "EMERGENCY_RECOVERY"
             return (
                 "Return to Home / Land",
                 ["Return to Home / Land"],
                 f"Low battery emergency ({battery_pct:.1f}% < 18%): Local safety abort triggered (Return to Home)"
             )
 
-        # Communication fault check (< 0.55): Relay barred -> Return directly to takeoff location
+        # Communication fault / isolation check (< 0.55):
+        # If allow_isolated_autonomy=True and local sensing roles are feasible, enter ISOLATED_AUTONOMY
         if cap.get("c_Communication", 1.0) < 0.55:
-            return (
-                "Return to Home / Land",
-                ["Return to Home / Land"],
-                f"Communication fault (c_Communication={cap.get('c_Communication', 0.0):.2f} < 0.55): Relay barred. Returning directly to takeoff location."
-            )
+            if not self.allow_isolated_autonomy or not feasible_roles:
+                self.autonomy_mode = "EMERGENCY_RECOVERY"
+                return (
+                    "Return to Home / Land",
+                    ["Return to Home / Land"],
+                    f"Communication fault (c_Communication={cap.get('c_Communication', 0.0):.2f} < 0.55): Returning to takeoff location."
+                )
+            self.autonomy_mode = "ISOLATED_AUTONOMY"
+        else:
+            self.autonomy_mode = "CONNECTED_AUTONOMY"
 
         # If no active mission roles are feasible, trigger RTL
         if not feasible_roles:
+            self.autonomy_mode = "EMERGENCY_RECOVERY"
             return (
                 "Return to Home / Land",
                 ["Return to Home / Land"],
@@ -175,7 +187,9 @@ class SafetyConstrainedRoleSelector:
             if current_role_viable:
                 current_prob = feasible_probs.get(current_role, 0.0)
                 best_prob = feasible_probs[best_role]
-                if best_prob - current_prob <= 0.15:
+                # Preserve current viable role unless AI shows a strong advantage (>0.35) or mesh is partitioned and relay is needed
+                mesh_needs_relay = bool((mission_context or {}).get("mesh_partitioned", False) and best_role == "Communication relay")
+                if not mesh_needs_relay and (best_prob - current_prob <= 0.35):
                     return current_role, feasible_roles, "Current role constraints satisfied and operational"
 
             reason = (

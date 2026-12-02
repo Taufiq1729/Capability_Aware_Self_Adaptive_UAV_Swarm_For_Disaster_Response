@@ -1,0 +1,320 @@
+{
+  "device": "cpu",
+  "seed": 42,
+  "fault_loss_type": "weighted_bce",
+  "env_out_dim": 2,
+  "epochs_trained": 8,
+  "param_count": 91572,
+  "model_size_kb": 388.26,
+  "temperature_sev": 1.98,
+  "fault_temps": [
+    1.223,
+    0.25,
+    1.077,
+    1.045,
+    1.837,
+    0.541,
+    0.783
+  ],
+  "fault_thresholds": [
+    0.5,
+    0.325,
+    0.75,
+    0.75,
+    0.675,
+    0.7,
+    0.275
+  ],
+  "best_val": {
+    "fault_macro_f1": 0.9129,
+    "fault_micro_f1": 0.927,
+    "fault_precision_macro": 0.9035,
+    "fault_recall_macro": 0.925,
+    "fault_roc_auc_macro": 0.9642,
+    "fault_pr_auc_macro": 0.9128,
+    "per_class_f1": {
+      "rgb_camera": 0.9755,
+      "thermal_camera": 1.0,
+      "lidar": 0.9767,
+      "motor": 0.9835,
+      "battery": 0.4572,
+      "gps": 0.9992,
+      "comm_radio": 0.9979
+    },
+    "per_class_recall": {
+      "rgb_camera": 0.9783,
+      "thermal_camera": 1.0,
+      "lidar": 0.994,
+      "motor": 0.9756,
+      "battery": 0.5319,
+      "gps": 0.9992,
+      "comm_radio": 0.9959
+    },
+    "severity_accuracy": 0.8682,
+    "severity_macro_f1": 0.8702,
+    "severity_confusion_matrix": [
+      [
+        2963,
+        5,
+        322
+      ],
+      [
+        144,
+        4930,
+        631
+      ],
+      [
+        349,
+        655,
+        5976
+      ]
+    ],
+    "env_accuracy": 0.9807,
+    "env_macro_f1": 0.9697,
+    "env_multilabel_metrics": {
+      "smoke_f1": 0.9582,
+      "optical_hw_f1": 0.9751,
+      "simultaneous_support": 1133,
+      "simultaneous_precision": 0.9953,
+      "simultaneous_recall": 0.9267,
+      "simultaneous_f1": 0.9598,
+      "simultaneous_confusion": [
+        [
+          14837,
+          5
+        ],
+        [
+          83,
+          1050
+        ]
+      ]
+    },
+    "health_mae": 0.0285,
+    "health_rmse": 0.0599,
+    "health_r2": 0.8928,
+    "ece_before": 0.0687,
+    "ece_after": 0.0336,
+    "brier_before": 0.1962,
+    "brier_after": 0.1891,
+    "reliability_bins": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.3,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.3,
+        "bin_high": 0.4,
+        "count": 163,
+        "avg_conf": 0.3812,
+        "avg_acc": 0.6258
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.5,
+        "count": 1145,
+        "avg_conf": 0.4525,
+        "avg_acc": 0.4201
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 766,
+        "avg_conf": 0.5422,
+        "avg_acc": 0.6031
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 570,
+        "avg_conf": 0.6529,
+        "avg_acc": 0.6316
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 654,
+        "avg_conf": 0.7465,
+        "avg_acc": 0.8043
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 1192,
+        "avg_conf": 0.8588,
+        "avg_acc": 0.8851
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 11485,
+        "avg_conf": 0.9765,
+        "avg_acc": 0.9476
+      }
+    ],
+    "avg_batch_sample_ms": 0.2235,
+    "p95_batch_sample_ms": 0.2777
+  },
+  "test": {
+    "fault_macro_f1": 0.9173,
+    "fault_micro_f1": 0.9242,
+    "fault_precision_macro": 0.9127,
+    "fault_recall_macro": 0.9226,
+    "fault_roc_auc_macro": 0.9569,
+    "fault_pr_auc_macro": 0.9203,
+    "per_class_f1": {
+      "rgb_camera": 0.9879,
+      "thermal_camera": 0.9962,
+      "lidar": 0.996,
+      "motor": 0.9974,
+      "battery": 0.4599,
+      "gps": 0.9936,
+      "comm_radio": 0.9901
+    },
+    "per_class_recall": {
+      "rgb_camera": 0.9871,
+      "thermal_camera": 0.9924,
+      "lidar": 0.992,
+      "motor": 0.9957,
+      "battery": 0.496,
+      "gps": 0.9992,
+      "comm_radio": 0.996
+    },
+    "severity_accuracy": 0.8929,
+    "severity_macro_f1": 0.897,
+    "severity_confusion_matrix": [
+      [
+        3232,
+        3,
+        277
+      ],
+      [
+        58,
+        4912,
+        485
+      ],
+      [
+        234,
+        654,
+        6120
+      ]
+    ],
+    "env_accuracy": 0.9797,
+    "env_macro_f1": 0.9557,
+    "env_multilabel_metrics": {
+      "smoke_f1": 0.9406,
+      "optical_hw_f1": 0.9965,
+      "simultaneous_support": 1190,
+      "simultaneous_precision": 1.0,
+      "simultaneous_recall": 0.9933,
+      "simultaneous_f1": 0.9966,
+      "simultaneous_confusion": [
+        [
+          14785,
+          0
+        ],
+        [
+          8,
+          1182
+        ]
+      ]
+    },
+    "health_mae": 0.0288,
+    "health_rmse": 0.0608,
+    "health_r2": 0.8858,
+    "ece_before": 0.0505,
+    "ece_after": 0.0169,
+    "brier_before": 0.1556,
+    "brier_after": 0.148,
+    "reliability_bins": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.3,
+        "count": 0,
+        "avg_conf": 0.0,
+        "avg_acc": 0.0
+      },
+      {
+        "bin_low": 0.3,
+        "bin_high": 0.4,
+        "count": 62,
+        "avg_conf": 0.3841,
+        "avg_acc": 0.3226
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.5,
+        "count": 1143,
+        "avg_conf": 0.4552,
+        "avg_acc": 0.5599
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 642,
+        "avg_conf": 0.5426,
+        "avg_acc": 0.5109
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 477,
+        "avg_conf": 0.6532,
+        "avg_acc": 0.5157
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 656,
+        "avg_conf": 0.7522,
+        "avg_acc": 0.7363
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 1066,
+        "avg_conf": 0.8565,
+        "avg_acc": 0.878
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 11929,
+        "avg_conf": 0.9756,
+        "avg_acc": 0.9733
+      }
+    ],
+    "avg_batch_sample_ms": 0.2237,
+    "p95_batch_sample_ms": 0.2603
+  }
+}

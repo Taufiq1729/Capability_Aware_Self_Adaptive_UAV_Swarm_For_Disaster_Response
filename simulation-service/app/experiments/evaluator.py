@@ -180,7 +180,19 @@ class ResearchExperimentEvaluator:
         duration: int,
         seed: int,
         disaster_severity: str = "MEDIUM",
+        auction_policy: str = "confidence_aware",
     ) -> Dict[str, Any]:
+        random.seed(seed)
+        try:
+            import numpy as np
+            np.random.seed(seed)
+        except Exception:
+            pass
+        try:
+            import torch
+            torch.manual_seed(seed)
+        except Exception:
+            pass
         rng = random.Random(seed)
         env = DisasterEnvironment(width=800.0, height=600.0, complexity=disaster_severity, seed=seed)
         # Ensure requested victim count
@@ -200,7 +212,7 @@ class ResearchExperimentEvaluator:
 
         base_loss = max(0.01, min(0.50, 1.0 - comm_rel))
         mesh = P2PCommunicationMesh(comm_range=240.0, base_packet_loss=base_loss)
-        auction = DistributedAuctionCoordinator()
+        auction = DistributedAuctionCoordinator(policy=auction_policy)
 
         drones: Dict[str, UAVAgent] = {}
         tasks: List[Dict[str, Any]] = []
@@ -249,7 +261,14 @@ class ResearchExperimentEvaluator:
         false_negatives = 0
         tasks_needing_recovery = 0
         tasks_recovered = 0
+        fault_affected_task_ids: set = set()
+        handover_required_task_ids: set = set()
+        transferred_task_ids: set = set()
         total_comm_msgs = 0
+        role_transitions = 0
+        isolated_autonomy_steps = 0
+        safety_violations = 0
+        safety_violation_events: List[Dict[str, Any]] = []
 
         dt = 1.0
         steps = max(1, int(duration / dt))
@@ -263,6 +282,9 @@ class ResearchExperimentEvaluator:
                     tasks_needing_recovery += sum(
                         1 for tsk in tasks if tsk.get("assignedDrone") == did and tsk.get("taskStatus") == "IN_PROGRESS"
                     )
+                    for tsk in tasks:
+                        if tsk.get("assignedDrone") == did and tsk.get("taskStatus") == "IN_PROGRESS":
+                            fault_affected_task_ids.add(tsk["taskId"])
 
             positions = {did: (d.x, d.y) for did, d in drones.items()}
             comm_healths = {did: d.latest_capabilities.get("c_Communication", 1.0) for did, d in drones.items()}
@@ -332,7 +354,31 @@ class ResearchExperimentEvaluator:
                         drone.current_role = new_role
                         role_adapted = True
 
+                if role_adapted:
+                    role_transitions += 1
+                if getattr(drone.role_selector, "autonomy_mode", "") == "ISOLATED_AUTONOMY":
+                    isolated_autonomy_steps += 1
+                bat_viol = telemetry["battery"]["remaining_pct"] < 18.0
+                mob_viol = cap.get("c_Mobility", 1.0) < 0.22
+                if (bat_viol or mob_viol) and drone.current_role != "Return to Home / Land":
+                    safety_violations += 1
+                    safety_violation_events.append({
+                        "uav_id": did,
+                        "step": step,
+                        "violation_type": "LOW_BATTERY_NO_RTL" if bat_viol else "CRITICAL_MOBILITY_NO_RTL",
+                        "category": "PHYSICAL_SAFETY",
+                        "battery_pct": round(float(telemetry["battery"]["remaining_pct"]), 2),
+                        "c_Mobility": round(float(cap.get("c_Mobility", 1.0)), 3),
+                        "role": drone.current_role,
+                    })
+
                 drone.latest_capabilities = cap
+                drone.latest_diagnosis = diag if baseline != "A_FIXED_ROLES" else {"diagnostic_confidence": 0.0}
+                drone.operational_status = (
+                    "CRITICAL"
+                    if (cap.get("c_Mobility", 1.0) < 0.25 or telemetry["battery"]["remaining_pct"] < 18.0)
+                    else ("DEGRADED" if did in injected_at_time else "HEALTHY")
+                )
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
                 pipeline_times_ms.append(elapsed_ms)
                 if baseline == "D_PROPOSED_CONFIDENCE_AWARE" and anomaly_res["trigger_deep_assessment"]:
@@ -357,35 +403,14 @@ class ResearchExperimentEvaluator:
                     adapted_fault_drones.add(did)
                     role_adaptation_times_sec.append(round(t - injected_at_time[did], 2))
 
-                # Task auction handover when role adapts
+                # Mark tasks for handover when role adapts
                 if role_adapted and baseline in ("C_BASIC_ADAPTATION", "D_PROPOSED_CONFIDENCE_AWARE"):
                     for tsk in tasks:
                         if tsk.get("assignedDrone") == did and tsk.get("taskStatus") == "IN_PROGRESS":
-                            auction.start_auction(tsk, did, f"{baseline} handover", t)
                             tsk["taskStatus"] = "BIDDING"
+                            tsk["previousDrone"] = did
                             tsk["assignedDrone"] = None
-                            neighbors = list(comm_g.neighbors(did)) if did in comm_g else []
-                            total_comm_msgs += len(neighbors)
-                            for peer_id in neighbors:
-                                peer_d = drones[peer_id]
-                                conf_arg = 0.95 if baseline == "D_PROPOSED_CONFIDENCE_AWARE" else 0.70
-                                bid_v = auction.submit_bid(
-                                    tsk["taskId"], peer_id, peer_d.latest_capabilities,
-                                    (peer_d.x, peer_d.y), (tsk["location"]["x"], tsk["location"]["y"]),
-                                    peer_d.telemetry_gen.battery_level,
-                                    "HEALTHY" if peer_id not in injected_at_time else "DEGRADED",
-                                    conf_arg,
-                                    list(peer_d.telemetry_gen.injected_faults.keys()),
-                                )
-                                if bid_v is not None:
-                                    total_comm_msgs += 1
-                            res_auc = auction.resolve_auction(tsk["taskId"], t)
-                            if res_auc and res_auc["status"] == "RESOLVED":
-                                wid = res_auc["winner_drone_id"]
-                                tsk["assignedDrone"] = wid
-                                tsk["taskStatus"] = "IN_PROGRESS"
-                                tasks_recovered += 1
-                                total_comm_msgs += 1
+                            handover_required_task_ids.add(tsk["taskId"])
 
                 # Coverage & floor-aware victim detection
                 env.mark_coverage(drone.x, drone.y, fov_radius=max(40.0, 65.0 * cap.get("c_LiDAR", 1.0)))
@@ -397,6 +422,57 @@ class ResearchExperimentEvaluator:
                             if not v["detected"] and v.get("floor", 1) == drone.current_floor:
                                 if math.hypot(drone.x - v["x"], drone.y - v["y"]) <= 75.0:
                                     v["detected"] = True
+
+            # Process open & pending BIDDING tasks (with retry across steps on partition recovery)
+            if baseline in ("C_BASIC_ADAPTATION", "D_PROPOSED_CONFIDENCE_AWARE"):
+                for tsk in tasks:
+                    if tsk.get("taskStatus") == "BIDDING":
+                        owner_prev = tsk.get("previousDrone") or "UAV-1"
+                        neighbors = list(comm_g.neighbors(owner_prev)) if owner_prev in comm_g else []
+                        # If initiator is isolated, allow any connected cluster node near the task to relay/bid
+                        if not neighbors and comm_g.edges:
+                            neighbors = [d_id for d_id in drones.keys() if d_id != owner_prev and d_id in comm_g]
+                        auction.start_auction(
+                            tsk,
+                            owner_prev,
+                            f"{baseline} handover",
+                            t,
+                            initiator_confidence=drones[owner_prev].latest_diagnosis.get("diagnostic_confidence", 0.0) if owner_prev in drones else 0.0,
+                            reachable_peers=neighbors,
+                        )
+                        total_comm_msgs += len(neighbors)
+                        for peer_id in neighbors:
+                            peer_d = drones[peer_id]
+                            peer_conf = (
+                                peer_d.latest_diagnosis.get("diagnostic_confidence", 0.85)
+                                if baseline == "D_PROPOSED_CONFIDENCE_AWARE"
+                                else 0.70
+                            )
+                            bid_v = auction.submit_bid(
+                                tsk["taskId"],
+                                peer_id,
+                                peer_d.latest_capabilities,
+                                (peer_d.x, peer_d.y),
+                                (tsk["location"]["x"], tsk["location"]["y"]),
+                                peer_d.telemetry_gen.battery_level,
+                                peer_d.operational_status,
+                                peer_conf,
+                                list(peer_d.telemetry_gen.injected_faults.keys()),
+                                sim_time=t,
+                                current_role=peer_d.current_role,
+                            )
+                            if bid_v is not None:
+                                total_comm_msgs += 1
+                        res_auc = auction.resolve_auction(tsk["taskId"], t)
+                        if res_auc and res_auc["status"] == "RESOLVED":
+                            wid = res_auc["winner_drone_id"]
+                            tsk["assignedDrone"] = wid
+                            tsk["taskStatus"] = "IN_PROGRESS"
+                            if wid in drones:
+                                drones[wid].set_target(float(tsk["location"]["x"]), float(tsk["location"]["y"]), tz=drones[wid].z)
+                            tasks_recovered += 1
+                            transferred_task_ids.add(tsk["taskId"])
+                            total_comm_msgs += 1
 
             # Periodic heartbeat messages across active links
             total_comm_msgs += len(comm_g.edges)
@@ -421,6 +497,32 @@ class ResearchExperimentEvaluator:
         )
         task_completion_pct = min(100.0, (completed_tasks / max(1, len(tasks))) * 100.0)
 
+        # V4 Corrected Task Continuity & Handover Metrics (bounded [0, 100])
+        n_fault_affected = len(fault_affected_task_ids)
+        n_handover_req = len(handover_required_task_ids)
+        n_valid_transfers = len(transferred_task_ids & handover_required_task_ids)
+        n_safely_retained = max(0, n_fault_affected - n_handover_req)
+        if baseline == "B_ANOMALY_ONLY":
+            # In Baseline B, faulted drones RTL without handover; tasks are neither retained nor transferred
+            n_handover_req = n_fault_affected
+            n_safely_retained = 0
+        elif baseline == "A_FIXED_ROLES":
+            # In Baseline A, fixed roles never adapt; tasks with failed mandatory sensors are not safely retained
+            n_safely_retained = 0
+            n_handover_req = n_fault_affected
+
+        handover_success_rate = (
+            min(100.0, max(0.0, (n_valid_transfers / n_handover_req) * 100.0))
+            if n_handover_req > 0
+            else 100.0
+        )
+        task_continuity_rate = (
+            min(100.0, max(0.0, ((n_safely_retained + n_valid_transfers) / n_fault_affected) * 100.0))
+            if n_fault_affected > 0
+            else 100.0
+        )
+        v4_corrected_composite = (0.50 * victim_det_rate) + (0.30 * cov_pct) + (0.20 * task_continuity_rate)
+
         composite_score = (0.50 * victim_det_rate) + (0.30 * cov_pct) + (0.20 * task_reassignment_pct)
         total_energy_joules = sum((100.0 - d.telemetry_gen.battery_level) * 165.0 for d in drones.values())
         avg_model_ms = sum(model_inference_times_ms) / max(1, len(model_inference_times_ms))
@@ -441,11 +543,29 @@ class ResearchExperimentEvaluator:
             "missionCompletionRate": round(composite_score, 2),
             "taskReassignmentRate": round(task_reassignment_pct, 2),
             "taskRecoveryRate": round(task_completion_pct, 2),
+            "faultAffectedTasks": n_fault_affected,
+            "tasksGenuinelyRequiringHandover": n_handover_req,
+            "safelyRetainedTasks": n_safely_retained,
+            "validHandoverTransfers": n_valid_transfers,
+            "handoverSuccessRate": round(handover_success_rate, 2),
+            "taskContinuityRate": round(task_continuity_rate, 2),
+            "v4CorrectedCompositeScore": round(v4_corrected_composite, 2),
+            "tasksNeedingRecovery": tasks_needing_recovery,
+            "tasksRecovered": tasks_recovered,
+            "auctionAttempts": auction.total_auction_attempts,
+            "firstAttemptTransfers": auction.first_attempt_transfers,
+            "successfulRetries": auction.successful_retries,
+            "roleTransitions": role_transitions,
+            "isolatedAutonomySteps": isolated_autonomy_steps,
+            "safetyViolations": safety_violations,
+            "safetyViolationEvents": safety_violation_events,
             "energyConsumptionJoules": round(total_energy_joules, 2),
             "commOverheadMsgs": int(total_comm_msgs),
             "modelInferenceTimeMs": round(avg_model_ms, 3),
             "diagnosticPipelineTimeMs": round(avg_pipe_ms, 3),
             "diagnosticInferenceTimeMs": round(avg_pipe_ms, 3),
+            "unresolvedTasks": sum(1 for tsk in tasks if tsk.get("taskStatus") == "BIDDING"),
+            "rejectionHistogram": auction.get_rejection_histogram(),
         }
 
 

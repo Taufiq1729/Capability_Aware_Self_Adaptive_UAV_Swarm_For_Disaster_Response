@@ -1,0 +1,154 @@
+{
+  "dataset_version": "3.0-domain-randomized",
+  "window_len": 30,
+  "stride": 1,
+  "episode_len": 100,
+  "num_features": 18,
+  "feature_names": [
+    "battery_remaining_pct",
+    "battery_voltage_v",
+    "battery_temp_c",
+    "battery_drain_rate",
+    "motor_vibration_g",
+    "motor_temp_c",
+    "rgb_fps",
+    "rgb_clarity_index",
+    "thermal_netd_mk",
+    "thermal_drift_offset",
+    "lidar_point_rate_hz",
+    "lidar_range_noise_cm",
+    "gps_hdop",
+    "gps_position_drift_m",
+    "comm_rssi_dbm",
+    "comm_packet_loss_rate",
+    "compute_cpu_load_pct",
+    "smoke_density"
+  ],
+  "fault_components": [
+    "rgb_camera",
+    "thermal_camera",
+    "lidar",
+    "motor",
+    "battery",
+    "gps",
+    "comm_radio"
+  ],
+  "severity_classes": [
+    "NOMINAL",
+    "MODERATE",
+    "CRITICAL"
+  ],
+  "env_classes": [
+    "NO_FAULT",
+    "ENVIRONMENTAL_SMOKE_OCCLUSION",
+    "OPTICAL_HARDWARE_FAILURE"
+  ],
+  "env_multilabel_names": [
+    "smoke_present",
+    "optical_hw_fault"
+  ],
+  "split_strategy": "disjoint_episode_seeds_70_15_15",
+  "train_episodes": 1050,
+  "val_episodes": 225,
+  "test_episodes": 225,
+  "train_windows": 74550,
+  "val_windows": 15975,
+  "test_windows": 15975,
+  "total_windows": 106500,
+  "norm_mean": [
+    69.52890014648438,
+    23.572834014892578,
+    47.322914123535156,
+    0.30641722679138184,
+    1.454270601272583,
+    53.97312927246094,
+    25.838163375854492,
+    0.86850905418396,
+    60.0690803527832,
+    0.5320129990577698,
+    90383.1328125,
+    4.00118350982666,
+    1.2457085847854614,
+    1.4708023071289062,
+    -58.1727180480957,
+    0.09265945106744766,
+    35.84917449951172,
+    0.23267750442028046
+  ],
+  "norm_std": [
+    14.894257545471191,
+    0.7945955395698547,
+    15.645030975341797,
+    0.21064795553684235,
+    1.622416377067566,
+    8.55024242401123,
+    9.062710762023926,
+    0.1374998539686203,
+    39.00519561767578,
+    1.7204252481460571,
+    21903.5703125,
+    7.8853936195373535,
+    1.0211602449417114,
+    3.776401996612549,
+    8.582934379577637,
+    0.18712157011032104,
+    14.757372856140137,
+    0.2204355001449585
+  ],
+  "ood_benchmark": {
+    "ood_dev_windows": 840,
+    "ood_test_windows": 1860,
+    "ood_test_fault_positive_counts": {
+      "rgb_camera": 398,
+      "thermal_camera": 352,
+      "lidar": 390,
+      "motor": 186,
+      "battery": 439,
+      "gps": 369,
+      "comm_radio": 633
+    },
+    "ood_regimes": [
+      "A_unseen_intensities",
+      "B_motor_plus_battery",
+      "C_rgb_plus_smoke",
+      "D_lidar_plus_gps",
+      "E_comm_plus_compute",
+      "F_three_plus_concurrent",
+      "G_unknown_combinations",
+      "H_missing_telemetry",
+      "I_intermittent_comm",
+      "J_unseen_environment"
+    ]
+  },
+  "label_distribution": {
+    "train_severity_counts": [
+      15264,
+      25728,
+      33558
+    ],
+    "val_severity_counts": [
+      3290,
+      5705,
+      6980
+    ],
+    "test_severity_counts": [
+      3512,
+      5455,
+      7008
+    ],
+    "train_env_counts": [
+      53535,
+      5647,
+      15368
+    ],
+    "train_fault_positive_counts": [
+      15368,
+      8141,
+      10204,
+      12911,
+      8418,
+      9503,
+      9199
+    ]
+  }
+}

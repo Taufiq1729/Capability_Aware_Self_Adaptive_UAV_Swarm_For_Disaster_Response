@@ -1,5 +1,5 @@
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from app.edge_ai.torch_health_model import PyTorchHealthEvaluator
 
@@ -26,11 +26,15 @@ class EdgeFaultDiagnoser:
         self.drone_id = drone_id
         self.torch_evaluator = PyTorchHealthEvaluator()
 
-    def assess_fault(self, telemetry: Dict[str, Any], anomaly_result: Dict[str, Any]) -> Dict[str, Any]:
+    def assess_fault(self, telemetry: Dict[str, Any], anomaly_result: Dict[str, Any], mc_samples: Optional[int] = None) -> Dict[str, Any]:
         start_time = time.perf_counter()
 
-        # Run trained Multi-Task TCN with MC Dropout uncertainty (mc_samples=3)
-        tcn_res = self.torch_evaluator.evaluate(telemetry, mc_samples=3)
+        # Event-triggered MC Dropout: MC=1 for normal/fast screening, MC=5 when anomaly/borderline
+        if mc_samples is None:
+            mc_samples = 5 if anomaly_result.get("is_anomalous", False) else 1
+        tcn_res = self.torch_evaluator.evaluate(telemetry, mc_samples=mc_samples)
+        if mc_samples == 1 and tcn_res.get("diagnostic_confidence", 1.0) < 0.78:
+            tcn_res = self.torch_evaluator.evaluate(telemetry, mc_samples=5)
 
         fault_probs = tcn_res["fault_probabilities"]
         comp_health = tcn_res["component_health"]
@@ -60,17 +64,18 @@ class EdgeFaultDiagnoser:
                         ),
                     })
 
-            if not diagnosed_faults and env_class == "ENVIRONMENTAL_SMOKE_OCCLUSION":
-                smoke_prob = tcn_res["env_probabilities"].get("ENVIRONMENTAL_SMOKE_OCCLUSION", diag_conf)
+            env_ml = tcn_res.get("env_multilabel", {})
+            if env_ml.get("smoke_present", 0.0) >= 0.50 or (not diagnosed_faults and env_class == "ENVIRONMENTAL_SMOKE_OCCLUSION"):
+                smoke_prob = env_ml.get("smoke_present", tcn_res["env_probabilities"].get("ENVIRONMENTAL_SMOKE_OCCLUSION", diag_conf))
                 diagnosed_faults.append({
-                    "component": "rgb_camera",
+                    "component": "environment_smoke",
                     "category": "ENVIRONMENTAL_SMOKE_OCCLUSION",
                     "severity": "LOW",
                     "probability": round(float(smoke_prob), 4),
                     "confidence": round(diag_conf, 4),
                     "evidence": (
-                        f"SwarmHealthTCN env={env_class} (p={smoke_prob:.2f}); "
-                        f"RGB hardware intact (health={comp_health.get('rgb_camera', 1.0):.2f})"
+                        f"SwarmHealthTCN smoke_present={smoke_prob:.2f}, optical_hw={env_ml.get('optical_hw_fault', 0.0):.2f}; "
+                        f"RGB hardware health={comp_health.get('rgb_camera', 1.0):.2f}"
                     ),
                 })
 

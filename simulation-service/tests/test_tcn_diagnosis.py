@@ -44,7 +44,7 @@ class TestTCNFaultDiagnosis(unittest.TestCase):
         self.assertEqual(fl.shape, (4, 7))
         self.assertEqual(sl.shape, (4, 3))
         self.assertEqual(hp.shape, (4, 7))
-        self.assertEqual(el.shape, (4, 3))
+        self.assertEqual(el.shape, (4, 2))
         self.assertTrue(torch.all((hp >= 0.0) & (hp <= 1.0)))
 
     def test_tcn_checkpoint_loading_and_missing_fallback(self):

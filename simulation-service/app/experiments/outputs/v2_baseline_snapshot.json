@@ -1,0 +1,681 @@
+{
+  "A_FIXED_ROLES": {
+    "baseline": "A_FIXED_ROLES",
+    "numSeeds": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "stats": {
+      "detectionPrecision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "detectionRecall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "f1Score": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "falsePositiveRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "falseAlarmRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "detectionLatencyMs": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "roleAdaptationTimeSec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "victimDetectionRate": {
+        "mean": 75.0,
+        "std": 0.0,
+        "ci_95_low": 75.0,
+        "ci_95_high": 75.0,
+        "n": 3
+      },
+      "areaCoveragePct": {
+        "mean": 56.9,
+        "std": 0.0,
+        "ci_95_low": 56.9,
+        "ci_95_high": 56.9,
+        "n": 3
+      },
+      "compositePerformanceScore": {
+        "mean": 54.57,
+        "std": 0.0,
+        "ci_95_low": 54.57,
+        "ci_95_high": 54.57,
+        "n": 3
+      },
+      "missionCompletionRate": {
+        "mean": 54.57,
+        "std": 0.0,
+        "ci_95_low": 54.57,
+        "ci_95_high": 54.57,
+        "n": 3
+      },
+      "taskReassignmentRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "taskRecoveryRate": {
+        "mean": 100.0,
+        "std": 0.0,
+        "ci_95_low": 100.0,
+        "ci_95_high": 100.0,
+        "n": 3
+      },
+      "energyConsumptionJoules": {
+        "mean": 3996.213,
+        "std": 313.502,
+        "ci_95_low": 3217.43,
+        "ci_95_high": 4774.996,
+        "n": 3
+      },
+      "commOverheadMsgs": {
+        "mean": 134.0,
+        "std": 0.0,
+        "ci_95_low": 134.0,
+        "ci_95_high": 134.0,
+        "n": 3
+      },
+      "modelInferenceTimeMs": {
+        "mean": 0.003,
+        "std": 0.0,
+        "ci_95_low": 0.003,
+        "ci_95_high": 0.003,
+        "n": 3
+      },
+      "diagnosticPipelineTimeMs": {
+        "mean": 0.003,
+        "std": 0.0,
+        "ci_95_low": 0.003,
+        "ci_95_high": 0.003,
+        "n": 3
+      },
+      "diagnosticInferenceTimeMs": {
+        "mean": 0.003,
+        "std": 0.0,
+        "ci_95_low": 0.003,
+        "ci_95_high": 0.003,
+        "n": 3
+      }
+    },
+    "detectionPrecision": 0.0,
+    "detectionRecall": 0.0,
+    "f1Score": 0.0,
+    "falsePositiveRate": 0.0,
+    "falseAlarmRate": 0.0,
+    "detectionLatencyMs": 0.0,
+    "roleAdaptationTimeSec": 0.0,
+    "victimDetectionRate": 75.0,
+    "areaCoveragePct": 56.9,
+    "compositePerformanceScore": 54.57,
+    "missionCompletionRate": 54.57,
+    "taskReassignmentRate": 0.0,
+    "taskRecoveryRate": 100.0,
+    "energyConsumptionJoules": 3996.21,
+    "commOverheadMsgs": 134.0,
+    "modelInferenceTimeMs": 0.0,
+    "diagnosticPipelineTimeMs": 0.0,
+    "diagnosticInferenceTimeMs": 0.0
+  },
+  "B_ANOMALY_ONLY": {
+    "baseline": "B_ANOMALY_ONLY",
+    "numSeeds": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "stats": {
+      "detectionPrecision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "detectionRecall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "f1Score": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "falsePositiveRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "falseAlarmRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "detectionLatencyMs": {
+        "mean": 0.063,
+        "std": 0.042,
+        "ci_95_low": -0.04,
+        "ci_95_high": 0.167,
+        "n": 3
+      },
+      "roleAdaptationTimeSec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "victimDetectionRate": {
+        "mean": 66.667,
+        "std": 7.217,
+        "ci_95_low": 48.739,
+        "ci_95_high": 84.594,
+        "n": 3
+      },
+      "areaCoveragePct": {
+        "mean": 51.067,
+        "std": 2.419,
+        "ci_95_low": 45.057,
+        "ci_95_high": 57.077,
+        "n": 3
+      },
+      "compositePerformanceScore": {
+        "mean": 48.653,
+        "std": 4.321,
+        "ci_95_low": 37.919,
+        "ci_95_high": 59.388,
+        "n": 3
+      },
+      "missionCompletionRate": {
+        "mean": 48.653,
+        "std": 4.321,
+        "ci_95_low": 37.919,
+        "ci_95_high": 59.388,
+        "n": 3
+      },
+      "taskReassignmentRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "taskRecoveryRate": {
+        "mean": 100.0,
+        "std": 0.0,
+        "ci_95_low": 100.0,
+        "ci_95_high": 100.0,
+        "n": 3
+      },
+      "energyConsumptionJoules": {
+        "mean": 2615.24,
+        "std": 236.326,
+        "ci_95_low": 2028.174,
+        "ci_95_high": 3202.306,
+        "n": 3
+      },
+      "commOverheadMsgs": {
+        "mean": 79.0,
+        "std": 12.767,
+        "ci_95_low": 47.285,
+        "ci_95_high": 110.715,
+        "n": 3
+      },
+      "modelInferenceTimeMs": {
+        "mean": 0.04,
+        "std": 0.001,
+        "ci_95_low": 0.037,
+        "ci_95_high": 0.043,
+        "n": 3
+      },
+      "diagnosticPipelineTimeMs": {
+        "mean": 0.04,
+        "std": 0.001,
+        "ci_95_low": 0.037,
+        "ci_95_high": 0.043,
+        "n": 3
+      },
+      "diagnosticInferenceTimeMs": {
+        "mean": 0.04,
+        "std": 0.001,
+        "ci_95_low": 0.037,
+        "ci_95_high": 0.043,
+        "n": 3
+      }
+    },
+    "detectionPrecision": 1.0,
+    "detectionRecall": 1.0,
+    "f1Score": 1.0,
+    "falsePositiveRate": 0.0,
+    "falseAlarmRate": 0.0,
+    "detectionLatencyMs": 0.06,
+    "roleAdaptationTimeSec": 0.0,
+    "victimDetectionRate": 66.67,
+    "areaCoveragePct": 51.07,
+    "compositePerformanceScore": 48.65,
+    "missionCompletionRate": 48.65,
+    "taskReassignmentRate": 0.0,
+    "taskRecoveryRate": 100.0,
+    "energyConsumptionJoules": 2615.24,
+    "commOverheadMsgs": 79.0,
+    "modelInferenceTimeMs": 0.04,
+    "diagnosticPipelineTimeMs": 0.04,
+    "diagnosticInferenceTimeMs": 0.04
+  },
+  "C_BASIC_ADAPTATION": {
+    "baseline": "C_BASIC_ADAPTATION",
+    "numSeeds": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "stats": {
+      "detectionPrecision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "detectionRecall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "f1Score": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "falsePositiveRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "falseAlarmRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "detectionLatencyMs": {
+        "mean": 0.04,
+        "std": 0.0,
+        "ci_95_low": 0.04,
+        "ci_95_high": 0.04,
+        "n": 3
+      },
+      "roleAdaptationTimeSec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "victimDetectionRate": {
+        "mean": 75.0,
+        "std": 0.0,
+        "ci_95_low": 75.0,
+        "ci_95_high": 75.0,
+        "n": 3
+      },
+      "areaCoveragePct": {
+        "mean": 54.033,
+        "std": 0.757,
+        "ci_95_low": 52.152,
+        "ci_95_high": 55.914,
+        "n": 3
+      },
+      "compositePerformanceScore": {
+        "mean": 73.71,
+        "std": 0.227,
+        "ci_95_low": 73.146,
+        "ci_95_high": 74.274,
+        "n": 3
+      },
+      "missionCompletionRate": {
+        "mean": 73.71,
+        "std": 0.227,
+        "ci_95_low": 73.146,
+        "ci_95_high": 74.274,
+        "n": 3
+      },
+      "taskReassignmentRate": {
+        "mean": 100.0,
+        "std": 0.0,
+        "ci_95_low": 100.0,
+        "ci_95_high": 100.0,
+        "n": 3
+      },
+      "taskRecoveryRate": {
+        "mean": 100.0,
+        "std": 0.0,
+        "ci_95_low": 100.0,
+        "ci_95_high": 100.0,
+        "n": 3
+      },
+      "energyConsumptionJoules": {
+        "mean": 3646.367,
+        "std": 410.78,
+        "ci_95_low": 2625.932,
+        "ci_95_high": 4666.801,
+        "n": 3
+      },
+      "commOverheadMsgs": {
+        "mean": 121.333,
+        "std": 6.506,
+        "ci_95_low": 105.171,
+        "ci_95_high": 137.496,
+        "n": 3
+      },
+      "modelInferenceTimeMs": {
+        "mean": 0.039,
+        "std": 0.003,
+        "ci_95_low": 0.032,
+        "ci_95_high": 0.046,
+        "n": 3
+      },
+      "diagnosticPipelineTimeMs": {
+        "mean": 0.039,
+        "std": 0.003,
+        "ci_95_low": 0.032,
+        "ci_95_high": 0.046,
+        "n": 3
+      },
+      "diagnosticInferenceTimeMs": {
+        "mean": 0.039,
+        "std": 0.003,
+        "ci_95_low": 0.032,
+        "ci_95_high": 0.046,
+        "n": 3
+      }
+    },
+    "detectionPrecision": 1.0,
+    "detectionRecall": 1.0,
+    "f1Score": 1.0,
+    "falsePositiveRate": 0.0,
+    "falseAlarmRate": 0.0,
+    "detectionLatencyMs": 0.04,
+    "roleAdaptationTimeSec": 0.0,
+    "victimDetectionRate": 75.0,
+    "areaCoveragePct": 54.03,
+    "compositePerformanceScore": 73.71,
+    "missionCompletionRate": 73.71,
+    "taskReassignmentRate": 100.0,
+    "taskRecoveryRate": 100.0,
+    "energyConsumptionJoules": 3646.37,
+    "commOverheadMsgs": 121.33,
+    "modelInferenceTimeMs": 0.04,
+    "diagnosticPipelineTimeMs": 0.04,
+    "diagnosticInferenceTimeMs": 0.04
+  },
+  "D_PROPOSED_CONFIDENCE_AWARE": {
+    "baseline": "D_PROPOSED_CONFIDENCE_AWARE",
+    "numSeeds": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "stats": {
+      "detectionPrecision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "detectionRecall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "f1Score": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "n": 3
+      },
+      "falsePositiveRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "falseAlarmRate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "n": 3
+      },
+      "detectionLatencyMs": {
+        "mean": 65.027,
+        "std": 11.727,
+        "ci_95_low": 35.896,
+        "ci_95_high": 94.157,
+        "n": 3
+      },
+      "roleAdaptationTimeSec": {
+        "mean": 4.167,
+        "std": 3.617,
+        "ci_95_low": -4.819,
+        "ci_95_high": 13.152,
+        "n": 3
+      },
+      "victimDetectionRate": {
+        "mean": 75.0,
+        "std": 0.0,
+        "ci_95_low": 75.0,
+        "ci_95_high": 75.0,
+        "n": 3
+      },
+      "areaCoveragePct": {
+        "mean": 55.067,
+        "std": 0.723,
+        "ci_95_low": 53.27,
+        "ci_95_high": 56.864,
+        "n": 3
+      },
+      "compositePerformanceScore": {
+        "mean": 65.13,
+        "std": 3.97,
+        "ci_95_low": 55.267,
+        "ci_95_high": 74.993,
+        "n": 3
+      },
+      "missionCompletionRate": {
+        "mean": 65.13,
+        "std": 3.97,
+        "ci_95_low": 55.267,
+        "ci_95_high": 74.993,
+        "n": 3
+      },
+      "taskReassignmentRate": {
+        "mean": 55.557,
+        "std": 19.249,
+        "ci_95_low": 7.74,
+        "ci_95_high": 103.373,
+        "n": 3
+      },
+      "taskRecoveryRate": {
+        "mean": 88.89,
+        "std": 19.243,
+        "ci_95_low": 41.088,
+        "ci_95_high": 136.692,
+        "n": 3
+      },
+      "energyConsumptionJoules": {
+        "mean": 3206.02,
+        "std": 73.939,
+        "ci_95_low": 3022.345,
+        "ci_95_high": 3389.695,
+        "n": 3
+      },
+      "commOverheadMsgs": {
+        "mean": 103.667,
+        "std": 10.599,
+        "ci_95_low": 77.338,
+        "ci_95_high": 129.995,
+        "n": 3
+      },
+      "modelInferenceTimeMs": {
+        "mean": 21.723,
+        "std": 3.232,
+        "ci_95_low": 13.693,
+        "ci_95_high": 29.753,
+        "n": 3
+      },
+      "diagnosticPipelineTimeMs": {
+        "mean": 22.126,
+        "std": 3.407,
+        "ci_95_low": 13.663,
+        "ci_95_high": 30.59,
+        "n": 3
+      },
+      "diagnosticInferenceTimeMs": {
+        "mean": 22.126,
+        "std": 3.407,
+        "ci_95_low": 13.663,
+        "ci_95_high": 30.59,
+        "n": 3
+      }
+    },
+    "detectionPrecision": 1.0,
+    "detectionRecall": 1.0,
+    "f1Score": 1.0,
+    "falsePositiveRate": 0.0,
+    "falseAlarmRate": 0.0,
+    "detectionLatencyMs": 65.03,
+    "roleAdaptationTimeSec": 4.17,
+    "victimDetectionRate": 75.0,
+    "areaCoveragePct": 55.07,
+    "compositePerformanceScore": 65.13,
+    "missionCompletionRate": 65.13,
+    "taskReassignmentRate": 55.56,
+    "taskRecoveryRate": 88.89,
+    "energyConsumptionJoules": 3206.02,
+    "commOverheadMsgs": 103.67,
+    "modelInferenceTimeMs": 21.72,
+    "diagnosticPipelineTimeMs": 22.13,
+    "diagnosticInferenceTimeMs": 22.13
+  },
+  "statistical_tests": {
+    "D_vs_A_FIXED_ROLES": {
+      "missionCompletionRate": {
+        "n": 3,
+        "t_stat": 4.6066,
+        "p_value": 0.044034
+      },
+      "victimDetectionRate": {
+        "n": 3,
+        "t_stat": 0.0,
+        "p_value": 1.0
+      },
+      "taskRecoveryRate": {
+        "n": 3,
+        "t_stat": -1.0,
+        "p_value": 0.42265
+      }
+    },
+    "D_vs_B_ANOMALY_ONLY": {
+      "missionCompletionRate": {
+        "n": 3,
+        "t_stat": 6.4278,
+        "p_value": 0.023358
+      },
+      "victimDetectionRate": {
+        "n": 3,
+        "t_stat": 2.0,
+        "p_value": 0.183503
+      },
+      "taskRecoveryRate": {
+        "n": 3,
+        "t_stat": -1.0,
+        "p_value": 0.42265
+      }
+    },
+    "D_vs_C_BASIC_ADAPTATION": {
+      "missionCompletionRate": {
+        "n": 3,
+        "t_stat": -3.8824,
+        "p_value": 0.060397
+      },
+      "victimDetectionRate": {
+        "n": 3,
+        "t_stat": 0.0,
+        "p_value": 1.0
+      },
+      "taskRecoveryRate": {
+        "n": 3,
+        "t_stat": -1.0,
+        "p_value": 0.42265
+      }
+    }
+  },
+  "numSeeds": 3,
+  "seeds": [
+    42,
+    43,
+    44
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "git_head": "86eeff5ed941f209c7ebbc2adc4334895993e321",
+  "uncommitted_changes_present": true,
+  "git_diff_sha256": "93f42a434d4798fbec69fc9a92691239066eb64f03776db0a251a69ffda21c01",
+  "git_status_lines": 43,
+  "v3_checkpoint_sha256": "65cba00fa6bc7d65c29de187a6d84fd8a0a468af8288d4ffd5fc936e9068fc9e",
+  "v2_checkpoint_sha256": "78b6519fb788ef41c039e920842c2c69088c57e3df5cd853ebc08467e0a057d3",
+  "dataset_hashes": {
+    "train.npz": "4704a658471853ec769d09f2d7e8466306ddc951bba3db7e764f1dde772659a6",
+    "val.npz": "e010ca3f7934e4d765ce9f3b3a0f10742874d4cab6db7515f350f641ac4b826d",
+    "test.npz": "c189ca99b3bd58733d5f677ec5185db5d2a9831579e521699f0a200df765b13a",
+    "ood_dev.npz": "72ab54c75884b93e8f5f001cacd1dd90ec25318a7a6da40423463638bd3c1f48",
+    "ood_test.npz": "52db48b4c2c2e05b739864d15f118c1cf9dd804672ac892f59e2eb642060e8a7",
+    "metadata.json": "cbdf53b7ea9a7d62999ba7f495873e7275b958578705754e52090236c0f19cea"
+  },
+  "locked_v3_files": [
+    "metadata.json",
+    "ood_dev.npz",
+    "ood_test.npz",
+    "swarm_health_tcn.pt",
+    "tcn_eval_report.json",
+    "v3_experiment_manifest.json",
+    "v3_full_evaluation_report.json"
+  ]
+}

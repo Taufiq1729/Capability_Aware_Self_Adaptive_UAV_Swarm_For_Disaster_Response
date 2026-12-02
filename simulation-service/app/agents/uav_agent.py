@@ -264,12 +264,12 @@ class UAVAgent:
         self.current_role = new_role
         self.feasible_roles = feasible_roles
 
-        # Conlon et al. (2024) ET-GOA Level of Autonomy (LOA) classification
+        # Conlon et al. (2024) ET-GOA Level of Autonomy (LOA) + V2 Operational Autonomy Mode
         c_comm = self.latest_capabilities.get("c_Communication", 1.0)
         if self.current_role == "Return to Home / Land" or self.operational_status == "CRITICAL":
             autonomy_level = "LOA-1: EMERGENCY RTL"
-        elif c_comm < 0.45:
-            autonomy_level = "LOA-2: SAFE LOCAL FALLBACK"
+        elif c_comm < 0.55 or self.role_selector.autonomy_mode == "ISOLATED_AUTONOMY":
+            autonomy_level = "LOA-2: ISOLATED AUTONOMY"
         elif self.current_role != self.initial_role:
             autonomy_level = "LOA-3: ROLE-ADAPTED"
         else:
@@ -335,6 +335,7 @@ class UAVAgent:
             "assigned_tasks": self.assigned_tasks,
             "rl_active": bool(self.rl_controller.rl_active and self.current_role != "Return to Home / Land"),
             "navigation_mode": "FALLBACK_WAYPOINT" if self.current_role == "Return to Home / Land" else self.rl_controller.navigation_mode,
+            "autonomy_mode": self.role_selector.autonomy_mode,
             "feasible_roles": self.feasible_roles,
             "active_faults": list(self.telemetry_gen.injected_faults.keys()),
             "role_history": self.role_history,

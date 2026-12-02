@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 25/25 Passing](https://img.shields.io/badge/Unit%20Tests-25%2F25%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 40/40 Passing](https://img.shields.io/badge/Unit%20Tests-40%2F40%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -200,12 +200,12 @@ cd simulation-service
 $env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
 python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 25 tests` — `OK`.
+Verified output: `Ran 40 tests in 6.699s` — `OK`.
 
 ### Training Scripts (Checkpoints Included)
 ```bash
 cd simulation-service
-python -m app.edge_ai.dataset_generator    # generates data/tcn_dataset/ (21,760 windows)
+python -m app.edge_ai.dataset_generator    # generates data/tcn_dataset/ (106,500 ID + 1,860 OOD test windows)
 python -m app.edge_ai.train_tcn            # saves app/edge_ai/checkpoints/swarm_health_tcn.pt
 python -m app.adaptation.train_role_policy   # saves app/adaptation/checkpoints/role_policy.pt
 python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoints/swarm_rl_ppo.pt
@@ -216,7 +216,7 @@ python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoint
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `1m 45s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `11.36s` with 0 errors.
 
 ---
 

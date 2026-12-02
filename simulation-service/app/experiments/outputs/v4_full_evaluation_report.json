@@ -1,0 +1,1515 @@
+{
+  "version": "4.0",
+  "manifest": {
+    "git_commit": "86eeff5ed941f209c7ebbc2adc4334895993e321",
+    "git_diff_sha256": "fdba024c7069843f95fcb27c61438d14e084bd369420c4029d0c568ba62f7da3",
+    "tcn_checkpoint_sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de"
+  },
+  "fair_v2_v3_v4_ood_comparison": {
+    "v2": {
+      "label": "V2_locked_ckpt",
+      "windows": 1860,
+      "fault_macro_f1": 0.8144,
+      "fault_micro_f1": 0.8265,
+      "fault_macro_prec": 0.8983,
+      "fault_macro_rec": 0.7506,
+      "severity_acc": 0.6731,
+      "severity_macro_f1": 0.5529,
+      "severity_confusion_matrix": [
+        [
+          69,
+          6,
+          14
+        ],
+        [
+          137,
+          249,
+          256
+        ],
+        [
+          84,
+          111,
+          934
+        ]
+      ],
+      "health_mae": 0.0776,
+      "health_rmse": 0.1546,
+      "per_component": {
+        "rgb_camera": {
+          "precision": 1.0,
+          "recall": 0.8467,
+          "f1": 0.917,
+          "tp": 337,
+          "fp": 0,
+          "fn": 61,
+          "tn": 1462
+        },
+        "thermal_camera": {
+          "precision": 0.9784,
+          "recall": 0.9006,
+          "f1": 0.9379,
+          "tp": 317,
+          "fp": 7,
+          "fn": 35,
+          "tn": 1501
+        },
+        "lidar": {
+          "precision": 0.9787,
+          "recall": 0.941,
+          "f1": 0.9595,
+          "tp": 367,
+          "fp": 8,
+          "fn": 23,
+          "tn": 1462
+        },
+        "motor": {
+          "precision": 0.9308,
+          "recall": 0.6505,
+          "f1": 0.7658,
+          "tp": 121,
+          "fp": 9,
+          "fn": 65,
+          "tn": 1665
+        },
+        "battery": {
+          "precision": 0.5593,
+          "recall": 0.344,
+          "f1": 0.426,
+          "tp": 151,
+          "fp": 119,
+          "fn": 288,
+          "tn": 1302
+        },
+        "gps": {
+          "precision": 0.8947,
+          "recall": 0.7371,
+          "f1": 0.8083,
+          "tp": 272,
+          "fp": 32,
+          "fn": 97,
+          "tn": 1459
+        },
+        "comm_radio": {
+          "precision": 0.9462,
+          "recall": 0.8341,
+          "f1": 0.8866,
+          "tp": 528,
+          "fp": 30,
+          "fn": 105,
+          "tn": 1197
+        }
+      },
+      "per_regime": {
+        "A_unseen_intensities": {
+          "windows": 186,
+          "micro_f1": 0.9379,
+          "recall_micro": 0.8973,
+          "severity_acc": 0.8333,
+          "health_mae": 0.0353
+        },
+        "B_motor_plus_battery": {
+          "windows": 186,
+          "micro_f1": 0.7333,
+          "recall_micro": 0.6023,
+          "severity_acc": 0.5645,
+          "health_mae": 0.0935
+        },
+        "C_rgb_plus_smoke": {
+          "windows": 186,
+          "micro_f1": 0.9429,
+          "recall_micro": 0.8919,
+          "severity_acc": 0.7957,
+          "health_mae": 0.071
+        },
+        "D_lidar_plus_gps": {
+          "windows": 186,
+          "micro_f1": 0.8377,
+          "recall_micro": 0.9249,
+          "severity_acc": 0.8817,
+          "health_mae": 0.0695
+        },
+        "E_comm_plus_compute": {
+          "windows": 186,
+          "micro_f1": 0.9893,
+          "recall_micro": 1.0,
+          "severity_acc": 0.4946,
+          "health_mae": 0.056
+        },
+        "F_three_plus_concurrent": {
+          "windows": 186,
+          "micro_f1": 0.8568,
+          "recall_micro": 0.786,
+          "severity_acc": 0.7634,
+          "health_mae": 0.0955
+        },
+        "G_unknown_combinations": {
+          "windows": 186,
+          "micro_f1": 0.802,
+          "recall_micro": 0.6695,
+          "severity_acc": 0.7097,
+          "health_mae": 0.0923
+        },
+        "H_missing_telemetry": {
+          "windows": 186,
+          "micro_f1": 0.9091,
+          "recall_micro": 0.8333,
+          "severity_acc": 0.6667,
+          "health_mae": 0.0219
+        },
+        "I_intermittent_comm": {
+          "windows": 186,
+          "micro_f1": 0.4566,
+          "recall_micro": 0.3873,
+          "severity_acc": 0.5269,
+          "health_mae": 0.1114
+        },
+        "J_unseen_environment": {
+          "windows": 186,
+          "micro_f1": 0.8141,
+          "recall_micro": 0.6865,
+          "severity_acc": 0.4946,
+          "health_mae": 0.1292
+        }
+      }
+    },
+    "v3": {
+      "label": "V3_locked_ckpt",
+      "windows": 1860,
+      "fault_macro_f1": 0.8491,
+      "fault_micro_f1": 0.8843,
+      "fault_macro_prec": 0.8654,
+      "fault_macro_rec": 0.8491,
+      "severity_acc": 0.7565,
+      "severity_macro_f1": 0.597,
+      "severity_confusion_matrix": [
+        [
+          34,
+          12,
+          43
+        ],
+        [
+          107,
+          403,
+          132
+        ],
+        [
+          38,
+          121,
+          970
+        ]
+      ],
+      "health_mae": 0.0612,
+      "health_rmse": 0.1256,
+      "per_component": {
+        "rgb_camera": {
+          "precision": 1.0,
+          "recall": 0.9899,
+          "f1": 0.9949,
+          "tp": 394,
+          "fp": 0,
+          "fn": 4,
+          "tn": 1462
+        },
+        "thermal_camera": {
+          "precision": 0.86,
+          "recall": 0.9773,
+          "f1": 0.9149,
+          "tp": 344,
+          "fp": 56,
+          "fn": 8,
+          "tn": 1452
+        },
+        "lidar": {
+          "precision": 1.0,
+          "recall": 0.9769,
+          "f1": 0.9883,
+          "tp": 381,
+          "fp": 0,
+          "fn": 9,
+          "tn": 1470
+        },
+        "motor": {
+          "precision": 0.5193,
+          "recall": 0.5054,
+          "f1": 0.5123,
+          "tp": 94,
+          "fp": 87,
+          "fn": 92,
+          "tn": 1587
+        },
+        "battery": {
+          "precision": 0.9392,
+          "recall": 0.5626,
+          "f1": 0.7037,
+          "tp": 247,
+          "fp": 16,
+          "fn": 192,
+          "tn": 1405
+        },
+        "gps": {
+          "precision": 0.8349,
+          "recall": 0.9729,
+          "f1": 0.8986,
+          "tp": 359,
+          "fp": 71,
+          "fn": 10,
+          "tn": 1420
+        },
+        "comm_radio": {
+          "precision": 0.9046,
+          "recall": 0.9589,
+          "f1": 0.931,
+          "tp": 607,
+          "fp": 64,
+          "fn": 26,
+          "tn": 1163
+        }
+      },
+      "per_regime": {
+        "A_unseen_intensities": {
+          "windows": 186,
+          "micro_f1": 0.9534,
+          "recall_micro": 0.9946,
+          "severity_acc": 0.8011,
+          "health_mae": 0.0219
+        },
+        "B_motor_plus_battery": {
+          "windows": 186,
+          "micro_f1": 0.7726,
+          "recall_micro": 0.7147,
+          "severity_acc": 0.8441,
+          "health_mae": 0.0899
+        },
+        "C_rgb_plus_smoke": {
+          "windows": 186,
+          "micro_f1": 1.0,
+          "recall_micro": 1.0,
+          "severity_acc": 0.9946,
+          "health_mae": 0.0229
+        },
+        "D_lidar_plus_gps": {
+          "windows": 186,
+          "micro_f1": 0.9971,
+          "recall_micro": 0.9971,
+          "severity_acc": 0.8656,
+          "health_mae": 0.0468
+        },
+        "E_comm_plus_compute": {
+          "windows": 186,
+          "micro_f1": 0.9891,
+          "recall_micro": 0.9838,
+          "severity_acc": 0.7796,
+          "health_mae": 0.0712
+        },
+        "F_three_plus_concurrent": {
+          "windows": 186,
+          "micro_f1": 0.9261,
+          "recall_micro": 0.8623,
+          "severity_acc": 0.8065,
+          "health_mae": 0.0793
+        },
+        "G_unknown_combinations": {
+          "windows": 186,
+          "micro_f1": 0.8256,
+          "recall_micro": 0.7119,
+          "severity_acc": 0.6667,
+          "health_mae": 0.0754
+        },
+        "H_missing_telemetry": {
+          "windows": 186,
+          "micro_f1": 1.0,
+          "recall_micro": 1.0,
+          "severity_acc": 0.5215,
+          "health_mae": 0.0184
+        },
+        "I_intermittent_comm": {
+          "windows": 186,
+          "micro_f1": 0.7036,
+          "recall_micro": 0.902,
+          "severity_acc": 0.4785,
+          "health_mae": 0.1045
+        },
+        "J_unseen_environment": {
+          "windows": 186,
+          "micro_f1": 0.7664,
+          "recall_micro": 0.9135,
+          "severity_acc": 0.8065,
+          "health_mae": 0.0821
+        }
+      }
+    },
+    "v4": {
+      "label": "V4_tcn_ckpt",
+      "windows": 1860,
+      "fault_macro_f1": 0.8275,
+      "fault_micro_f1": 0.8666,
+      "fault_macro_prec": 0.8586,
+      "fault_macro_rec": 0.8055,
+      "severity_acc": 0.7871,
+      "severity_macro_f1": 0.6908,
+      "severity_confusion_matrix": [
+        [
+          79,
+          0,
+          10
+        ],
+        [
+          103,
+          449,
+          90
+        ],
+        [
+          64,
+          129,
+          936
+        ]
+      ],
+      "health_mae": 0.066,
+      "health_rmse": 0.1415,
+      "per_component": {
+        "rgb_camera": {
+          "precision": 1.0,
+          "recall": 0.9899,
+          "f1": 0.9949,
+          "tp": 394,
+          "fp": 0,
+          "fn": 4,
+          "tn": 1462
+        },
+        "thermal_camera": {
+          "precision": 0.8693,
+          "recall": 0.983,
+          "f1": 0.9227,
+          "tp": 346,
+          "fp": 52,
+          "fn": 6,
+          "tn": 1456
+        },
+        "lidar": {
+          "precision": 1.0,
+          "recall": 0.9923,
+          "f1": 0.9961,
+          "tp": 387,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1470
+        },
+        "motor": {
+          "precision": 0.419,
+          "recall": 0.4032,
+          "f1": 0.411,
+          "tp": 75,
+          "fp": 104,
+          "fn": 111,
+          "tn": 1570
+        },
+        "battery": {
+          "precision": 0.8137,
+          "recall": 0.5672,
+          "f1": 0.6685,
+          "tp": 249,
+          "fp": 57,
+          "fn": 190,
+          "tn": 1364
+        },
+        "gps": {
+          "precision": 0.9533,
+          "recall": 0.8293,
+          "f1": 0.887,
+          "tp": 306,
+          "fp": 15,
+          "fn": 63,
+          "tn": 1476
+        },
+        "comm_radio": {
+          "precision": 0.9551,
+          "recall": 0.8736,
+          "f1": 0.9125,
+          "tp": 553,
+          "fp": 26,
+          "fn": 80,
+          "tn": 1201
+        }
+      },
+      "per_regime": {
+        "A_unseen_intensities": {
+          "windows": 186,
+          "micro_f1": 0.9973,
+          "recall_micro": 1.0,
+          "severity_acc": 0.8333,
+          "health_mae": 0.0287
+        },
+        "B_motor_plus_battery": {
+          "windows": 186,
+          "micro_f1": 0.7333,
+          "recall_micro": 0.6657,
+          "severity_acc": 0.9516,
+          "health_mae": 0.109
+        },
+        "C_rgb_plus_smoke": {
+          "windows": 186,
+          "micro_f1": 1.0,
+          "recall_micro": 1.0,
+          "severity_acc": 0.6667,
+          "health_mae": 0.0234
+        },
+        "D_lidar_plus_gps": {
+          "windows": 186,
+          "micro_f1": 0.9412,
+          "recall_micro": 0.9942,
+          "severity_acc": 0.9194,
+          "health_mae": 0.0487
+        },
+        "E_comm_plus_compute": {
+          "windows": 186,
+          "micro_f1": 0.9836,
+          "recall_micro": 0.973,
+          "severity_acc": 1.0,
+          "health_mae": 0.0995
+        },
+        "F_three_plus_concurrent": {
+          "windows": 186,
+          "micro_f1": 0.9274,
+          "recall_micro": 0.8665,
+          "severity_acc": 0.871,
+          "health_mae": 0.0749
+        },
+        "G_unknown_combinations": {
+          "windows": 186,
+          "micro_f1": 0.7931,
+          "recall_micro": 0.6864,
+          "severity_acc": 0.7634,
+          "health_mae": 0.0977
+        },
+        "H_missing_telemetry": {
+          "windows": 186,
+          "micro_f1": 1.0,
+          "recall_micro": 1.0,
+          "severity_acc": 0.5161,
+          "health_mae": 0.0181
+        },
+        "I_intermittent_comm": {
+          "windows": 186,
+          "micro_f1": 0.546,
+          "recall_micro": 0.451,
+          "severity_acc": 0.5538,
+          "health_mae": 0.0901
+        },
+        "J_unseen_environment": {
+          "windows": 186,
+          "micro_f1": 0.7648,
+          "recall_micro": 0.9405,
+          "severity_acc": 0.7957,
+          "health_mae": 0.0695
+        }
+      }
+    }
+  },
+  "ood_detector_evaluation": {
+    "dev_tuned_threshold": 0.1995,
+    "auroc": 0.6556,
+    "aupr": 0.452,
+    "fpr_at_95_tpr": 0.749,
+    "id_mean_entropy": 0.3685,
+    "ood_mean_entropy": 0.4537,
+    "id_mean_mc_variance": 0.002475,
+    "ood_mean_mc_variance": 0.00647,
+    "id_mean_confidence": 0.8814,
+    "ood_mean_confidence": 0.8517,
+    "per_regime_auroc": {
+      "A_unseen_intensities": 0.663,
+      "B_motor_plus_battery": 0.6803,
+      "C_rgb_plus_smoke": 0.646,
+      "D_lidar_plus_gps": 0.5469,
+      "E_comm_plus_compute": 0.7884,
+      "F_three_plus_concurrent": 0.644,
+      "G_unknown_combinations": 0.6668,
+      "H_missing_telemetry": 0.7179,
+      "I_intermittent_comm": 0.5507,
+      "J_unseen_environment": 0.6516
+    }
+  },
+  "fleet_scale_latency": {
+    "1_uavs": {
+      "normal": {
+        "per_uav_latency": {
+          "mean_ms": 18.3973,
+          "median_ms": 18.2154,
+          "p95_ms": 31.5264,
+          "p99_ms": 37.4254
+        },
+        "fleet_step_latency": {
+          "mean_ms": 18.4046,
+          "median_ms": 18.2216,
+          "p95_ms": 31.5361,
+          "p99_ms": 37.4401
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 54.33,
+        "peak_memory_mb": 0.03
+      },
+      "single_fault": {
+        "per_uav_latency": {
+          "mean_ms": 9.3602,
+          "median_ms": 8.6525,
+          "p95_ms": 12.3005,
+          "p99_ms": 13.1297
+        },
+        "fleet_step_latency": {
+          "mean_ms": 9.3648,
+          "median_ms": 8.656,
+          "p95_ms": 12.3062,
+          "p99_ms": 13.1357
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 106.77,
+        "peak_memory_mb": 0.03
+      },
+      "compound_faults": {
+        "per_uav_latency": {
+          "mean_ms": 10.3521,
+          "median_ms": 9.0936,
+          "p95_ms": 15.6486,
+          "p99_ms": 19.8332
+        },
+        "fleet_step_latency": {
+          "mean_ms": 10.3562,
+          "median_ms": 9.0978,
+          "p95_ms": 15.6562,
+          "p99_ms": 19.8389
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 96.54,
+        "peak_memory_mb": 0.02
+      },
+      "event_triggered_mc": {
+        "per_uav_latency": {
+          "mean_ms": 8.567,
+          "median_ms": 8.1819,
+          "p95_ms": 9.9197,
+          "p99_ms": 12.4909
+        },
+        "fleet_step_latency": {
+          "mean_ms": 8.571,
+          "median_ms": 8.1884,
+          "p95_ms": 9.9244,
+          "p99_ms": 12.4943
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 116.65,
+        "peak_memory_mb": 0.03
+      }
+    },
+    "3_uavs": {
+      "normal": {
+        "per_uav_latency": {
+          "mean_ms": 13.795,
+          "median_ms": 13.9955,
+          "p95_ms": 24.4318,
+          "p99_ms": 28.3597
+        },
+        "fleet_step_latency": {
+          "mean_ms": 41.3997,
+          "median_ms": 40.5813,
+          "p95_ms": 61.1854,
+          "p99_ms": 70.1955
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 72.46,
+        "peak_memory_mb": 0.06
+      },
+      "single_fault": {
+        "per_uav_latency": {
+          "mean_ms": 13.0867,
+          "median_ms": 12.6394,
+          "p95_ms": 22.416,
+          "p99_ms": 27.795
+        },
+        "fleet_step_latency": {
+          "mean_ms": 39.2716,
+          "median_ms": 37.5091,
+          "p95_ms": 54.8059,
+          "p99_ms": 73.1342
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 76.39,
+        "peak_memory_mb": 0.06
+      },
+      "compound_faults": {
+        "per_uav_latency": {
+          "mean_ms": 11.4493,
+          "median_ms": 11.4658,
+          "p95_ms": 19.6815,
+          "p99_ms": 34.534
+        },
+        "fleet_step_latency": {
+          "mean_ms": 34.3578,
+          "median_ms": 33.4696,
+          "p95_ms": 53.9833,
+          "p99_ms": 79.13
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 87.31,
+        "peak_memory_mb": 0.06
+      },
+      "event_triggered_mc": {
+        "per_uav_latency": {
+          "mean_ms": 8.7625,
+          "median_ms": 7.7105,
+          "p95_ms": 13.453,
+          "p99_ms": 15.1257
+        },
+        "fleet_step_latency": {
+          "mean_ms": 26.2955,
+          "median_ms": 23.3768,
+          "p95_ms": 40.4324,
+          "p99_ms": 43.5624
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 114.08,
+        "peak_memory_mb": 0.05
+      }
+    },
+    "5_uavs": {
+      "normal": {
+        "per_uav_latency": {
+          "mean_ms": 12.3984,
+          "median_ms": 12.3966,
+          "p95_ms": 19.5431,
+          "p99_ms": 22.2147
+        },
+        "fleet_step_latency": {
+          "mean_ms": 62.0094,
+          "median_ms": 60.4514,
+          "p95_ms": 90.3798,
+          "p99_ms": 96.2471
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 80.63,
+        "peak_memory_mb": 0.08
+      },
+      "single_fault": {
+        "per_uav_latency": {
+          "mean_ms": 10.3635,
+          "median_ms": 10.6616,
+          "p95_ms": 17.6943,
+          "p99_ms": 19.2605
+        },
+        "fleet_step_latency": {
+          "mean_ms": 51.8326,
+          "median_ms": 50.7982,
+          "p95_ms": 77.0918,
+          "p99_ms": 85.8837
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 96.46,
+        "peak_memory_mb": 0.08
+      },
+      "compound_faults": {
+        "per_uav_latency": {
+          "mean_ms": 10.6224,
+          "median_ms": 10.7725,
+          "p95_ms": 17.3437,
+          "p99_ms": 21.445
+        },
+        "fleet_step_latency": {
+          "mean_ms": 53.1256,
+          "median_ms": 51.2385,
+          "p95_ms": 84.1415,
+          "p99_ms": 87.4046
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 94.11,
+        "peak_memory_mb": 0.09
+      },
+      "event_triggered_mc": {
+        "per_uav_latency": {
+          "mean_ms": 9.3356,
+          "median_ms": 8.6363,
+          "p95_ms": 13.669,
+          "p99_ms": 15.7125
+        },
+        "fleet_step_latency": {
+          "mean_ms": 46.6916,
+          "median_ms": 43.1853,
+          "p95_ms": 68.1401,
+          "p99_ms": 72.838
+        },
+        "fleet_deadline_misses_100ms": 0,
+        "throughput_uav_steps_per_sec": 107.08,
+        "peak_memory_mb": 0.08
+      }
+    },
+    "7_uavs": {
+      "normal": {
+        "per_uav_latency": {
+          "mean_ms": 10.9384,
+          "median_ms": 10.9719,
+          "p95_ms": 16.4208,
+          "p99_ms": 18.9366
+        },
+        "fleet_step_latency": {
+          "mean_ms": 76.591,
+          "median_ms": 75.4722,
+          "p95_ms": 109.6384,
+          "p99_ms": 112.0383
+        },
+        "fleet_deadline_misses_100ms": 5,
+        "throughput_uav_steps_per_sec": 91.39,
+        "peak_memory_mb": 0.11
+      },
+      "single_fault": {
+        "per_uav_latency": {
+          "mean_ms": 10.6616,
+          "median_ms": 10.7112,
+          "p95_ms": 16.5016,
+          "p99_ms": 20.857
+        },
+        "fleet_step_latency": {
+          "mean_ms": 74.6532,
+          "median_ms": 73.4753,
+          "p95_ms": 106.1605,
+          "p99_ms": 115.3985
+        },
+        "fleet_deadline_misses_100ms": 5,
+        "throughput_uav_steps_per_sec": 93.76,
+        "peak_memory_mb": 0.12
+      },
+      "compound_faults": {
+        "per_uav_latency": {
+          "mean_ms": 9.9593,
+          "median_ms": 10.3338,
+          "p95_ms": 16.2185,
+          "p99_ms": 17.0564
+        },
+        "fleet_step_latency": {
+          "mean_ms": 69.7368,
+          "median_ms": 68.2,
+          "p95_ms": 100.0318,
+          "p99_ms": 103.7784
+        },
+        "fleet_deadline_misses_100ms": 2,
+        "throughput_uav_steps_per_sec": 100.37,
+        "peak_memory_mb": 0.11
+      },
+      "event_triggered_mc": {
+        "per_uav_latency": {
+          "mean_ms": 8.6376,
+          "median_ms": 8.0225,
+          "p95_ms": 12.3435,
+          "p99_ms": 18.5521
+        },
+        "fleet_step_latency": {
+          "mean_ms": 60.4811,
+          "median_ms": 55.9281,
+          "p95_ms": 80.3884,
+          "p99_ms": 107.3207
+        },
+        "fleet_deadline_misses_100ms": 1,
+        "throughput_uav_steps_per_sec": 115.73,
+        "peak_memory_mb": 0.11
+      }
+    },
+    "12_uavs": {
+      "normal": {
+        "per_uav_latency": {
+          "mean_ms": 23.2262,
+          "median_ms": 14.6386,
+          "p95_ms": 66.9322,
+          "p99_ms": 76.1222
+        },
+        "fleet_step_latency": {
+          "mean_ms": 278.7883,
+          "median_ms": 185.8267,
+          "p95_ms": 590.1122,
+          "p99_ms": 611.6485
+        },
+        "fleet_deadline_misses_100ms": 34,
+        "throughput_uav_steps_per_sec": 43.04,
+        "peak_memory_mb": 0.18
+      },
+      "single_fault": {
+        "per_uav_latency": {
+          "mean_ms": 55.1209,
+          "median_ms": 64.7789,
+          "p95_ms": 73.9344,
+          "p99_ms": 81.5471
+        },
+        "fleet_step_latency": {
+          "mean_ms": 661.5755,
+          "median_ms": 734.9617,
+          "p95_ms": 823.4901,
+          "p99_ms": 848.1929
+        },
+        "fleet_deadline_misses_100ms": 35,
+        "throughput_uav_steps_per_sec": 18.14,
+        "peak_memory_mb": 0.19
+      },
+      "compound_faults": {
+        "per_uav_latency": {
+          "mean_ms": 52.127,
+          "median_ms": 63.3415,
+          "p95_ms": 76.312,
+          "p99_ms": 85.3672
+        },
+        "fleet_step_latency": {
+          "mean_ms": 625.6479,
+          "median_ms": 685.5807,
+          "p95_ms": 827.4154,
+          "p99_ms": 844.2609
+        },
+        "fleet_deadline_misses_100ms": 35,
+        "throughput_uav_steps_per_sec": 19.18,
+        "peak_memory_mb": 0.19
+      },
+      "event_triggered_mc": {
+        "per_uav_latency": {
+          "mean_ms": 37.3841,
+          "median_ms": 43.9015,
+          "p95_ms": 50.1149,
+          "p99_ms": 55.0826
+        },
+        "fleet_step_latency": {
+          "mean_ms": 448.6979,
+          "median_ms": 536.8373,
+          "p95_ms": 556.776,
+          "p99_ms": 572.8646
+        },
+        "fleet_deadline_misses_100ms": 35,
+        "throughput_uav_steps_per_sec": 26.74,
+        "peak_memory_mb": 0.18
+      }
+    }
+  },
+  "mission_15_seed_v4": {
+    "num_seeds": 15,
+    "baselines": {
+      "A_FIXED_ROLES": {
+        "victimDetectionRate": {
+          "mean": 59.167,
+          "std": 5.722,
+          "ci_95_low": 56.667,
+          "ci_95_high": 61.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 56.6,
+          "std": 0.0,
+          "ci_95_low": 56.6,
+          "ci_95_high": 56.6,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 46.563,
+          "std": 2.861,
+          "ci_95_low": 45.313,
+          "ci_95_high": 47.813,
+          "n": 15
+        },
+        "faultAffectedTasks": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "tasksGenuinelyRequiringHandover": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "safelyRetainedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "validHandoverTransfers": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "handoverSuccessRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "taskContinuityRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "v4CorrectedCompositeScore": {
+          "mean": 46.563,
+          "std": 2.861,
+          "ci_95_low": 45.313,
+          "ci_95_high": 47.813,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 3487.347,
+          "std": 475.072,
+          "ci_95_low": 3265.836,
+          "ci_95_high": 3725.863,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      },
+      "B_ANOMALY_ONLY": {
+        "victimDetectionRate": {
+          "mean": 47.5,
+          "std": 11.764,
+          "ci_95_low": 41.667,
+          "ci_95_high": 53.333,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 39.46,
+          "std": 6.321,
+          "ci_95_low": 36.373,
+          "ci_95_high": 42.44,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 35.588,
+          "std": 6.974,
+          "ci_95_low": 32.24,
+          "ci_95_high": 38.881,
+          "n": 15
+        },
+        "faultAffectedTasks": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "tasksGenuinelyRequiringHandover": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "safelyRetainedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "validHandoverTransfers": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "handoverSuccessRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "taskContinuityRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "v4CorrectedCompositeScore": {
+          "mean": 35.588,
+          "std": 6.974,
+          "ci_95_low": 32.24,
+          "ci_95_high": 38.881,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 1962.733,
+          "std": 390.071,
+          "ci_95_low": 1773.13,
+          "ci_95_high": 2149.145,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      },
+      "C_BASIC_ADAPTATION": {
+        "victimDetectionRate": {
+          "mean": 52.5,
+          "std": 8.452,
+          "ci_95_low": 48.333,
+          "ci_95_high": 56.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 42.42,
+          "std": 4.872,
+          "ci_95_low": 39.853,
+          "ci_95_high": 44.66,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 95.833,
+          "std": 13.082,
+          "ci_95_low": 88.333,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 58.143,
+          "std": 5.147,
+          "ci_95_low": 55.595,
+          "ci_95_high": 60.668,
+          "n": 15
+        },
+        "faultAffectedTasks": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "tasksGenuinelyRequiringHandover": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "safelyRetainedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "validHandoverTransfers": {
+          "mean": 2.933,
+          "std": 0.961,
+          "ci_95_low": 2.467,
+          "ci_95_high": 3.4,
+          "n": 15
+        },
+        "handoverSuccessRate": {
+          "mean": 96.445,
+          "std": 9.715,
+          "ci_95_low": 90.667,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "taskContinuityRate": {
+          "mean": 96.445,
+          "std": 9.715,
+          "ci_95_low": 90.667,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "v4CorrectedCompositeScore": {
+          "mean": 58.265,
+          "std": 4.899,
+          "ci_95_low": 55.895,
+          "ci_95_high": 60.7,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.2,
+          "std": 0.561,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.533,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 3190.893,
+          "std": 430.567,
+          "ci_95_low": 2981.021,
+          "ci_95_high": 3406.396,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 18.267,
+          "std": 18.923,
+          "ci_95_low": 9.467,
+          "ci_95_high": 27.668,
+          "n": 15
+        }
+      },
+      "D_PROPOSED_CONFIDENCE_AWARE": {
+        "victimDetectionRate": {
+          "mean": 52.5,
+          "std": 8.452,
+          "ci_95_low": 48.333,
+          "ci_95_high": 56.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 42.913,
+          "std": 4.14,
+          "ci_95_low": 40.966,
+          "ci_95_high": 44.993,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 70.0,
+          "std": 31.573,
+          "ci_95_low": 53.777,
+          "ci_95_high": 84.445,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 53.124,
+          "std": 6.493,
+          "ci_95_low": 49.703,
+          "ci_95_high": 56.117,
+          "n": 15
+        },
+        "faultAffectedTasks": {
+          "mean": 3.0,
+          "std": 1.0,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.467,
+          "n": 15
+        },
+        "tasksGenuinelyRequiringHandover": {
+          "mean": 2.467,
+          "std": 1.125,
+          "ci_95_low": 1.933,
+          "ci_95_high": 3.0,
+          "n": 15
+        },
+        "safelyRetainedTasks": {
+          "mean": 0.6,
+          "std": 0.632,
+          "ci_95_low": 0.333,
+          "ci_95_high": 0.933,
+          "n": 15
+        },
+        "validHandoverTransfers": {
+          "mean": 2.333,
+          "std": 1.113,
+          "ci_95_low": 1.8,
+          "ci_95_high": 2.867,
+          "n": 15
+        },
+        "handoverSuccessRate": {
+          "mean": 95.556,
+          "std": 11.728,
+          "ci_95_low": 88.89,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "taskContinuityRate": {
+          "mean": 95.556,
+          "std": 11.728,
+          "ci_95_low": 88.89,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "v4CorrectedCompositeScore": {
+          "mean": 58.235,
+          "std": 6.18,
+          "ci_95_low": 55.194,
+          "ci_95_high": 61.289,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.2,
+          "std": 0.561,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.533,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 2497.074,
+          "std": 308.165,
+          "ci_95_low": 2354.355,
+          "ci_95_high": 2646.076,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      }
+    },
+    "safety_audit": {
+      "A_FIXED_ROLES": {
+        "total_violation_drone_steps": 0,
+        "mean_per_seed": 0.0,
+        "by_type": {},
+        "unique_uav_ids": []
+      },
+      "B_ANOMALY_ONLY": {
+        "total_violation_drone_steps": 0,
+        "mean_per_seed": 0.0,
+        "by_type": {},
+        "unique_uav_ids": []
+      },
+      "C_BASIC_ADAPTATION": {
+        "total_violation_drone_steps": 274,
+        "mean_per_seed": 18.267,
+        "by_type": {
+          "CRITICAL_MOBILITY_NO_RTL": 274
+        },
+        "unique_uav_ids": [
+          "UAV-1",
+          "UAV-3",
+          "UAV-4",
+          "UAV-5"
+        ]
+      },
+      "D_PROPOSED_CONFIDENCE_AWARE": {
+        "total_violation_drone_steps": 0,
+        "mean_per_seed": 0.0,
+        "by_type": {},
+        "unique_uav_ids": []
+      }
+    },
+    "holm_paired_comparisons": [
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "compositePerformanceScore",
+        "mean_diff": 6.561,
+        "cohens_d": 0.932,
+        "raw_p": 0.002853,
+        "holm_adjusted_p": 0.011412
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "v4CorrectedCompositeScore",
+        "mean_diff": 11.671,
+        "cohens_d": 2.022,
+        "raw_p": 2e-06,
+        "holm_adjusted_p": 1.6e-05
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "taskContinuityRate",
+        "mean_diff": 95.556,
+        "cohens_d": 8.148,
+        "raw_p": 0.0,
+        "holm_adjusted_p": 0.0
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": -990.273,
+        "cohens_d": -1.34,
+        "raw_p": 0.000137,
+        "holm_adjusted_p": 0.000822
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "compositePerformanceScore",
+        "mean_diff": 17.536,
+        "cohens_d": 2.112,
+        "raw_p": 1e-06,
+        "holm_adjusted_p": 9e-06
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "v4CorrectedCompositeScore",
+        "mean_diff": 22.647,
+        "cohens_d": 3.21,
+        "raw_p": 0.0,
+        "holm_adjusted_p": 0.0
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "taskContinuityRate",
+        "mean_diff": 95.556,
+        "cohens_d": 8.148,
+        "raw_p": 0.0,
+        "holm_adjusted_p": 0.0
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": 534.341,
+        "cohens_d": 1.453,
+        "raw_p": 6.2e-05,
+        "holm_adjusted_p": 0.000434
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "compositePerformanceScore",
+        "mean_diff": -5.019,
+        "cohens_d": -0.809,
+        "raw_p": 0.007334,
+        "holm_adjusted_p": 0.022002
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "v4CorrectedCompositeScore",
+        "mean_diff": -0.03,
+        "cohens_d": -0.007,
+        "raw_p": 0.977866,
+        "holm_adjusted_p": 1.0
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "taskContinuityRate",
+        "mean_diff": -0.889,
+        "cohens_d": -0.086,
+        "raw_p": 0.744353,
+        "holm_adjusted_p": 1.0
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": -693.819,
+        "cohens_d": -0.991,
+        "raw_p": 0.001805,
+        "holm_adjusted_p": 0.009025
+      }
+    ],
+    "pareto_policies": {
+      "confidence_aware": {
+        "v4CorrectedCompositeScore": {
+          "mean": 60.323,
+          "std": 5.364,
+          "ci_95_low": 56.66,
+          "ci_95_high": 63.621,
+          "n": 8
+        },
+        "compositePerformanceScore": {
+          "mean": 52.822,
+          "std": 6.794,
+          "ci_95_low": 47.711,
+          "ci_95_high": 56.754,
+          "n": 8
+        },
+        "taskContinuityRate": {
+          "mean": 100.0,
+          "std": 0.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2552.155,
+          "std": 239.292,
+          "ci_95_low": 2410.303,
+          "ci_95_high": 2708.28,
+          "n": 8
+        },
+        "safetyViolations": 0
+      },
+      "risk_energy_aware": {
+        "v4CorrectedCompositeScore": {
+          "mean": 60.476,
+          "std": 5.289,
+          "ci_95_low": 56.853,
+          "ci_95_high": 63.672,
+          "n": 8
+        },
+        "compositePerformanceScore": {
+          "mean": 52.976,
+          "std": 6.825,
+          "ci_95_low": 47.952,
+          "ci_95_high": 56.811,
+          "n": 8
+        },
+        "taskContinuityRate": {
+          "mean": 100.0,
+          "std": 0.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2572.007,
+          "std": 235.984,
+          "ci_95_low": 2427.654,
+          "ci_95_high": 2725.541,
+          "n": 8
+        },
+        "safetyViolations": 0
+      },
+      "capability_dominant": {
+        "v4CorrectedCompositeScore": {
+          "mean": 60.323,
+          "std": 5.364,
+          "ci_95_low": 56.66,
+          "ci_95_high": 63.621,
+          "n": 8
+        },
+        "compositePerformanceScore": {
+          "mean": 52.822,
+          "std": 6.794,
+          "ci_95_low": 47.711,
+          "ci_95_high": 56.754,
+          "n": 8
+        },
+        "taskContinuityRate": {
+          "mean": 100.0,
+          "std": 0.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2552.155,
+          "std": 239.292,
+          "ci_95_low": 2410.303,
+          "ci_95_high": 2708.28,
+          "n": 8
+        },
+        "safetyViolations": 0
+      }
+    }
+  }
+}

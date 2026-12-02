@@ -494,8 +494,20 @@ class SwarmManager:
         if dt > 0.0:
             self.total_comm_msgs += len(comm_graph.edges)
 
-        # 4. Process Decentralized Task Auctions with Connected Peers (Stage 7)
+        # 4. Process Simulated Decentralized Task Auctions with Connected Peers (Stage 7)
         for task_id, auction in list(self.auction_coordinator.active_auctions.items()):
+            if auction["status"] == "UNRESOLVED" and self.step_count % 2 == 0:
+                task_obj = next((t for t in self.tasks if t["taskId"] == task_id), None)
+                if task_obj and task_obj.get("taskStatus") == "BIDDING":
+                    auction = self.auction_coordinator.start_auction(
+                        task=task_obj,
+                        initiating_drone_id=auction["initiating_drone_id"],
+                        reason=auction["reason"],
+                        sim_time=self.sim_time,
+                        initiator_health_status=auction.get("initiator_health_status", "DEGRADED"),
+                        initiator_fault=auction.get("initiator_fault", "Hardware Degradation"),
+                        initiator_confidence=auction.get("initiator_confidence", 0.0),
+                    )
             if auction["status"] == "OPEN":
                 initiator = auction["initiating_drone_id"]
                 reachable_peers = list(comm_graph.neighbors(initiator)) if initiator in comm_graph else []

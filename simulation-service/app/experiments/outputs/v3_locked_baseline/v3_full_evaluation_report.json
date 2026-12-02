@@ -1,0 +1,1282 @@
+{
+  "version": "3.0",
+  "git_commit": "86eeff5ed941f209c7ebbc2adc4334895993e321",
+  "tcn_checkpoint_sha256": "65cba00fa6bc7d65c29de187a6d84fd8a0a468af8288d4ffd5fc936e9068fc9e",
+  "locked_ood_evaluation": {
+    "ood_windows": 1860,
+    "id_test_metrics": {
+      "fault_macro_f1": 0.9173,
+      "fault_micro_f1": 0.9242,
+      "fault_precision_macro": 0.9127,
+      "fault_recall_macro": 0.9226,
+      "fault_roc_auc_macro": 0.9569,
+      "fault_pr_auc_macro": 0.9203,
+      "per_class_f1": {
+        "rgb_camera": 0.9879,
+        "thermal_camera": 0.9962,
+        "lidar": 0.996,
+        "motor": 0.9974,
+        "battery": 0.4599,
+        "gps": 0.9936,
+        "comm_radio": 0.9901
+      },
+      "per_class_recall": {
+        "rgb_camera": 0.9871,
+        "thermal_camera": 0.9924,
+        "lidar": 0.992,
+        "motor": 0.9957,
+        "battery": 0.496,
+        "gps": 0.9992,
+        "comm_radio": 0.996
+      },
+      "severity_accuracy": 0.8929,
+      "severity_macro_f1": 0.897,
+      "severity_confusion_matrix": [
+        [
+          3232,
+          3,
+          277
+        ],
+        [
+          58,
+          4912,
+          485
+        ],
+        [
+          234,
+          654,
+          6120
+        ]
+      ],
+      "env_accuracy": 0.9797,
+      "env_macro_f1": 0.9557,
+      "env_multilabel_metrics": {
+        "smoke_f1": 0.9406,
+        "optical_hw_f1": 0.9965,
+        "simultaneous_support": 1190,
+        "simultaneous_precision": 1.0,
+        "simultaneous_recall": 0.9933,
+        "simultaneous_f1": 0.9966,
+        "simultaneous_confusion": [
+          [
+            14785,
+            0
+          ],
+          [
+            8,
+            1182
+          ]
+        ]
+      },
+      "health_mae": 0.0288,
+      "health_rmse": 0.0608,
+      "health_r2": 0.8858,
+      "ece_before": 0.0505,
+      "ece_after": 0.0169,
+      "brier_before": 0.1556,
+      "brier_after": 0.148,
+      "reliability_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 62,
+          "avg_conf": 0.3841,
+          "avg_acc": 0.3226
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 1143,
+          "avg_conf": 0.4552,
+          "avg_acc": 0.5599
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 642,
+          "avg_conf": 0.5426,
+          "avg_acc": 0.5109
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 477,
+          "avg_conf": 0.6532,
+          "avg_acc": 0.5157
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 656,
+          "avg_conf": 0.7522,
+          "avg_acc": 0.7363
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 1066,
+          "avg_conf": 0.8565,
+          "avg_acc": 0.878
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 11929,
+          "avg_conf": 0.9756,
+          "avg_acc": 0.9733
+        }
+      ],
+      "avg_batch_sample_ms": 0.2472,
+      "p95_batch_sample_ms": 0.3472
+    },
+    "ood_test_metrics": {
+      "fault_macro_f1": 0.8491,
+      "fault_micro_f1": 0.8843,
+      "fault_precision_macro": 0.8654,
+      "fault_recall_macro": 0.8491,
+      "fault_roc_auc_macro": 0.9283,
+      "fault_pr_auc_macro": 0.8647,
+      "per_class_f1": {
+        "rgb_camera": 0.9949,
+        "thermal_camera": 0.9149,
+        "lidar": 0.9883,
+        "motor": 0.5123,
+        "battery": 0.7037,
+        "gps": 0.8986,
+        "comm_radio": 0.931
+      },
+      "per_class_recall": {
+        "rgb_camera": 0.9899,
+        "thermal_camera": 0.9773,
+        "lidar": 0.9769,
+        "motor": 0.5054,
+        "battery": 0.5626,
+        "gps": 0.9729,
+        "comm_radio": 0.9589
+      },
+      "severity_accuracy": 0.7565,
+      "severity_macro_f1": 0.597,
+      "severity_confusion_matrix": [
+        [
+          34,
+          12,
+          43
+        ],
+        [
+          107,
+          403,
+          132
+        ],
+        [
+          38,
+          121,
+          970
+        ]
+      ],
+      "env_accuracy": 0.9059,
+      "env_macro_f1": 0.8269,
+      "env_multilabel_metrics": {
+        "smoke_f1": 0.8178,
+        "optical_hw_f1": 0.9962,
+        "simultaneous_support": 278,
+        "simultaneous_precision": 1.0,
+        "simultaneous_recall": 0.9892,
+        "simultaneous_f1": 0.9946,
+        "simultaneous_confusion": [
+          [
+            1582,
+            0
+          ],
+          [
+            3,
+            275
+          ]
+        ]
+      },
+      "health_mae": 0.0612,
+      "health_rmse": 0.1256,
+      "health_r2": 0.7322,
+      "ece_before": 0.1552,
+      "ece_after": 0.0796,
+      "brier_before": 0.3667,
+      "brier_after": 0.3196,
+      "reliability_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 9,
+          "avg_conf": 0.3824,
+          "avg_acc": 0.4444
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 122,
+          "avg_conf": 0.4665,
+          "avg_acc": 0.2705
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 180,
+          "avg_conf": 0.5369,
+          "avg_acc": 0.3111
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 120,
+          "avg_conf": 0.656,
+          "avg_acc": 0.6667
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 179,
+          "avg_conf": 0.7534,
+          "avg_acc": 0.6983
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 295,
+          "avg_conf": 0.8503,
+          "avg_acc": 0.7186
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 955,
+          "avg_conf": 0.9737,
+          "avg_acc": 0.9393
+        }
+      ],
+      "avg_batch_sample_ms": 0.2865,
+      "p95_batch_sample_ms": 0.5559
+    },
+    "ood_per_regime": {
+      "A_unseen_intensities": {
+        "windows": 186,
+        "micro_f1": 0.9534,
+        "recall_micro": 0.9946
+      },
+      "B_motor_plus_battery": {
+        "windows": 186,
+        "micro_f1": 0.7726,
+        "recall_micro": 0.7147
+      },
+      "C_rgb_plus_smoke": {
+        "windows": 186,
+        "micro_f1": 1.0,
+        "recall_micro": 1.0
+      },
+      "D_lidar_plus_gps": {
+        "windows": 186,
+        "micro_f1": 0.9971,
+        "recall_micro": 0.9971
+      },
+      "E_comm_plus_compute": {
+        "windows": 186,
+        "micro_f1": 0.9891,
+        "recall_micro": 0.9838
+      },
+      "F_three_plus_concurrent": {
+        "windows": 186,
+        "micro_f1": 0.9261,
+        "recall_micro": 0.8623
+      },
+      "G_unknown_combinations": {
+        "windows": 186,
+        "micro_f1": 0.8256,
+        "recall_micro": 0.7119
+      },
+      "H_missing_telemetry": {
+        "windows": 186,
+        "micro_f1": 1.0,
+        "recall_micro": 1.0
+      },
+      "I_intermittent_comm": {
+        "windows": 186,
+        "micro_f1": 0.7036,
+        "recall_micro": 0.902
+      },
+      "J_unseen_environment": {
+        "windows": 186,
+        "micro_f1": 0.7664,
+        "recall_micro": 0.9135
+      }
+    },
+    "uncertainty_discrimination": {
+      "id_mean_entropy": 0.2754,
+      "ood_mean_entropy": 0.4023,
+      "id_mean_max_conf": 0.8919,
+      "ood_mean_max_conf": 0.834,
+      "entropy_separation": 0.1269
+    }
+  },
+  "loss_ablation_and_rf": {
+    "loss_comparison_val": {
+      "bce": {
+        "val_fault_macro_f1": 0.893,
+        "val_fault_recall_macro": 0.8841,
+        "val_health_mae": 0.0518
+      },
+      "weighted_bce": {
+        "val_fault_macro_f1": 0.9071,
+        "val_fault_recall_macro": 0.9237,
+        "val_health_mae": 0.0456
+      },
+      "focal": {
+        "val_fault_macro_f1": 0.8934,
+        "val_fault_recall_macro": 0.9129,
+        "val_health_mae": 0.0479
+      },
+      "asymmetric": {
+        "val_fault_macro_f1": 0.8917,
+        "val_fault_recall_macro": 0.9011,
+        "val_health_mae": 0.0562
+      }
+    },
+    "five_seed_tcn_stability": {
+      "runs": [
+        {
+          "seed": 42,
+          "test_fault_macro_f1": 0.8998,
+          "test_severity_accuracy": 0.8844,
+          "test_health_mae": 0.0439,
+          "test_ece_after": 0.042
+        },
+        {
+          "seed": 43,
+          "test_fault_macro_f1": 0.9074,
+          "test_severity_accuracy": 0.8973,
+          "test_health_mae": 0.0426,
+          "test_ece_after": 0.0446
+        },
+        {
+          "seed": 44,
+          "test_fault_macro_f1": 0.9042,
+          "test_severity_accuracy": 0.8874,
+          "test_health_mae": 0.0407,
+          "test_ece_after": 0.0428
+        },
+        {
+          "seed": 45,
+          "test_fault_macro_f1": 0.9081,
+          "test_severity_accuracy": 0.8767,
+          "test_health_mae": 0.044,
+          "test_ece_after": 0.0211
+        },
+        {
+          "seed": 46,
+          "test_fault_macro_f1": 0.9116,
+          "test_severity_accuracy": 0.8868,
+          "test_health_mae": 0.0397,
+          "test_ece_after": 0.0337
+        }
+      ],
+      "fault_macro_f1": {
+        "mean": 0.906,
+        "std": 0.004,
+        "ci_95_low": 0.901,
+        "ci_95_high": 0.912,
+        "n": 5
+      },
+      "severity_accuracy": {
+        "mean": 0.887,
+        "std": 0.007,
+        "ci_95_low": 0.877,
+        "ci_95_high": 0.896,
+        "n": 5
+      },
+      "health_mae": {
+        "mean": 0.042,
+        "std": 0.002,
+        "ci_95_low": 0.04,
+        "ci_95_high": 0.045,
+        "n": 5
+      }
+    },
+    "random_forest_comparison": {
+      "id_fault_macro_f1": 0.9229,
+      "id_severity_accuracy": 0.9306,
+      "id_health_mae": 0.0101,
+      "ood_fault_macro_f1": 0.8889,
+      "ood_severity_accuracy": 0.7586,
+      "ood_health_mae": 0.0242
+    }
+  },
+  "edge_latency_benchmark": {
+    "hardware_env": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "torch_version": "2.15.0+cpu",
+      "torch_num_threads": 1,
+      "batch_size": 1,
+      "warmup": 60,
+      "repeats": 1000
+    },
+    "control_loop_deadline_ms": 100.0,
+    "feature_preprocessing": {
+      "mean_ms": 0.0167,
+      "median_ms": 0.016,
+      "p95_ms": 0.02,
+      "p99_ms": 0.0472
+    },
+    "rolling_window_construction": {
+      "mean_ms": 0.1495,
+      "median_ms": 0.1377,
+      "p95_ms": 0.2293,
+      "p99_ms": 0.3163
+    },
+    "model_only_fp32": {
+      "mean_ms": 9.3304,
+      "median_ms": 9.3254,
+      "p95_ms": 11.1791,
+      "p99_ms": 12.3512
+    },
+    "model_only_int8_dynamic": {
+      "mean_ms": 12.5726,
+      "median_ms": 12.5467,
+      "p95_ms": 15.0659,
+      "p99_ms": 16.836
+    },
+    "single_pass_mc1": {
+      "mean_ms": 11.1879,
+      "median_ms": 11.1409,
+      "p95_ms": 13.3424,
+      "p99_ms": 15.2541
+    },
+    "uncertainty_mc5": {
+      "mean_ms": 26.7383,
+      "median_ms": 26.2759,
+      "p95_ms": 32.4413,
+      "p99_ms": 34.6836
+    },
+    "event_triggered_diagnosis_pipeline": {
+      "mean_ms": 36.712,
+      "median_ms": 36.6455,
+      "p95_ms": 43.5605,
+      "p99_ms": 47.0377
+    },
+    "complete_uav_decision_pipeline": {
+      "mean_ms": 37.0584,
+      "median_ms": 37.0628,
+      "p95_ms": 43.7793,
+      "p99_ms": 48.371
+    },
+    "meets_10hz_deadline_p99": true
+  },
+  "mission_15_seed_benchmark": {
+    "num_seeds": 15,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ],
+    "baselines": {
+      "A_FIXED_ROLES": {
+        "victimDetectionRate": {
+          "mean": 59.167,
+          "std": 5.722,
+          "ci_95_low": 56.667,
+          "ci_95_high": 61.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 56.6,
+          "std": 0.0,
+          "ci_95_low": 56.6,
+          "ci_95_high": 56.6,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "taskRecoveryRate": {
+          "mean": 100.0,
+          "std": 0.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 46.563,
+          "std": 2.861,
+          "ci_95_low": 45.313,
+          "ci_95_high": 47.813,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 3487.347,
+          "std": 475.072,
+          "ci_95_low": 3265.836,
+          "ci_95_high": 3725.863,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "auctionAttempts": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "firstAttemptTransfers": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "successfulRetries": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "roleTransitions": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      },
+      "B_ANOMALY_ONLY": {
+        "victimDetectionRate": {
+          "mean": 47.5,
+          "std": 11.764,
+          "ci_95_low": 41.667,
+          "ci_95_high": 53.333,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 39.46,
+          "std": 6.321,
+          "ci_95_low": 36.373,
+          "ci_95_high": 42.44,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "taskRecoveryRate": {
+          "mean": 100.0,
+          "std": 0.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 35.588,
+          "std": 6.974,
+          "ci_95_low": 32.24,
+          "ci_95_high": 38.881,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 1962.733,
+          "std": 390.071,
+          "ci_95_low": 1773.13,
+          "ci_95_high": 2149.145,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "auctionAttempts": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "firstAttemptTransfers": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "successfulRetries": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        },
+        "roleTransitions": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      },
+      "C_BASIC_ADAPTATION": {
+        "victimDetectionRate": {
+          "mean": 52.5,
+          "std": 8.452,
+          "ci_95_low": 48.333,
+          "ci_95_high": 56.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 42.42,
+          "std": 4.872,
+          "ci_95_low": 39.853,
+          "ci_95_high": 44.66,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 95.833,
+          "std": 13.082,
+          "ci_95_low": 88.333,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "taskRecoveryRate": {
+          "mean": 96.0,
+          "std": 11.212,
+          "ci_95_low": 89.333,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 58.143,
+          "std": 5.147,
+          "ci_95_low": 55.595,
+          "ci_95_high": 60.668,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 3190.893,
+          "std": 430.567,
+          "ci_95_low": 2981.021,
+          "ci_95_high": 3406.396,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.2,
+          "std": 0.561,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.533,
+          "n": 15
+        },
+        "auctionAttempts": {
+          "mean": 9.933,
+          "std": 10.925,
+          "ci_95_low": 5.067,
+          "ci_95_high": 15.933,
+          "n": 15
+        },
+        "firstAttemptTransfers": {
+          "mean": 2.8,
+          "std": 0.941,
+          "ci_95_low": 2.333,
+          "ci_95_high": 3.267,
+          "n": 15
+        },
+        "successfulRetries": {
+          "mean": 1.4,
+          "std": 1.352,
+          "ci_95_low": 0.733,
+          "ci_95_high": 2.067,
+          "n": 15
+        },
+        "roleTransitions": {
+          "mean": 3.067,
+          "std": 1.033,
+          "ci_95_low": 2.533,
+          "ci_95_high": 3.6,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 18.267,
+          "std": 18.923,
+          "ci_95_low": 9.467,
+          "ci_95_high": 27.668,
+          "n": 15
+        }
+      },
+      "D_PROPOSED_CONFIDENCE_AWARE": {
+        "victimDetectionRate": {
+          "mean": 52.5,
+          "std": 8.452,
+          "ci_95_low": 48.333,
+          "ci_95_high": 56.667,
+          "n": 15
+        },
+        "areaCoveragePct": {
+          "mean": 43.253,
+          "std": 4.324,
+          "ci_95_low": 41.146,
+          "ci_95_high": 45.367,
+          "n": 15
+        },
+        "taskReassignmentRate": {
+          "mean": 70.0,
+          "std": 31.573,
+          "ci_95_low": 53.777,
+          "ci_95_high": 84.445,
+          "n": 15
+        },
+        "taskRecoveryRate": {
+          "mean": 96.0,
+          "std": 11.212,
+          "ci_95_low": 89.333,
+          "ci_95_high": 100.0,
+          "n": 15
+        },
+        "compositePerformanceScore": {
+          "mean": 53.226,
+          "std": 6.515,
+          "ci_95_low": 49.767,
+          "ci_95_high": 56.212,
+          "n": 15
+        },
+        "energyConsumptionJoules": {
+          "mean": 2506.699,
+          "std": 308.515,
+          "ci_95_low": 2362.424,
+          "ci_95_high": 2659.948,
+          "n": 15
+        },
+        "unresolvedTasks": {
+          "mean": 0.2,
+          "std": 0.561,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.533,
+          "n": 15
+        },
+        "auctionAttempts": {
+          "mean": 8.6,
+          "std": 11.903,
+          "ci_95_low": 3.267,
+          "ci_95_high": 14.868,
+          "n": 15
+        },
+        "firstAttemptTransfers": {
+          "mean": 2.2,
+          "std": 1.014,
+          "ci_95_low": 1.733,
+          "ci_95_high": 2.667,
+          "n": 15
+        },
+        "successfulRetries": {
+          "mean": 0.733,
+          "std": 0.799,
+          "ci_95_low": 0.4,
+          "ci_95_high": 1.133,
+          "n": 15
+        },
+        "roleTransitions": {
+          "mean": 2.667,
+          "std": 1.447,
+          "ci_95_low": 2.0,
+          "ci_95_high": 3.4,
+          "n": 15
+        },
+        "safetyViolations": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "n": 15
+        }
+      }
+    },
+    "holm_paired_comparisons": [
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "compositePerformanceScore",
+        "mean_diff": 6.663,
+        "cohens_d": 0.947,
+        "raw_p": 0.002538,
+        "holm_adjusted_p": 0.015228
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "taskReassignmentRate",
+        "mean_diff": 70.0,
+        "cohens_d": 2.217,
+        "raw_p": 1e-06,
+        "holm_adjusted_p": 1.2e-05
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "victimDetectionRate",
+        "mean_diff": -6.667,
+        "cohens_d": -0.718,
+        "raw_p": 0.014772,
+        "holm_adjusted_p": 0.044316
+      },
+      {
+        "comparison": "D_vs_A_FIXED_ROLES",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": -980.647,
+        "cohens_d": -1.315,
+        "raw_p": 0.000163,
+        "holm_adjusted_p": 0.001304
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "compositePerformanceScore",
+        "mean_diff": 17.638,
+        "cohens_d": 2.083,
+        "raw_p": 1e-06,
+        "holm_adjusted_p": 1.2e-05
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "taskReassignmentRate",
+        "mean_diff": 70.0,
+        "cohens_d": 2.217,
+        "raw_p": 1e-06,
+        "holm_adjusted_p": 1.2e-05
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "victimDetectionRate",
+        "mean_diff": 5.0,
+        "cohens_d": 0.483,
+        "raw_p": 0.082418,
+        "holm_adjusted_p": 0.164836
+      },
+      {
+        "comparison": "D_vs_B_ANOMALY_ONLY",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": 543.967,
+        "cohens_d": 1.43,
+        "raw_p": 7.3e-05,
+        "holm_adjusted_p": 0.000657
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "compositePerformanceScore",
+        "mean_diff": -4.917,
+        "cohens_d": -0.79,
+        "raw_p": 0.008491,
+        "holm_adjusted_p": 0.033964
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "taskReassignmentRate",
+        "mean_diff": -25.833,
+        "cohens_d": -0.821,
+        "raw_p": 0.00667,
+        "holm_adjusted_p": 0.03335
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "victimDetectionRate",
+        "mean_diff": 0.0,
+        "cohens_d": 0.0,
+        "raw_p": 1.0,
+        "holm_adjusted_p": 1.0
+      },
+      {
+        "comparison": "D_vs_C_BASIC_ADAPTATION",
+        "metric": "energyConsumptionJoules",
+        "mean_diff": -684.194,
+        "cohens_d": -0.972,
+        "raw_p": 0.0021,
+        "holm_adjusted_p": 0.0147
+      }
+    ],
+    "auction_policy_comparison": {
+      "confidence_aware": {
+        "compositePerformanceScore": {
+          "mean": 53.017,
+          "std": 6.846,
+          "ci_95_low": 47.973,
+          "ci_95_high": 56.846,
+          "n": 8
+        },
+        "taskReassignmentRate": {
+          "mean": 62.5,
+          "std": 23.009,
+          "ci_95_low": 48.332,
+          "ci_95_high": 77.918,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2570.202,
+          "std": 235.046,
+          "ci_95_low": 2427.536,
+          "ci_95_high": 2720.942,
+          "n": 8
+        },
+        "safetyViolations": 0
+      },
+      "capability_dominant": {
+        "compositePerformanceScore": {
+          "mean": 52.04,
+          "std": 7.099,
+          "ci_95_low": 47.053,
+          "ci_95_high": 56.299,
+          "n": 8
+        },
+        "taskReassignmentRate": {
+          "mean": 57.5,
+          "std": 23.009,
+          "ci_95_low": 44.156,
+          "ci_95_high": 73.334,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2572.006,
+          "std": 235.423,
+          "ci_95_low": 2427.654,
+          "ci_95_high": 2722.701,
+          "n": 8
+        },
+        "safetyViolations": 0
+      },
+      "risk_energy_aware": {
+        "compositePerformanceScore": {
+          "mean": 53.014,
+          "std": 6.842,
+          "ci_95_low": 47.973,
+          "ci_95_high": 56.835,
+          "n": 8
+        },
+        "taskReassignmentRate": {
+          "mean": 62.5,
+          "std": 23.009,
+          "ci_95_low": 48.332,
+          "ci_95_high": 77.918,
+          "n": 8
+        },
+        "energyConsumptionJoules": {
+          "mean": 2570.202,
+          "std": 235.046,
+          "ci_95_low": 2427.536,
+          "ci_95_high": 2720.942,
+          "n": 8
+        },
+        "safetyViolations": 0
+      }
+    },
+    "per_seed_D_vs_C": [
+      {
+        "seed": 42,
+        "D_composite": 38.09,
+        "C_composite": 50.03,
+        "D_reassignment": 40.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2328.52,
+        "C_energy": 3750.45
+      },
+      {
+        "seed": 43,
+        "D_composite": 54.86,
+        "C_composite": 57.96,
+        "D_reassignment": 80.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2606.84,
+        "C_energy": 2881.15
+      },
+      {
+        "seed": 44,
+        "D_composite": 56.37,
+        "C_composite": 57.72,
+        "D_reassignment": 66.67,
+        "C_reassignment": 100.0,
+        "D_energy": 2434.9,
+        "C_energy": 3075.28
+      },
+      {
+        "seed": 45,
+        "D_composite": 54.87,
+        "C_composite": 65.5,
+        "D_reassignment": 50.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2873.06,
+        "C_energy": 2950.45
+      },
+      {
+        "seed": 46,
+        "D_composite": 60.15,
+        "C_composite": 62.71,
+        "D_reassignment": 80.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2670.94,
+        "C_energy": 2640.91
+      },
+      {
+        "seed": 47,
+        "D_composite": 53.22,
+        "C_composite": 60.64,
+        "D_reassignment": 33.33,
+        "C_reassignment": 100.0,
+        "D_energy": 2901.94,
+        "C_energy": 2620.12
+      },
+      {
+        "seed": 48,
+        "D_composite": 49.04,
+        "C_composite": 55.13,
+        "D_reassignment": 50.0,
+        "C_reassignment": 87.5,
+        "D_energy": 2275.91,
+        "C_energy": 3138.5
+      },
+      {
+        "seed": 49,
+        "D_composite": 57.54,
+        "C_composite": 58.23,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2469.51,
+        "C_energy": 3537.7
+      },
+      {
+        "seed": 50,
+        "D_composite": 58.44,
+        "C_composite": 59.94,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2454.38,
+        "C_energy": 2962.58
+      },
+      {
+        "seed": 51,
+        "D_composite": 46.31,
+        "C_composite": 65.11,
+        "D_reassignment": 0.0,
+        "C_reassignment": 100.0,
+        "D_energy": 3031.88,
+        "C_energy": 2993.76
+      },
+      {
+        "seed": 52,
+        "D_composite": 57.24,
+        "C_composite": 56.1,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2226.65,
+        "C_energy": 3729.1
+      },
+      {
+        "seed": 53,
+        "D_composite": 55.59,
+        "C_composite": 64.36,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2379.07,
+        "C_energy": 3337.63
+      },
+      {
+        "seed": 54,
+        "D_composite": 41.71,
+        "C_composite": 49.58,
+        "D_reassignment": 50.0,
+        "C_reassignment": 50.0,
+        "D_energy": 2286.06,
+        "C_energy": 3470.61
+      },
+      {
+        "seed": 55,
+        "D_composite": 57.12,
+        "C_composite": 57.81,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 1867.03,
+        "C_energy": 4022.45
+      },
+      {
+        "seed": 56,
+        "D_composite": 57.84,
+        "C_composite": 51.32,
+        "D_reassignment": 100.0,
+        "C_reassignment": 100.0,
+        "D_energy": 2793.8,
+        "C_energy": 2752.71
+      }
+    ]
+  },
+  "multistorey_generalization": {
+    "2storey_3uav_LOW": {
+      "D_composite": {
+        "mean": 42.407,
+        "std": 10.034,
+        "ci_95_low": 34.465,
+        "ci_95_high": 50.35,
+        "n": 4
+      },
+      "C_composite": {
+        "mean": 53.542,
+        "std": 1.281,
+        "ci_95_low": 52.627,
+        "ci_95_high": 54.81,
+        "n": 4
+      },
+      "D_energy_J": {
+        "mean": 1627.973,
+        "std": 80.854,
+        "ci_95_low": 1558.095,
+        "ci_95_high": 1697.85,
+        "n": 4
+      },
+      "C_energy_J": {
+        "mean": 1584.947,
+        "std": 115.888,
+        "ci_95_low": 1469.59,
+        "ci_95_high": 1652.373,
+        "n": 4
+      },
+      "D_safety_violations": 0
+    },
+    "3storey_5uav_MEDIUM": {
+      "D_composite": {
+        "mean": 59.948,
+        "std": 7.467,
+        "ci_95_low": 53.62,
+        "ci_95_high": 65.59,
+        "n": 4
+      },
+      "C_composite": {
+        "mean": 60.58,
+        "std": 6.613,
+        "ci_95_low": 55.045,
+        "ci_95_high": 66.115,
+        "n": 4
+      },
+      "D_energy_J": {
+        "mean": 2471.6,
+        "std": 148.879,
+        "ci_95_low": 2342.24,
+        "ci_95_high": 2581.77,
+        "n": 4
+      },
+      "C_energy_J": {
+        "mean": 2993.26,
+        "std": 358.947,
+        "ci_95_low": 2639.733,
+        "ci_95_high": 3199.33,
+        "n": 4
+      },
+      "D_safety_violations": 0
+    },
+    "5storey_7uav_HIGH": {
+      "D_composite": {
+        "mean": 71.403,
+        "std": 4.253,
+        "ci_95_low": 67.338,
+        "ci_95_high": 75.085,
+        "n": 4
+      },
+      "C_composite": {
+        "mean": 72.718,
+        "std": 3.46,
+        "ci_95_low": 69.88,
+        "ci_95_high": 75.555,
+        "n": 4
+      },
+      "D_energy_J": {
+        "mean": 3601.645,
+        "std": 214.395,
+        "ci_95_low": 3400.032,
+        "ci_95_high": 3793.087,
+        "n": 4
+      },
+      "C_energy_J": {
+        "mean": 3561.743,
+        "std": 531.037,
+        "ci_95_low": 3032.595,
+        "ci_95_high": 3848.17,
+        "n": 4
+      },
+      "D_safety_violations": 0
+    }
+  }
+}

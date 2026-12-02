@@ -129,7 +129,8 @@ class TestCoreAIArchitecture(unittest.TestCase):
             drone_cap={"c_RGB": 0.95, "c_Thermal": 0.9, "c_Mobility": 0.9, "c_Communication": 0.9},
             drone_pos=(210.0, 210.0),
             task_loc=(200.0, 200.0),
-            battery_pct=90.0
+            battery_pct=90.0,
+            diagnostic_confidence=0.95,
         )
         
         # Peer C has low battery and is far away
@@ -139,7 +140,8 @@ class TestCoreAIArchitecture(unittest.TestCase):
             drone_cap={"c_RGB": 0.5, "c_Thermal": 0.4, "c_Mobility": 0.6, "c_Communication": 0.8},
             drone_pos=(600.0, 500.0),
             task_loc=(200.0, 200.0),
-            battery_pct=30.0
+            battery_pct=30.0,
+            diagnostic_confidence=0.95,
         )
         
         self.assertIsNotNone(bid_b)
