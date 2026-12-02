@@ -15,6 +15,7 @@ from app.hardware.px4_sitl_adapter import (
     enu_to_ned,
 )
 from app.hardware.ros2_px4_bridge import (
+    FEATURE_PROVENANCE_MATRIX,
     PX4MultiVehicleCoordinator,
     PX4ROS2VehicleBridge,
     ROS2_RCLPY_AVAILABLE,
@@ -22,6 +23,7 @@ from app.hardware.ros2_px4_bridge import (
 )
 
 __all__ = [
+    "FEATURE_PROVENANCE_MATRIX",
     "FlightControllerInterface",
     "FlightState",
     "HardwareSafetyGuard",

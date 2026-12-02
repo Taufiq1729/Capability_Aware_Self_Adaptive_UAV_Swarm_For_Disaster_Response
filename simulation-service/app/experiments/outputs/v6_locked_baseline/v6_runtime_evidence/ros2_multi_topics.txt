@@ -1,0 +1,9 @@
+/uav_1/fmu/out/battery_status
+/uav_1/fmu/out/vehicle_odometry
+/uav_1/fmu/out/vehicle_status
+/uav_2/fmu/out/battery_status
+/uav_2/fmu/out/vehicle_odometry
+/uav_2/fmu/out/vehicle_status
+/uav_3/fmu/out/battery_status
+/uav_3/fmu/out/vehicle_odometry
+/uav_3/fmu/out/vehicle_status

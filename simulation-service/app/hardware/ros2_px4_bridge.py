@@ -25,6 +25,28 @@ def ned_to_enu(x_ned: float, y_ned: float, z_ned: float) -> Dict[str, float]:
     return {"x_enu": float(y_ned), "y_enu": float(x_ned), "z_enu": -float(z_ned)}
 
 
+FEATURE_PROVENANCE_MATRIX: List[Dict[str, Any]] = [
+    {"idx": 0, "name": "battery_remaining_pct", "unit": "%", "classification": "A_DIRECT_PX4", "topic": "/fmu/out/battery_status", "range": [0.0, 100.0]},
+    {"idx": 1, "name": "battery_voltage_v", "unit": "V", "classification": "A_DIRECT_PX4", "topic": "/fmu/out/battery_status", "range": [18.0, 26.0]},
+    {"idx": 2, "name": "battery_temp_c", "unit": "degC", "classification": "A_DIRECT_PX4", "topic": "/fmu/out/battery_status", "range": [0.0, 90.0]},
+    {"idx": 3, "name": "battery_drain_rate", "unit": "%/step", "classification": "C_DERIVED", "topic": "/fmu/out/battery_status", "range": [0.0, 10.0]},
+    {"idx": 4, "name": "motor_vibration_g", "unit": "G", "classification": "C_DERIVED", "topic": "/fmu/out/sensor_combined", "range": [0.0, 15.0]},
+    {"idx": 5, "name": "motor_temp_c", "unit": "degC", "classification": "E_UNAVAILABLE", "topic": "none (fault_adapter)", "range": [20.0, 120.0]},
+    {"idx": 6, "name": "rgb_fps", "unit": "Hz", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [0.0, 60.0]},
+    {"idx": 7, "name": "rgb_clarity_index", "unit": "0-1", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [0.0, 1.0]},
+    {"idx": 8, "name": "thermal_netd_mk", "unit": "mK", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [20.0, 500.0]},
+    {"idx": 9, "name": "thermal_drift_offset", "unit": "degC", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [0.0, 10.0]},
+    {"idx": 10, "name": "lidar_point_rate_hz", "unit": "Hz", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [0.0, 150000.0]},
+    {"idx": 11, "name": "lidar_range_noise_cm", "unit": "cm", "classification": "E_UNAVAILABLE", "topic": "none (payload_adapter)", "range": [0.0, 50.0]},
+    {"idx": 12, "name": "gps_hdop", "unit": "m", "classification": "A_DIRECT_PX4", "topic": "/fmu/out/vehicle_gps_position", "range": [0.3, 20.0]},
+    {"idx": 13, "name": "gps_position_drift_m", "unit": "m", "classification": "C_DERIVED", "topic": "/fmu/out/vehicle_gps_position", "range": [0.0, 20.0]},
+    {"idx": 14, "name": "comm_rssi_dbm", "unit": "dBm", "classification": "E_UNAVAILABLE", "topic": "none (radio_adapter)", "range": [-110.0, -20.0]},
+    {"idx": 15, "name": "comm_packet_loss_rate", "unit": "0-1", "classification": "E_UNAVAILABLE", "topic": "none (radio_adapter)", "range": [0.0, 1.0]},
+    {"idx": 16, "name": "compute_cpu_load_pct", "unit": "%", "classification": "C_DERIVED", "topic": "/proc/stat or adapter", "range": [0.0, 100.0]},
+    {"idx": 17, "name": "smoke_density", "unit": "0-1", "classification": "B_GAZEBO_SENSOR", "topic": "gazebo_env/smoke", "range": [0.0, 1.0]},
+]
+
+
 class PX4ROS2VehicleBridge:
     """
     Isolated per-vehicle PX4 SITL / ROS 2 (uXRCE-DDS) bridge.
@@ -194,11 +216,21 @@ class PX4ROS2VehicleBridge:
         )
         self.current_role = new_role
 
-        checked = self.safety_guard.validate_and_clamp(nav_target_enu, tel, new_role, now_sec=now_sec)
+        relay_mode = None
+        if new_role == "Communication relay":
+            relay_mode = "STATIONARY_RELAY" if cap.get("c_Localization", 0.0) < 0.40 else "MOBILE_RELAY"
+
+        guarded_target = {**nav_target_enu, "c_Localization": cap.get("c_Localization", 1.0)}
+        if relay_mode is not None:
+            guarded_target["relay_mode"] = relay_mode
+
+        checked = self.safety_guard.validate_and_clamp(guarded_target, tel, new_role, now_sec=now_sec)
         cmd_dispatched = False
         if checked["accepted"]:
             if checked["command"]["mode"] == "RTL":
                 cmd_dispatched = self.sitl_adapter.trigger_emergency_rtl(checked["reason"])
+            elif checked["command"]["mode"] == "HOLD_STATIONARY":
+                cmd_dispatched = False  # Stationary hold: no relocation setpoint emitted
             elif self.allow_arming or self.sitl_test_profile:
                 cmd_dispatched = self.sitl_adapter.send_navigation_command(checked["command"])
 
@@ -215,6 +247,7 @@ class PX4ROS2VehicleBridge:
             "px4_nav_state": self.px4_nav_state,
             "autonomy_mode": self.role_selector.autonomy_mode,
             "role": new_role,
+            "relay_mode": relay_mode,
             "reason": reason,
             "diagnostic_confidence": diag.get("diagnostic_confidence"),
             "predicted_faults": diag.get("torch_assessment", {}).get("fault_probabilities", {}),

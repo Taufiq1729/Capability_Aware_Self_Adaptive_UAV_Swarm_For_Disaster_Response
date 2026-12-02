@@ -1,0 +1,425 @@
+{
+  "provenance_matrix": [
+    {
+      "idx": 0,
+      "name": "battery_remaining_pct",
+      "unit": "%",
+      "classification": "A_DIRECT_PX4",
+      "topic": "/fmu/out/battery_status",
+      "range": [
+        0.0,
+        100.0
+      ]
+    },
+    {
+      "idx": 1,
+      "name": "battery_voltage_v",
+      "unit": "V",
+      "classification": "A_DIRECT_PX4",
+      "topic": "/fmu/out/battery_status",
+      "range": [
+        18.0,
+        26.0
+      ]
+    },
+    {
+      "idx": 2,
+      "name": "battery_temp_c",
+      "unit": "degC",
+      "classification": "A_DIRECT_PX4",
+      "topic": "/fmu/out/battery_status",
+      "range": [
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "idx": 3,
+      "name": "battery_drain_rate",
+      "unit": "%/step",
+      "classification": "C_DERIVED",
+      "topic": "/fmu/out/battery_status",
+      "range": [
+        0.0,
+        10.0
+      ]
+    },
+    {
+      "idx": 4,
+      "name": "motor_vibration_g",
+      "unit": "G",
+      "classification": "C_DERIVED",
+      "topic": "/fmu/out/sensor_combined",
+      "range": [
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "idx": 5,
+      "name": "motor_temp_c",
+      "unit": "degC",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (fault_adapter)",
+      "range": [
+        20.0,
+        120.0
+      ]
+    },
+    {
+      "idx": 6,
+      "name": "rgb_fps",
+      "unit": "Hz",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        0.0,
+        60.0
+      ]
+    },
+    {
+      "idx": 7,
+      "name": "rgb_clarity_index",
+      "unit": "0-1",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "idx": 8,
+      "name": "thermal_netd_mk",
+      "unit": "mK",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        20.0,
+        500.0
+      ]
+    },
+    {
+      "idx": 9,
+      "name": "thermal_drift_offset",
+      "unit": "degC",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        0.0,
+        10.0
+      ]
+    },
+    {
+      "idx": 10,
+      "name": "lidar_point_rate_hz",
+      "unit": "Hz",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        0.0,
+        150000.0
+      ]
+    },
+    {
+      "idx": 11,
+      "name": "lidar_range_noise_cm",
+      "unit": "cm",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (payload_adapter)",
+      "range": [
+        0.0,
+        50.0
+      ]
+    },
+    {
+      "idx": 12,
+      "name": "gps_hdop",
+      "unit": "m",
+      "classification": "A_DIRECT_PX4",
+      "topic": "/fmu/out/vehicle_gps_position",
+      "range": [
+        0.3,
+        20.0
+      ]
+    },
+    {
+      "idx": 13,
+      "name": "gps_position_drift_m",
+      "unit": "m",
+      "classification": "C_DERIVED",
+      "topic": "/fmu/out/vehicle_gps_position",
+      "range": [
+        0.0,
+        20.0
+      ]
+    },
+    {
+      "idx": 14,
+      "name": "comm_rssi_dbm",
+      "unit": "dBm",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (radio_adapter)",
+      "range": [
+        -110.0,
+        -20.0
+      ]
+    },
+    {
+      "idx": 15,
+      "name": "comm_packet_loss_rate",
+      "unit": "0-1",
+      "classification": "E_UNAVAILABLE",
+      "topic": "none (radio_adapter)",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "idx": 16,
+      "name": "compute_cpu_load_pct",
+      "unit": "%",
+      "classification": "C_DERIVED",
+      "topic": "/proc/stat or adapter",
+      "range": [
+        0.0,
+        100.0
+      ]
+    },
+    {
+      "idx": 17,
+      "name": "smoke_density",
+      "unit": "0-1",
+      "classification": "B_GAZEBO_SENSOR",
+      "topic": "gazebo_env/smoke",
+      "range": [
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "rtl_execution_validation": {
+    "pre_command": {
+      "status": {
+        "system_id": 1,
+        "arming_state": 1,
+        "arming_label": "ARMING_STATE_DISARMED",
+        "nav_state": 4,
+        "nav_state_label": "NAVIGATION_STATE_AUTO_LOITER",
+        "rc_override": false
+      },
+      "position_ned": [
+        -0.003637250978499651,
+        -0.14953012764453888,
+        -1.1734248399734497
+      ],
+      "home_global": {
+        "lat": 47.397970676103924,
+        "lon": 8.54616394351745,
+        "alt": 0.3477591276168823
+      }
+    },
+    "in_air_before_rtl": {
+      "status": {
+        "system_id": 1,
+        "arming_state": 1,
+        "arming_label": "ARMING_STATE_DISARMED",
+        "nav_state": 17,
+        "nav_state_label": "NAVIGATION_STATE_AUTO_TAKEOFF",
+        "rc_override": false
+      },
+      "position_ned": [
+        0.051654789596796036,
+        -0.2119712382555008,
+        -0.9368499517440796
+      ]
+    },
+    "rtl_tx_wall_ts": 1796242736.958154,
+    "rtl_ack": {
+      "command": 20,
+      "result": 0,
+      "target_system": 255,
+      "from_external": false,
+      "timestamp_us": 1796242736936070
+    },
+    "observed_auto_rtl_transition": true,
+    "post_rtl_status": {
+      "system_id": 1,
+      "arming_state": 1,
+      "arming_label": "ARMING_STATE_DISARMED",
+      "nav_state": 5,
+      "nav_state_label": "NAVIGATION_STATE_AUTO_RTL",
+      "rc_override": false
+    },
+    "observed_land_or_disarm": true,
+    "final_status": {
+      "system_id": 1,
+      "arming_state": 1,
+      "arming_label": "ARMING_STATE_DISARMED",
+      "nav_state": 5,
+      "nav_state_label": "NAVIGATION_STATE_AUTO_RTL",
+      "rc_override": false
+    },
+    "final_position_ned": [
+      0.05213071405887604,
+      -0.21059724688529968,
+      -0.9376018643379211
+    ]
+  },
+  "shadow_mode_10k": {
+    "total_windows": 10000,
+    "feature_means": {
+      "battery_remaining_pct": 91.491,
+      "battery_voltage_v": 16.2,
+      "battery_temp_c": 28.0,
+      "battery_drain_rate": 0.5,
+      "motor_vibration_g": 1.1117,
+      "motor_temp_c": 45.08,
+      "rgb_fps": 30.0,
+      "rgb_clarity_index": 1.0,
+      "thermal_netd_mk": 48.0,
+      "thermal_drift_offset": 0.0,
+      "lidar_point_rate_hz": 98000.0,
+      "lidar_range_noise_cm": 1.2,
+      "gps_hdop": 0.7,
+      "gps_position_drift_m": 0.2,
+      "comm_rssi_dbm": -55.0,
+      "comm_packet_loss_rate": 0.02,
+      "compute_cpu_load_pct": 35.0,
+      "smoke_density": 0.0
+    },
+    "feature_stds": {
+      "battery_remaining_pct": 25.497,
+      "battery_voltage_v": 0.0,
+      "battery_temp_c": 0.0,
+      "battery_drain_rate": 0.45,
+      "motor_vibration_g": 1.1902,
+      "motor_temp_c": 9.24,
+      "rgb_fps": 0.0,
+      "rgb_clarity_index": 0.0,
+      "thermal_netd_mk": 0.0,
+      "thermal_drift_offset": 0.0,
+      "lidar_point_rate_hz": 0.0,
+      "lidar_range_noise_cm": 0.0,
+      "gps_hdop": 0.0,
+      "gps_position_drift_m": 0.0,
+      "comm_rssi_dbm": 0.0,
+      "comm_packet_loss_rate": 0.0,
+      "compute_cpu_load_pct": 0.0,
+      "smoke_density": 0.0
+    },
+    "confidence_stats": {
+      "mean": 0.8517,
+      "p50": 0.8509,
+      "p95": 0.8601,
+      "p99": 0.8601,
+      "max": 0.8601,
+      "count": 10000
+    },
+    "entropy_stats": {
+      "mean": 0.3824,
+      "p50": 0.3842,
+      "p95": 0.3853,
+      "p99": 0.3853,
+      "max": 0.4109,
+      "count": 10000
+    },
+    "severity_distribution": {
+      "NOMINAL": 0,
+      "MODERATE": 0,
+      "CRITICAL": 1012,
+      "NONE": 8988
+    },
+    "fault_positive_counts": {
+      "rgb_camera": 0,
+      "thermal_camera": 0,
+      "lidar": 18,
+      "motor": 996,
+      "battery": 0,
+      "gps": 0,
+      "comm_radio": 0
+    }
+  },
+  "extended_1k_latency": {
+    "normal": {
+      "e2e_ms": {
+        "mean": 13.5142,
+        "p50": 11.2665,
+        "p95": 27.9494,
+        "p99": 35.1176,
+        "max": 45.428,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.71,
+      "peak_alloc_kb": 236.5
+    },
+    "single_fault": {
+      "e2e_ms": {
+        "mean": 11.308,
+        "p50": 10.127,
+        "p95": 20.5558,
+        "p99": 25.9413,
+        "max": 36.074,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.67,
+      "peak_alloc_kb": 195.79
+    },
+    "multi_fault": {
+      "e2e_ms": {
+        "mean": 8.6828,
+        "p50": 7.9725,
+        "p95": 14.2381,
+        "p99": 17.4232,
+        "max": 20.44,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.3,
+      "peak_alloc_kb": 178.03
+    },
+    "event_triggered_mc": {
+      "e2e_ms": {
+        "mean": 9.9097,
+        "p50": 9.0835,
+        "p95": 16.3719,
+        "p99": 23.1244,
+        "max": 35.862,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.39,
+      "peak_alloc_kb": 202.33
+    },
+    "comm_interruption": {
+      "e2e_ms": {
+        "mean": 12.9661,
+        "p50": 10.806,
+        "p95": 28.5701,
+        "p99": 38.0483,
+        "max": 45.541,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.64,
+      "peak_alloc_kb": 221.31
+    },
+    "recovery": {
+      "e2e_ms": {
+        "mean": 11.8493,
+        "p50": 11.0275,
+        "p95": 18.6047,
+        "p99": 22.4113,
+        "max": 27.365,
+        "count": 1000
+      },
+      "deadline_misses_100ms": 0,
+      "cpu_pct": 101.43,
+      "peak_alloc_kb": 215.43
+    }
+  },
+  "max_rss_mb": 265.88
+}

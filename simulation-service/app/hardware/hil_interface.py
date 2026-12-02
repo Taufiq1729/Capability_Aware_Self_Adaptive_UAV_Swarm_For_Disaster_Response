@@ -266,6 +266,18 @@ class HardwareSafetyGuard:
                 "command": {"mode": "RTL", "vx": 0.0, "vy": 0.0, "vz": -0.8, "speed_mps": 0.0},
             }
 
+        # Localization-loss safety: prohibit position-dependent movement when c_Localization < 0.40
+        loc_c = float(cmd.get("c_Localization", 1.0))
+        if cmd.get("relay_mode") == "STATIONARY_RELAY" or (role == "Communication relay" and loc_c < 0.40):
+            self.state = FlightState.DEGRADED_OPERATION
+            self._last_cmd_ts = ts
+            return {
+                "accepted": True,
+                "reason": "STATIONARY_RELAY_LOCALIZATION_LOSS",
+                "state": self.state.value,
+                "command": {"mode": "HOLD_STATIONARY", "vx": 0.0, "vy": 0.0, "vz": 0.0, "speed_mps": 0.0},
+            }
+
         x_min, x_max, y_min, y_max = self.geofence_xy
         tx = max(x_min, min(x_max, float(cmd.get("target_x", 0.0))))
         ty = max(y_min, min(y_max, float(cmd.get("target_y", 0.0))))

@@ -1,0 +1,23 @@
+{
+  "git_commit": "c78315b7e61e622f86f80f90e09be46b17eb901f",
+  "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "docker_image_id": "sha256:de369aeaf737b6874ada886e6420896b15b0f12951163d22f4486d6ae16ee084",
+  "tcn_checkpoint_sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de",
+  "locked_evidence_files": [
+    "docker_build.log",
+    "multi_vehicle_live_sitl.json",
+    "px4_single.log",
+    "px4_uav1.log",
+    "px4_uav2.log",
+    "px4_uav3.log",
+    "ros2_multi_topics.txt",
+    "ros2_nodes.txt",
+    "ros2_topics.txt",
+    "single_vehicle_live_sitl.json",
+    "vehicle_odometry_hz.txt",
+    "vehicle_status_sample.txt",
+    "versions.txt",
+    "xrce_agent_multi.log",
+    "xrce_agent_single.log"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "manifest_version": "2.0",
+  "v4_provenance": true,
+  "generated_at_utc": "2026-12-02T18:31:18.590401+00:00",
+  "git_commit": "4a81ad9e78a9b9851b9f23ab4ab5a50447e35d43",
+  "uncommitted_changes_present": true,
+  "git_diff_sha256": "0b8c26b9fad9cc3228001d5eec987026b49d72b77bb3fe6ac00e21904c903082",
+  "environment": {
+    "python_version": "3.13.5",
+    "torch_version": "2.15.0+cpu",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"
+  },
+  "dataset": {
+    "directory": "D:\\SAFE-SWARM\\Capability_Aware_Self_Adaptive_UAV_Swarm_For_Disaster_Response\\simulation-service\\data\\tcn_dataset",
+    "split_strategy": "disjoint_episode_seeds_70_15_15",
+    "window_len": 30,
+    "total_windows": 106500,
+    "train_windows": 74550,
+    "val_windows": 15975,
+    "test_windows": 15975,
+    "train_npz_sha256": "4704a658471853ec769d09f2d7e8466306ddc951bba3db7e764f1dde772659a6",
+    "val_npz_sha256": "e010ca3f7934e4d765ce9f3b3a0f10742874d4cab6db7515f350f641ac4b826d",
+    "test_npz_sha256": "c189ca99b3bd58733d5f677ec5185db5d2a9831579e521699f0a200df765b13a",
+    "metadata_sha256": "cbdf53b7ea9a7d62999ba7f495873e7275b958578705754e52090236c0f19cea"
+  },
+  "checkpoints": {
+    "swarm_health_tcn": {
+      "path": "D:\\SAFE-SWARM\\Capability_Aware_Self_Adaptive_UAV_Swarm_For_Disaster_Response\\simulation-service\\app\\edge_ai\\checkpoints\\swarm_health_tcn.pt",
+      "sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de",
+      "test_metrics": {
+        "fault_macro_f1": 0.9167,
+        "fault_micro_f1": 0.9259,
+        "fault_precision_macro": 0.9132,
+        "fault_recall_macro": 0.9206,
+        "fault_roc_auc_macro": 0.9633,
+        "fault_pr_auc_macro": 0.9276,
+        "per_class_f1": {
+          "rgb_camera": 0.9872,
+          "thermal_camera": 0.9949,
+          "lidar": 0.9768,
+          "motor": 0.9952,
+          "battery": 0.4753,
+          "gps": 0.9954,
+          "comm_radio": 0.9922
+        },
+        "per_class_recall": {
+          "rgb_camera": 0.9761,
+          "thermal_camera": 0.9914,
+          "lidar": 0.9939,
+          "motor": 0.9918,
+          "battery": 0.497,
+          "gps": 0.9996,
+          "comm_radio": 0.9948
+        },
+        "severity_accuracy": 0.9003,
+        "severity_macro_f1": 0.9057,
+        "severity_confusion_matrix": [
+          [
+            3414,
+            4,
+            94
+          ],
+          [
+            57,
+            5142,
+            256
+          ],
+          [
+            295,
+            887,
+            5826
+          ]
+        ],
+        "env_accuracy": 0.9818,
+        "env_macro_f1": 0.9667,
+        "env_multilabel_metrics": {
+          "smoke_f1": 0.9609,
+          "optical_hw_f1": 0.9874,
+          "simultaneous_support": 1190,
+          "simultaneous_precision": 0.9992,
+          "simultaneous_recall": 0.9941,
+          "simultaneous_f1": 0.9966,
+          "simultaneous_confusion": [
+            [
+              14784,
+              1
+            ],
+            [
+              7,
+              1183
+            ]
+          ]
+        },
+        "health_mae": 0.0301,
+        "health_rmse": 0.0619,
+        "health_r2": 0.8886,
+        "ece_before": 0.032,
+        "ece_after": 0.0398,
+        "brier_before": 0.157,
+        "brier_after": 0.157,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "avg_acc": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "avg_acc": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "avg_acc": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 117,
+            "avg_conf": 0.3841,
+            "avg_acc": 0.5726
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 343,
+            "avg_conf": 0.4545,
+            "avg_acc": 0.6414
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 638,
+            "avg_conf": 0.5552,
+            "avg_acc": 0.6536
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 833,
+            "avg_conf": 0.653,
+            "avg_acc": 0.6483
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 986,
+            "avg_conf": 0.7447,
+            "avg_acc": 0.6176
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 1186,
+            "avg_conf": 0.8628,
+            "avg_acc": 0.8272
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 11872,
+            "avg_conf": 0.9462,
+            "avg_acc": 0.9727
+          }
+        ],
+        "avg_batch_sample_ms": 0.0559,
+        "p95_batch_sample_ms": 0.0998
+      },
+      "calibration": {
+        "temperature_sev": 1.118,
+        "temperature_env": null
+      }
+    },
+    "role_policy_net": {
+      "path": "D:\\SAFE-SWARM\\Capability_Aware_Self_Adaptive_UAV_Swarm_For_Disaster_Response\\simulation-service\\app\\adaptation\\checkpoints\\role_policy.pt",
+      "sha256": "bda3c30176a9f94f0ce57bd30433c7f214e4532abc84b1eab3b198ac08e428d1"
+    },
+    "swarm_rl_ppo": {
+      "path": "D:\\SAFE-SWARM\\Capability_Aware_Self_Adaptive_UAV_Swarm_For_Disaster_Response\\simulation-service\\app\\coordination\\checkpoints\\swarm_rl_ppo.pt",
+      "sha256": "f78e4326fb031c5f3dd360c26e41e10f73741b63db52e148852a8ff398741527"
+    }
+  },
+  "metric_reconciliation_note": "train_tcn.py trains up to 25 epochs with ReduceLROnPlateau + early stopping (saved checkpoint: fault_macro_f1=0.9205, severity_acc=0.9007, health_mae=0.0263, ECE=0.0357); tcn_benchmark_eval.py trains fresh models for 12 fixed epochs across 2 seeds without LR decay for controlled cross-architecture comparison."
+}

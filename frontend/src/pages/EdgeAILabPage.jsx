@@ -569,6 +569,14 @@ export const EdgeAILabPage = () => {
             <span className="text-slate-600 font-mono">Deadline: 100 ms (10 Hz)</span>
           </div>
         </div>
+        <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span>
+            PX4 SITL Instance: <strong className="font-mono text-slate-800">{selectedDroneState?.system_id ?? 'N/A (Sim UAV)'}</strong> | Nav State: <strong className="font-mono text-slate-800">{selectedDroneState?.px4_nav_state || 'SIM_MODE'}</strong> | Relay Mode: <strong className="font-mono text-slate-800">{selectedDroneState?.relay_mode || 'STANDARD'}</strong>
+          </span>
+          <span className="font-mono">
+            ACK ≠ Flight Transition (verified via VehicleStatus enum)
+          </span>
+        </div>
       </div>
     </div>
   );
