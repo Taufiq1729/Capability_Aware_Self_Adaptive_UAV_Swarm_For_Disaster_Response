@@ -1,0 +1,180 @@
+{
+  "rx_counts": {
+    "UAV-1": {
+      "battery_status": 41,
+      "vehicle_odometry": 44,
+      "sensor_combined": 47,
+      "vehicle_gps_position": 8,
+      "vehicle_status": 2
+    },
+    "UAV-2": {
+      "vehicle_odometry": 41,
+      "battery_status": 44,
+      "sensor_combined": 49,
+      "vehicle_gps_position": 7,
+      "vehicle_status": 2
+    },
+    "UAV-3": {
+      "vehicle_odometry": 52,
+      "battery_status": 50,
+      "sensor_combined": 52,
+      "vehicle_gps_position": 6,
+      "vehicle_status": 2
+    }
+  },
+  "fleet_latency_ms": {
+    "mean": 31.2932,
+    "median": 31.063,
+    "p95": 37.2214,
+    "p99": 40.5747,
+    "count": 15
+  },
+  "isolation_snapshot": {
+    "vehicles": {
+      "UAV-1": {
+        "drone_id": "UAV-1",
+        "system_id": 1,
+        "namespace": "uav_1",
+        "connection_status": "DEGRADED",
+        "px4_nav_state": "NAV_4",
+        "autonomy_mode": "EMERGENCY_RECOVERY",
+        "role": "Return to Home / Land",
+        "reason": "Critical hardware degradation: All operational roles barred. Local safety abort triggered.",
+        "diagnostic_confidence": 0.8525,
+        "predicted_faults": {
+          "rgb_camera": 0.0024,
+          "thermal_camera": 0.0,
+          "lidar": 0.3305,
+          "motor": 0.9337,
+          "battery": 0.0501,
+          "gps": 0.0,
+          "comm_radio": 0.0001
+        },
+        "capabilities": {
+          "c_RGB": 0.985,
+          "c_Thermal": 0.95,
+          "c_LiDAR": 0.85,
+          "c_Communication": 0.98,
+          "c_Mobility": 0.0,
+          "c_Localization": 0.968,
+          "c_Energy": 1.0,
+          "c_Compute": 0.0
+        },
+        "position_enu": {
+          "x_enu": 0.25387734174728394,
+          "y_enu": -0.15115666389465332,
+          "z_enu": 1.5193928480148315
+        },
+        "command_dispatched": false,
+        "guard_result": {
+          "accepted": false,
+          "reason": "RATE_LIMIT_EXCEEDED",
+          "state": "RTL",
+          "command": null
+        },
+        "loop_latency_ms": 10.406
+      },
+      "UAV-2": {
+        "drone_id": "UAV-2",
+        "system_id": 2,
+        "namespace": "uav_2",
+        "connection_status": "CONNECTED",
+        "px4_nav_state": "NAV_4",
+        "autonomy_mode": "CONNECTED_AUTONOMY",
+        "role": "Search and exploration",
+        "reason": "Current role constraints satisfied and operational",
+        "diagnostic_confidence": 0.8451,
+        "predicted_faults": {
+          "rgb_camera": 0.0006,
+          "thermal_camera": 0.0,
+          "lidar": 0.2681,
+          "motor": 0.0057,
+          "battery": 0.0421,
+          "gps": 0.0,
+          "comm_radio": 0.0001
+        },
+        "capabilities": {
+          "c_RGB": 0.992,
+          "c_Thermal": 0.95,
+          "c_LiDAR": 0.85,
+          "c_Communication": 0.98,
+          "c_Mobility": 0.931,
+          "c_Localization": 0.979,
+          "c_Energy": 1.0,
+          "c_Compute": 0.0
+        },
+        "position_enu": {
+          "x_enu": 0.23326481878757477,
+          "y_enu": -0.21276119351387024,
+          "z_enu": 0.0354340486228466
+        },
+        "command_dispatched": false,
+        "guard_result": {
+          "accepted": false,
+          "reason": "RATE_LIMIT_EXCEEDED",
+          "state": "MISSION_EXECUTION",
+          "command": null
+        },
+        "loop_latency_ms": 10.113
+      },
+      "UAV-3": {
+        "drone_id": "UAV-3",
+        "system_id": 3,
+        "namespace": "uav_3",
+        "connection_status": "CONNECTED",
+        "px4_nav_state": "NAV_4",
+        "autonomy_mode": "CONNECTED_AUTONOMY",
+        "role": "Search and exploration",
+        "reason": "Current role constraints satisfied and operational",
+        "diagnostic_confidence": 0.8408,
+        "predicted_faults": {
+          "rgb_camera": 0.0006,
+          "thermal_camera": 0.0,
+          "lidar": 0.2675,
+          "motor": 0.0057,
+          "battery": 0.0421,
+          "gps": 0.0,
+          "comm_radio": 0.0001
+        },
+        "capabilities": {
+          "c_RGB": 0.988,
+          "c_Thermal": 0.95,
+          "c_LiDAR": 0.85,
+          "c_Communication": 0.98,
+          "c_Mobility": 0.927,
+          "c_Localization": 0.975,
+          "c_Energy": 1.0,
+          "c_Compute": 0.0
+        },
+        "position_enu": {
+          "x_enu": 0.08282990753650665,
+          "y_enu": 0.14971214532852173,
+          "z_enu": 0.12733839452266693
+        },
+        "command_dispatched": false,
+        "guard_result": {
+          "accepted": false,
+          "reason": "RATE_LIMIT_EXCEEDED",
+          "state": "MISSION_EXECUTION",
+          "command": null
+        },
+        "loop_latency_ms": 8.874
+      }
+    },
+    "simulated_mesh_edges": [
+      [
+        "UAV-1",
+        "UAV-2"
+      ],
+      [
+        "UAV-1",
+        "UAV-3"
+      ],
+      [
+        "UAV-2",
+        "UAV-3"
+      ]
+    ],
+    "mesh_note": "NetworkX P2P mesh is simulated from vehicle positions (not physical radio hardware)."
+  }
+}

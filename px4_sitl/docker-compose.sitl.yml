@@ -1,0 +1,23 @@
+services:
+  px4_sitl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safe_swarm_px4_sitl
+    environment:
+      - ROS_LOCALHOST_ONLY=1
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - PX4_HOME_LAT=28.6139
+      - PX4_HOME_LON=77.2090
+      - PX4_HOME_ALT=216.0
+      - HEADLESS=1
+    volumes:
+      - ../simulation-service:/opt/safe_swarm/simulation-service
+      - .:/opt/sitl_host
+    networks:
+      - sitl_isolated_net
+
+networks:
+  sitl_isolated_net:
+    driver: bridge
+    internal: true

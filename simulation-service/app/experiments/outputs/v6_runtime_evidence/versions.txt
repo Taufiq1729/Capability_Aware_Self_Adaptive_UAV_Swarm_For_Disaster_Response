@@ -1,0 +1,6 @@
+=== VERSIONS ===
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+px4_autopilot: v1.15.2
+px4_msgs: release/1.15
+Gazebo Sim, version 7.9.0
+torch: 2.5.1+cpu numpy: 2.2.6

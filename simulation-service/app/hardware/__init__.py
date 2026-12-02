@@ -14,6 +14,12 @@ from app.hardware.px4_sitl_adapter import (
     PX4_UXRCE_DDS_COMPATIBILITY,
     enu_to_ned,
 )
+from app.hardware.ros2_px4_bridge import (
+    PX4MultiVehicleCoordinator,
+    PX4ROS2VehicleBridge,
+    ROS2_RCLPY_AVAILABLE,
+    ned_to_enu,
+)
 
 __all__ = [
     "FlightControllerInterface",
@@ -24,8 +30,12 @@ __all__ = [
     "MockHardwareAdapter",
     "OnboardCompanionRunner",
     "PX4HITLAdapter",
+    "PX4MultiVehicleCoordinator",
+    "PX4ROS2VehicleBridge",
     "PX4SITLAdapter",
     "PX4_UXRCE_DDS_COMPATIBILITY",
+    "ROS2_RCLPY_AVAILABLE",
     "TelemetryIngestionAdapter",
     "enu_to_ned",
+    "ned_to_enu",
 ]

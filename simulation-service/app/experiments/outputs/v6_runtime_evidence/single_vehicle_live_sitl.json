@@ -1,0 +1,332 @@
+{
+  "rx_topic_counts": {
+    "vehicle_odometry": 51,
+    "battery_status": 46,
+    "sensor_combined": 41,
+    "vehicle_gps_position": 6,
+    "vehicle_status": 2,
+    "vehicle_command_ack": 1
+  },
+  "shadow_samples": [
+    {
+      "step": 5,
+      "px4_nav_state": "NAV_4",
+      "position_enu": {
+        "x_enu": -0.14955905079841614,
+        "y_enu": -0.1361936330795288,
+        "z_enu": 1.5749648809432983
+      },
+      "battery_pct": 100.0,
+      "tcn_confidence": 0.8348,
+      "tcn_severity": "NONE",
+      "tcn_faults": {
+        "rgb_camera": 0.0006,
+        "thermal_camera": 0.0,
+        "lidar": 0.2691,
+        "motor": 0.0058,
+        "battery": 0.042,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      },
+      "predictive_entropy": 0.3841,
+      "uncertainty_std": 0.0324,
+      "capabilities": {
+        "c_RGB": 0.982,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.921,
+        "c_Localization": 0.969,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "shadow_role": "Search and exploration"
+    },
+    {
+      "step": 20,
+      "px4_nav_state": "NAV_4",
+      "position_enu": {
+        "x_enu": -0.14973531663417816,
+        "y_enu": -0.13803911209106445,
+        "z_enu": 1.570633053779602
+      },
+      "battery_pct": 100.0,
+      "tcn_confidence": 0.8398,
+      "tcn_severity": "NONE",
+      "tcn_faults": {
+        "rgb_camera": 0.0006,
+        "thermal_camera": 0.0,
+        "lidar": 0.2691,
+        "motor": 0.0058,
+        "battery": 0.042,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      },
+      "predictive_entropy": 0.3841,
+      "uncertainty_std": 0.0223,
+      "capabilities": {
+        "c_RGB": 0.987,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.926,
+        "c_Localization": 0.974,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "shadow_role": "Search and exploration"
+    },
+    {
+      "step": 34,
+      "px4_nav_state": "NAV_4",
+      "position_enu": {
+        "x_enu": -0.15080727636814117,
+        "y_enu": -0.13952511548995972,
+        "z_enu": 1.5654910802841187
+      },
+      "battery_pct": 100.0,
+      "tcn_confidence": 0.8435,
+      "tcn_severity": "NONE",
+      "tcn_faults": {
+        "rgb_camera": 0.0006,
+        "thermal_camera": 0.0,
+        "lidar": 0.2693,
+        "motor": 0.0058,
+        "battery": 0.042,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      },
+      "predictive_entropy": 0.3841,
+      "uncertainty_std": 0.0149,
+      "capabilities": {
+        "c_RGB": 0.991,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.93,
+        "c_Localization": 0.978,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "shadow_role": "Search and exploration"
+    }
+  ],
+  "fault_injection_results": {
+    "healthy": {
+      "ground_truth_injected": {},
+      "tcn_fault_probs": {
+        "rgb_camera": 0.0006,
+        "thermal_camera": 0.0,
+        "lidar": 0.2693,
+        "motor": 0.0058,
+        "battery": 0.042,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      },
+      "diagnostic_confidence": 0.8485,
+      "capabilities": {
+        "c_RGB": 0.996,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.935,
+        "c_Localization": 0.983,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Search and exploration",
+      "autonomy_mode": "CONNECTED_AUTONOMY",
+      "safety_state": "MISSION_EXECUTION",
+      "px4_nav_state": "NAV_4"
+    },
+    "battery_degradation": {
+      "ground_truth_injected": {
+        "battery": 0.88
+      },
+      "tcn_fault_probs": {
+        "rgb_camera": 0.0008,
+        "thermal_camera": 0.0,
+        "lidar": 0.875,
+        "motor": 0.0005,
+        "battery": 0.0954,
+        "gps": 0.0,
+        "comm_radio": 0.0009
+      },
+      "diagnostic_confidence": 0.8414,
+      "capabilities": {
+        "c_RGB": 0.992,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.961,
+        "c_Localization": 0.978,
+        "c_Energy": 0.12,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Return to Home / Land",
+      "autonomy_mode": "EMERGENCY_RECOVERY",
+      "safety_state": "RTL",
+      "px4_nav_state": "NAV_4"
+    },
+    "motor_vibration": {
+      "ground_truth_injected": {
+        "motor": 0.88
+      },
+      "tcn_fault_probs": {
+        "rgb_camera": 0.0033,
+        "thermal_camera": 0.0,
+        "lidar": 0.3742,
+        "motor": 0.1578,
+        "battery": 0.1226,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      },
+      "diagnostic_confidence": 0.822,
+      "capabilities": {
+        "c_RGB": 0.986,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.98,
+        "c_Mobility": 0.0,
+        "c_Localization": 0.978,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Return to Home / Land",
+      "autonomy_mode": "EMERGENCY_RECOVERY",
+      "safety_state": "RTL",
+      "px4_nav_state": "NAV_4"
+    },
+    "comm_interruption": {
+      "ground_truth_injected": {
+        "comm_radio": 0.9
+      },
+      "tcn_fault_probs": {
+        "rgb_camera": 0.0031,
+        "thermal_camera": 0.0,
+        "lidar": 0.33,
+        "motor": 0.3478,
+        "battery": 0.1186,
+        "gps": 0.0,
+        "comm_radio": 0.0025
+      },
+      "diagnostic_confidence": 0.817,
+      "capabilities": {
+        "c_RGB": 0.987,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.021,
+        "c_Mobility": 0.85,
+        "c_Localization": 0.97,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Search and exploration",
+      "autonomy_mode": "ISOLATED_AUTONOMY",
+      "safety_state": "MISSION_EXECUTION",
+      "px4_nav_state": "NAV_4"
+    },
+    "localization_degradation": {
+      "ground_truth_injected": {
+        "gps": 0.88
+      },
+      "tcn_fault_probs": {
+        "rgb_camera": 0.0043,
+        "thermal_camera": 0.0,
+        "lidar": 0.571,
+        "motor": 0.3635,
+        "battery": 0.0846,
+        "gps": 0.0,
+        "comm_radio": 0.1805
+      },
+      "diagnostic_confidence": 0.8213,
+      "capabilities": {
+        "c_RGB": 0.986,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.866,
+        "c_Mobility": 0.85,
+        "c_Localization": 0.0,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Communication relay",
+      "autonomy_mode": "CONNECTED_AUTONOMY",
+      "safety_state": "MISSION_EXECUTION",
+      "px4_nav_state": "NAV_4"
+    },
+    "simultaneous_motor_rgb": {
+      "ground_truth_injected": {
+        "motor": 0.85,
+        "rgb_camera": 0.9
+      },
+      "tcn_fault_probs": {
+        "rgb_camera": 0.1243,
+        "thermal_camera": 0.0,
+        "lidar": 0.9428,
+        "motor": 0.8215,
+        "battery": 0.0555,
+        "gps": 0.0,
+        "comm_radio": 0.2413
+      },
+      "diagnostic_confidence": 0.8244,
+      "capabilities": {
+        "c_RGB": 0.003,
+        "c_Thermal": 0.95,
+        "c_LiDAR": 0.85,
+        "c_Communication": 0.833,
+        "c_Mobility": 0.0,
+        "c_Localization": 0.973,
+        "c_Energy": 1.0,
+        "c_Compute": 0.0
+      },
+      "selected_role": "Return to Home / Land",
+      "autonomy_mode": "EMERGENCY_RECOVERY",
+      "safety_state": "MISSION_EXECUTION",
+      "px4_nav_state": "NAV_4"
+    }
+  },
+  "command_acks": [
+    {
+      "command": 20,
+      "result": 0,
+      "target_system": 255,
+      "timestamp_us": 1796241561697734,
+      "rx_wall_ts": 1796241561.917963
+    }
+  ],
+  "latency_ms": {
+    "e2e_loop": {
+      "mean": 5.1811,
+      "median": 4.8446,
+      "p95": 6.19,
+      "p99": 11.2456,
+      "count": 35
+    },
+    "tcn_inference": {
+      "mean": 4.8263,
+      "median": 4.539,
+      "p95": 5.8129,
+      "p99": 10.8649,
+      "count": 35
+    },
+    "capability_est": {
+      "mean": 0.0557,
+      "median": 0.0519,
+      "p95": 0.0788,
+      "p99": 0.0909,
+      "count": 35
+    },
+    "role_selection": {
+      "mean": 0.268,
+      "median": 0.2224,
+      "p95": 0.4983,
+      "p99": 0.6238,
+      "count": 35
+    },
+    "command_ack_ms": [
+      23.772699000801367
+    ]
+  },
+  "max_rss_mb": 251.41
+}

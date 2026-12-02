@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 44/44 Passing](https://img.shields.io/badge/Unit%20Tests-44%2F44%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 48/48 Passing](https://img.shields.io/badge/Unit%20Tests-48%2F48%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -200,7 +200,7 @@ cd simulation-service
 $env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
 python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 44 tests in 5.773s` — `OK`.
+Verified output: `Ran 48 tests in 19.658s` — `OK`.
 
 ### Training Scripts (Checkpoints Included)
 ```bash
@@ -216,7 +216,7 @@ python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoint
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `10.54s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `27.36s` with 0 errors.
 
 ---
 

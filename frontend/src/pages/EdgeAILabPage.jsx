@@ -522,13 +522,20 @@ export const EdgeAILabPage = () => {
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
-              SIMULATION ACTIVE
+              SOFTWARE SIMULATION: ACTIVE
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold">
-              PX4 SITL: SCHEMA-VALIDATED DRY-RUN
+            <span className={`px-2 py-0.5 rounded-full border font-semibold ${
+              selectedDroneState?.sitl_status === 'CONNECTED'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
+            }`}>
+              LIVE PX4 SITL: {selectedDroneState?.sitl_status || 'OFFLINE (NO LIVE CONTAINER)'}
             </span>
             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 font-semibold">
-              PHYSICAL FLIGHT: NOT PERFORMED
+              PX4 HITL: INTERFACE ONLY
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 font-semibold">
+              PHYSICAL UAV: NOT PERFORMED
             </span>
           </div>
         </div>
