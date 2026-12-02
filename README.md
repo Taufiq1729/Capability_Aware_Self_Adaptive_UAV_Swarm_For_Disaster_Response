@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 13/13 Passing](https://img.shields.io/badge/Unit%20Tests-13%2F13%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 17/17 Passing](https://img.shields.io/badge/Unit%20Tests-17%2F17%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -63,8 +63,8 @@ Each autonomous UAV executes a 5-stage local edge intelligence pipeline onboard 
    $$\mathbf{c} = [c_{\text{RGB}}, c_{\text{Thermal}}, c_{\text{LiDAR}}, c_{\text{Communication}}, c_{\text{Mobility}}, c_{\text{Localization}}, c_{\text{Energy}}, c_{\text{Compute}}] \in [0, 1]^8$$
    Diagnostic confidence $\Gamma_i$ is mathematically decoupled from capability levels (e.g., 95% confidence that RGB hardware failed gives $c_{\text{RGB}} = 0.0$ with $\Gamma_i = 0.95$). `UAVAgent` also applies monotonic `status_latched` (`HEALTHY` $\rightarrow$ `DEGRADED` $\rightarrow$ `CRITICAL` until faults are explicitly cleared) to prevent UI/state flickering.
 
-5. **Stage 05 — Safety-Constrained Role Selection (`app/adaptation/role_selector.py`)**  
-   Enforces **non-compensable hard gates** across 5 roles (`Search and exploration`, `Victim detection`, `Mapping and reconnaissance`, `Communication relay`, `Return to Home / Land`). High scores in unaffected sensors never mask a dead mandatory sensor, low diagnostic confidence ($\Gamma_i < 0.60$), or emergency battery/radio states (`battery < 18%`, `c_Mobility < 0.22`, or `c_Communication < 0.55`). A `role_cooldown_steps = 12` hysteresis dampens non-emergency oscillation while tracking `LOA-1` to `LOA-4` autonomy levels.
+5. **Stage 05 — Safety-Constrained RolePolicyNet AI (`app/adaptation/role_selector.py`, `app/adaptation/role_policy_model.py`, `app/adaptation/train_role_policy.py`)**  
+   Enforces **non-compensable hard gates** across 5 roles (`Search and exploration`, `Victim detection`, `Mapping and reconnaissance`, `Communication relay`, `Return to Home / Land`). High scores in unaffected sensors never mask a dead mandatory sensor, low diagnostic confidence ($\Gamma_i < 0.60$), or emergency battery/radio states (`battery < 18%`, `c_Mobility < 0.22`, or `c_Communication < 0.55`). Within feasible roles, the trained PyTorch **`RolePolicyNet`** (`19 -> 64 -> 32 -> 5`; `3,600` train / `900` val / `1,200` test samples; `test_accuracy = 0.9583`, `test_macro_f1 = 0.9561`, checkpoint `app/adaptation/checkpoints/role_policy.pt`) selects the best role from scan outcomes and live mission context (`unexplored_ratio`, `undetected_victims_ratio`, `mesh_partitioned`, battery, current role), with `role_cooldown_steps = 12` hysteresis and `LOA-1` to `LOA-4` autonomy tracking.
 
 6. **Stage 06 — 3D Stairwell-Aware P2P Mesh (`app/communication/p2p_mesh.py`)**  
    Models ad-hoc connectivity as a dynamic `NetworkX` graph with 3D floor-separation physics:
@@ -75,7 +75,8 @@ Each autonomous UAV executes a 5-stage local edge intelligence pipeline onboard 
 7. **Stage 07 — Decentralized Task Auction & Multi-Agent Frontier Dispersion (`app/coordination/auction_engine.py`, `app/environment/disaster_env.py`)**  
    - **Distributed Auctions:** Eligible neighbors (passing hard gates on battery $\ge 20\%$, mobility $\ge 0.35$, non-`CRITICAL` status, and required subsystem thresholds) compete on relinquished tasks via:
      $$\text{Bid}(i, k) = 0.35 \cdot c_{\text{req}} + 0.25 \cdot \Gamma_i + 0.15 \cdot H_i + 0.15 \cdot \left(1 - \frac{d}{R}\right) + 0.10 \cdot B_i$$
-   - **Frontier Coverage Dispersion:** Healthy exploration UAVs use `get_next_frontier_target()` with sector assignment and inter-drone repulsion to spread into unvisited rooms across floors and triage trapped victims (`RED` / `YELLOW` / `GREEN`) before recalling at $\ge 88\%$ coverage with all victims located.
+   - **MAPPO RL Role-Specific Flight Control (`app/coordination/rl_swarm_controller.py`, `app/coordination/train_swarm_rl.py`, `app/environment/pettingzoo_env.py`):** A parameter-shared Multi-Agent PPO Actor-Critic (`18 -> 64 -> 64 -> 2` Actor + Critic) trained inside `DisasterSwarmParallelEnv` for `120` episodes (`checkpoints/swarm_rl_ppo.pt`) steers active roles with distinct learned behaviors (`Search`, `Victim detection`, `Mapping`, `Communication relay`), while `Return to Home / Land` remains deterministic.
+   - **Frontier Coverage Dispersion:** Exploration UAVs use `get_next_frontier_target()` with sector assignment and inter-drone repulsion to spread into unvisited rooms across floors and triage trapped victims (`RED` / `YELLOW` / `GREEN`) before recalling at $\ge 88\%$ coverage with all victims located.
 
 ---
 
@@ -125,12 +126,12 @@ Drone_SEC/
 3. **P2P Mesh & Coordination (`/coordination`)**
    - Live `NetworkX` communication graph highlighting packet loss, network partitions, clustering coefficient, and relay betweenness centrality, alongside auction handover logs and an interactive bid-scoring sandbox.
 
-4. **Research Benchmarks (`/analytics`)**
-   - Compares 4 paradigms across 9 evaluation metrics (`Precision/Recall/F1`, `False Alarm Rate`, $T_{\text{detect}}$, $T_{\text{adapt}}$, `Victim Detection Rate`, `Area Coverage Efficiency`, `Task Recovery Rate`, `Cumulative Energy (J)`, `Communication Overhead`) with CSV/JSON exports:
-     - `A_FIXED_ROLES`
-     - `B_ANOMALY_ONLY`
-     - `C_BASIC_ADAPTATION`
-     - `D_PROPOSED_CONFIDENCE_AWARE`
+4. **Research Benchmarks & Live Run Logging (`/analytics`)**
+   - Executes 4 paradigms **independently** across multiple seeds (`numSeeds = 3` default) with paired t-tests and real event-derived metrics, plus **Log Live Run** (`/api/analytics/log-run`, `/api/analytics/runs`) to record actual live simulation runs:
+     - `A_FIXED_ROLES` (no adaptation)
+     - `B_ANOMALY_ONLY` (anomaly detection triggers conservative safe abort / RTL without role repurposing or auctions)
+     - `C_BASIC_ADAPTATION` (immediate rule-only adaptation without `RolePolicyNet` or confidence gating)
+     - `D_PROPOSED_CONFIDENCE_AWARE` (deeper scan + `RolePolicyNet` + safety gates + confidence-weighted P2P auctions)
 
 5. **Architecture Guide (`/about`) & Landing (`/`)**
    - Concise light-themed walkthrough of mission steps, UAV roles, failure-adaptation mechanics, and system architecture.
@@ -195,19 +196,27 @@ Once running, open:
 
 ## 6. Verification & Build Checks
 
-### Python Core AI Unit Tests
+### Python Unit Tests
 ```bash
 cd simulation-service
-PYTHONPATH=. ./venv/bin/python -m unittest discover -s tests
+$env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
+python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 13 tests in 0.216s` — `OK`.
+Verified output: `Ran 17 tests in 1.380s` — `OK`.
+
+### Training Scripts (Checkpoints Included)
+```bash
+cd simulation-service
+python -m app.adaptation.train_role_policy   # saves app/adaptation/checkpoints/role_policy.pt
+python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoints/swarm_rl_ppo.pt
+```
 
 ### Frontend Production Build
 ```bash
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `3.36s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `10.37s` with 0 errors.
 
 ---
 
