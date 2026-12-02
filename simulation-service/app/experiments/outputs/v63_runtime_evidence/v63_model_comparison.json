@@ -1,0 +1,993 @@
+{
+  "test_windows": 768,
+  "test_episodes": 48,
+  "model_A_v62_original": {
+    "macro_f1": 0.4008,
+    "micro_f1": 0.5337,
+    "per_component": {
+      "rgb_camera": {
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 688,
+          "fn": 64
+        }
+      },
+      "thermal_camera": {
+        "precision": 1.0,
+        "recall": 0.1719,
+        "f1": 0.2933,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 704,
+          "fn": 53
+        }
+      },
+      "lidar": {
+        "precision": 0.3787,
+        "recall": 1.0,
+        "f1": 0.5494,
+        "fpr": 0.3281,
+        "confusion": {
+          "tp": 128,
+          "fp": 210,
+          "tn": 430,
+          "fn": 0
+        }
+      },
+      "motor": {
+        "precision": 1.0,
+        "recall": 0.7344,
+        "f1": 0.8468,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 94,
+          "fp": 0,
+          "tn": 640,
+          "fn": 34
+        }
+      },
+      "battery": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 688,
+          "fn": 80
+        }
+      },
+      "gps": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 688,
+          "fn": 80
+        }
+      },
+      "comm_radio": {
+        "precision": 1.0,
+        "recall": 0.6429,
+        "f1": 0.7826,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 72,
+          "fp": 0,
+          "tn": 656,
+          "fn": 40
+        }
+      }
+    },
+    "severity_accuracy": 0.3542,
+    "severity_macro_f1": 0.1744,
+    "severity_confusion_matrix": [
+      [
+        0,
+        0,
+        192
+      ],
+      [
+        0,
+        0,
+        304
+      ],
+      [
+        0,
+        0,
+        272
+      ]
+    ],
+    "health_mae": 0.1583,
+    "confidence_ece": 0.5447,
+    "brier_score": 1.1098,
+    "by_regime": {
+      "battery_degradation": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.0854
+      },
+      "comm_interruption": {
+        "windows": 64,
+        "micro_f1": 0.6087,
+        "severity_acc": 0.5,
+        "health_mae": 0.213
+      },
+      "compound_faults": {
+        "windows": 64,
+        "micro_f1": 0.6667,
+        "severity_acc": 1.0,
+        "health_mae": 0.2209
+      },
+      "fault_recovery": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.1098
+      },
+      "lidar_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.25,
+        "health_mae": 0.0921
+      },
+      "localization_degradation": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.1981
+      },
+      "motor_degradation": {
+        "windows": 64,
+        "micro_f1": 0.6667,
+        "severity_acc": 0.25,
+        "health_mae": 0.1602
+      },
+      "nominal_flight": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.1177
+      },
+      "rgb_dropout": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.2637
+      },
+      "rtl_and_landing": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.109
+      },
+      "single_component_faults": {
+        "windows": 64,
+        "micro_f1": 0.8732,
+        "severity_acc": 0.25,
+        "health_mae": 0.1426
+      },
+      "thermal_fault": {
+        "windows": 64,
+        "micro_f1": 0.2933,
+        "severity_acc": 0.5,
+        "health_mae": 0.1873
+      }
+    },
+    "episode_ci95": {
+      "macro_f1": [
+        0.2736,
+        0.5021
+      ],
+      "severity_acc": [
+        0.2292,
+        0.4792
+      ]
+    }
+  },
+  "model_B_v62_masked": {
+    "macro_f1": 0.4522,
+    "micro_f1": 0.6009,
+    "per_component": {
+      "rgb_camera": {
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 688,
+          "fn": 64
+        }
+      },
+      "thermal_camera": {
+        "precision": 1.0,
+        "recall": 0.4688,
+        "f1": 0.6383,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 30,
+          "fp": 0,
+          "tn": 704,
+          "fn": 34
+        }
+      },
+      "lidar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 128,
+          "fp": 0,
+          "tn": 640,
+          "fn": 0
+        }
+      },
+      "motor": {
+        "precision": 0.512,
+        "recall": 1.0,
+        "f1": 0.6772,
+        "fpr": 0.1906,
+        "confusion": {
+          "tp": 128,
+          "fp": 122,
+          "tn": 518,
+          "fn": 0
+        }
+      },
+      "battery": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 688,
+          "fn": 80
+        }
+      },
+      "gps": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 688,
+          "fn": 80
+        }
+      },
+      "comm_radio": {
+        "precision": 1.0,
+        "recall": 0.3482,
+        "f1": 0.5166,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 39,
+          "fp": 0,
+          "tn": 656,
+          "fn": 73
+        }
+      }
+    },
+    "severity_accuracy": 0.3542,
+    "severity_macro_f1": 0.2219,
+    "severity_confusion_matrix": [
+      [
+        0,
+        0,
+        192
+      ],
+      [
+        0,
+        32,
+        272
+      ],
+      [
+        0,
+        32,
+        240
+      ]
+    ],
+    "health_mae": 0.1886,
+    "confidence_ece": 0.5559,
+    "brier_score": 1.1295,
+    "by_regime": {
+      "battery_degradation": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.1154
+      },
+      "comm_interruption": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.215
+      },
+      "compound_faults": {
+        "windows": 64,
+        "micro_f1": 0.853,
+        "severity_acc": 1.0,
+        "health_mae": 0.2406
+      },
+      "fault_recovery": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.1344
+      },
+      "lidar_degradation": {
+        "windows": 64,
+        "micro_f1": 0.6667,
+        "severity_acc": 0.25,
+        "health_mae": 0.1292
+      },
+      "localization_degradation": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.2237
+      },
+      "motor_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.25,
+        "health_mae": 0.1945
+      },
+      "nominal_flight": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.1473
+      },
+      "rgb_dropout": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.3273
+      },
+      "rtl_and_landing": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.1401
+      },
+      "single_component_faults": {
+        "windows": 64,
+        "micro_f1": 0.7529,
+        "severity_acc": 0.25,
+        "health_mae": 0.1801
+      },
+      "thermal_fault": {
+        "windows": 64,
+        "micro_f1": 0.6383,
+        "severity_acc": 0.5,
+        "health_mae": 0.2153
+      }
+    },
+    "episode_ci95": {
+      "macro_f1": [
+        0.2928,
+        0.558
+      ],
+      "severity_acc": [
+        0.2083,
+        0.5
+      ]
+    }
+  },
+  "model_C_v63_px4_adapted": {
+    "macro_f1": 0.9774,
+    "micro_f1": 0.9782,
+    "per_component": {
+      "rgb_camera": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 80,
+          "fp": 0,
+          "tn": 688,
+          "fn": 0
+        }
+      },
+      "thermal_camera": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 64,
+          "fp": 0,
+          "tn": 704,
+          "fn": 0
+        }
+      },
+      "lidar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 128,
+          "fp": 0,
+          "tn": 640,
+          "fn": 0
+        }
+      },
+      "motor": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 128,
+          "fp": 0,
+          "tn": 640,
+          "fn": 0
+        }
+      },
+      "battery": {
+        "precision": 0.7273,
+        "recall": 1.0,
+        "f1": 0.8421,
+        "fpr": 0.0436,
+        "confusion": {
+          "tp": 80,
+          "fp": 30,
+          "tn": 658,
+          "fn": 0
+        }
+      },
+      "gps": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 80,
+          "fp": 0,
+          "tn": 688,
+          "fn": 0
+        }
+      },
+      "comm_radio": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 112,
+          "fp": 0,
+          "tn": 656,
+          "fn": 0
+        }
+      }
+    },
+    "severity_accuracy": 0.9375,
+    "severity_macro_f1": 0.9441,
+    "severity_confusion_matrix": [
+      [
+        192,
+        0,
+        0
+      ],
+      [
+        0,
+        288,
+        16
+      ],
+      [
+        0,
+        32,
+        240
+      ]
+    ],
+    "health_mae": 0.0144,
+    "confidence_ece": 0.0483,
+    "brier_score": 0.0822,
+    "by_regime": {
+      "battery_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0053
+      },
+      "comm_interruption": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0073
+      },
+      "compound_faults": {
+        "windows": 64,
+        "micro_f1": 0.9143,
+        "severity_acc": 1.0,
+        "health_mae": 0.1101
+      },
+      "fault_recovery": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0002
+      },
+      "lidar_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0026
+      },
+      "localization_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0095
+      },
+      "motor_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0055
+      },
+      "nominal_flight": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0
+      },
+      "rgb_dropout": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0132
+      },
+      "rtl_and_landing": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0
+      },
+      "single_component_faults": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0073
+      },
+      "thermal_fault": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0116
+      }
+    },
+    "episode_ci95": {
+      "macro_f1": [
+        0.8776,
+        1.0
+      ],
+      "severity_acc": [
+        0.8641,
+        1.0
+      ]
+    }
+  },
+  "model_C_partial_8of18_availability": {
+    "macro_f1": 0.3195,
+    "micro_f1": 0.3861,
+    "per_component": {
+      "rgb_camera": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0465,
+        "confusion": {
+          "tp": 0,
+          "fp": 32,
+          "tn": 656,
+          "fn": 80
+        }
+      },
+      "thermal_camera": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 704,
+          "fn": 64
+        }
+      },
+      "lidar": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 640,
+          "fn": 128
+        }
+      },
+      "motor": {
+        "precision": 0.2105,
+        "recall": 1.0,
+        "f1": 0.3478,
+        "fpr": 0.75,
+        "confusion": {
+          "tp": 128,
+          "fp": 480,
+          "tn": 160,
+          "fn": 0
+        }
+      },
+      "battery": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "fpr": 0.0291,
+        "confusion": {
+          "tp": 80,
+          "fp": 20,
+          "tn": 668,
+          "fn": 0
+        }
+      },
+      "gps": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 80,
+          "fp": 0,
+          "tn": 688,
+          "fn": 0
+        }
+      },
+      "comm_radio": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 656,
+          "fn": 112
+        }
+      }
+    },
+    "severity_accuracy": 0.4388,
+    "severity_macro_f1": 0.3244,
+    "severity_confusion_matrix": [
+      [
+        1,
+        169,
+        22
+      ],
+      [
+        0,
+        240,
+        64
+      ],
+      [
+        0,
+        176,
+        96
+      ]
+    ],
+    "health_mae": 0.1064,
+    "confidence_ece": 0.5433,
+    "brier_score": 1.0882,
+    "by_regime": {
+      "battery_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.0288
+      },
+      "comm_interruption": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.1747
+      },
+      "compound_faults": {
+        "windows": 64,
+        "micro_f1": 0.5993,
+        "severity_acc": 0.5,
+        "health_mae": 0.1894
+      },
+      "fault_recovery": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.0156,
+        "health_mae": 0.0653
+      },
+      "lidar_degradation": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.1621
+      },
+      "localization_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.0344
+      },
+      "motor_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0072
+      },
+      "nominal_flight": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.0766
+      },
+      "rgb_dropout": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.1783
+      },
+      "rtl_and_landing": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.0,
+        "health_mae": 0.0684
+      },
+      "single_component_faults": {
+        "windows": 64,
+        "micro_f1": 0.25,
+        "severity_acc": 0.75,
+        "health_mae": 0.1271
+      },
+      "thermal_fault": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.1652
+      }
+    },
+    "episode_ci95": {
+      "macro_f1": [
+        0.2751,
+        0.3442
+      ],
+      "severity_acc": [
+        0.3125,
+        0.5632
+      ]
+    }
+  },
+  "baseline_D_random_forest": {
+    "macro_f1": 0.9174,
+    "micro_f1": 0.9114,
+    "per_component": {
+      "rgb_camera": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "fpr": 0.0233,
+        "confusion": {
+          "tp": 80,
+          "fp": 16,
+          "tn": 672,
+          "fn": 0
+        }
+      },
+      "thermal_camera": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 64,
+          "fp": 0,
+          "tn": 704,
+          "fn": 0
+        }
+      },
+      "lidar": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 96,
+          "fp": 0,
+          "tn": 640,
+          "fn": 32
+        }
+      },
+      "motor": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 112,
+          "fp": 0,
+          "tn": 640,
+          "fn": 16
+        }
+      },
+      "battery": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 80,
+          "fp": 0,
+          "tn": 688,
+          "fn": 0
+        }
+      },
+      "gps": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 64,
+          "fp": 0,
+          "tn": 688,
+          "fn": 16
+        }
+      },
+      "comm_radio": {
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333,
+        "fpr": 0.0,
+        "confusion": {
+          "tp": 80,
+          "fp": 0,
+          "tn": 656,
+          "fn": 32
+        }
+      }
+    },
+    "severity_accuracy": 0.849,
+    "severity_macro_f1": 0.8441,
+    "severity_confusion_matrix": [
+      [
+        156,
+        16,
+        20
+      ],
+      [
+        48,
+        256,
+        0
+      ],
+      [
+        0,
+        32,
+        240
+      ]
+    ],
+    "health_mae": 0.0205,
+    "confidence_ece": 0.0838,
+    "brier_score": 0.2423,
+    "by_regime": {
+      "battery_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0114
+      },
+      "comm_interruption": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0036
+      },
+      "compound_faults": {
+        "windows": 64,
+        "micro_f1": 0.5714,
+        "severity_acc": 1.0,
+        "health_mae": 0.1764
+      },
+      "fault_recovery": {
+        "windows": 64,
+        "micro_f1": 0.0,
+        "severity_acc": 0.6875,
+        "health_mae": 0.0331
+      },
+      "lidar_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0009
+      },
+      "localization_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0015
+      },
+      "motor_degradation": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0021
+      },
+      "nominal_flight": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0
+      },
+      "rgb_dropout": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 1.0,
+        "health_mae": 0.0023
+      },
+      "rtl_and_landing": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0
+      },
+      "single_component_faults": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.5,
+        "health_mae": 0.0121
+      },
+      "thermal_fault": {
+        "windows": 64,
+        "micro_f1": 1.0,
+        "severity_acc": 0.75,
+        "health_mae": 0.0026
+      }
+    },
+    "episode_ci95": {
+      "macro_f1": [
+        0.792,
+        0.9841
+      ],
+      "severity_acc": [
+        0.75,
+        0.9492
+      ]
+    }
+  },
+  "val_calibrated_thresholds": [
+    0.3,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ]
+}

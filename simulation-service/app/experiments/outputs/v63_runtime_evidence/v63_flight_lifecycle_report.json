@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "dist_before_rtl_m": 6.052,
+  "dist_after_return_m": 1.997,
+  "final_alt_agl_m": -0.262,
+  "final_vz_mps": 0.038,
+  "rtl_ack": {
+    "wall_ts": 1796244927.177,
+    "command": 20,
+    "result": 0
+  },
+  "transitions": [
+    {
+      "wall_ts": 1796244915.275,
+      "arming_state": 1,
+      "arming_label": "ARMING_STATE_DISARMED",
+      "nav_state": 4,
+      "nav_label": "NAVIGATION_STATE_AUTO_LOITER",
+      "alt_agl_m": 0.247
+    },
+    {
+      "wall_ts": 1796244915.302,
+      "arming_state": 2,
+      "arming_label": "ARMING_STATE_ARMED",
+      "nav_state": 4,
+      "nav_label": "NAVIGATION_STATE_AUTO_LOITER",
+      "alt_agl_m": 0.001
+    },
+    {
+      "wall_ts": 1796244915.323,
+      "arming_state": 2,
+      "arming_label": "ARMING_STATE_ARMED",
+      "nav_state": 17,
+      "nav_label": "NAVIGATION_STATE_AUTO_TAKEOFF",
+      "alt_agl_m": 0.003
+    },
+    {
+      "wall_ts": 1796244924.468,
+      "arming_state": 2,
+      "arming_label": "ARMING_STATE_ARMED",
+      "nav_state": 4,
+      "nav_label": "NAVIGATION_STATE_AUTO_LOITER",
+      "alt_agl_m": 4.808
+    },
+    {
+      "wall_ts": 1796244927.189,
+      "arming_state": 2,
+      "arming_label": "ARMING_STATE_ARMED",
+      "nav_state": 5,
+      "nav_label": "NAVIGATION_STATE_AUTO_RTL",
+      "alt_agl_m": 5.975
+    },
+    {
+      "wall_ts": 1796244944.787,
+      "arming_state": 1,
+      "arming_label": "ARMING_STATE_DISARMED",
+      "nav_state": 4,
+      "nav_label": "NAVIGATION_STATE_AUTO_LOITER",
+      "alt_agl_m": -0.262
+    }
+  ]
+}

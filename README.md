@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 58/58 Passing](https://img.shields.io/badge/Unit%20Tests-58%2F58%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 64/64 Passing](https://img.shields.io/badge/Unit%20Tests-64%2F64%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -200,7 +200,7 @@ cd simulation-service
 $env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
 python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 58 tests in 19.576s` — `OK`.
+Verified output: `Ran 64 tests in 10.661s` — `OK`.
 
 ### Training Scripts (Checkpoints Included)
 ```bash
@@ -216,7 +216,9 @@ python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoint
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `11.74s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `26.77s` with 0 errors.
+
+> **V6.3 PX4 Feature Alignment & TCN Adaptation**: Added strict 18D contract (`px4_feature_contract_v63.json`, `feature_contract.py`), safe `UNOBSERVABLE`/`INSUFFICIENT_EVIDENCE` states, `240`-episode (`3,840`-window, `12`-regime) PX4 SITL dataset (`v63_px4_dataset/`), and PX4-adapted TCN (`swarm_health_tcn_px4_v63.pt`: locked test `Macro-F1=0.9774` vs V6.2 `0.4008`, `RF=0.9174`, `LiDAR FPR=0.0000`, `ECE=0.0483`). Revalidated 1-UAV flight lifecycle, 3-UAV isolation, and corrected benchmarks (`0/6,000` 1-UAV control misses, 3-UAV `p99=72.18 ms`; `v63_runtime_evidence/`).
 
 > **V6.2 Flight-Lifecycle & Multi-UAV Validation**: Completed full airborne 1-UAV PX4 SITL lifecycle (`DISARMED -> ARMED -> AUTO_TAKEOFF -> reposition -> AUTO_RTL -> return -> Landing detected -> DISARMED`, `124` trajectory points), ground-truth-aligned 10,000-window TCN evaluation (`Macro-F1=0.4432`, `Micro-F1=0.5780`, `Severity Acc=0.7468`), 18D provenance & `strict_missing` audit, 3-UAV heartbeat/XRCE (`Tests A-E`) & command isolation, 5-scenario `STATIONARY_RELAY` validation, and 1,000-cycle benchmarks (`3-UAV p99=49.82 ms`, `0` misses; `v62_runtime_evidence/`).
 

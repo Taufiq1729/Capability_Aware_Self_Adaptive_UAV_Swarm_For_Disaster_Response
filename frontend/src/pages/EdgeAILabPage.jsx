@@ -594,11 +594,24 @@ export const EdgeAILabPage = () => {
             </div>
             <div className="p-2 rounded bg-slate-50 border border-slate-200">
               TCN vs GT: <strong className="text-slate-900">
-                {selectedDroneState?.diagnosis?.overall_severity || 'NONE'}
+                {selectedDroneState?.diagnosis?.overall_severity || 'NONE'} ({selectedDroneState?.diagnosis?.diagnostic_state || 'HEALTHY'})
               </strong> vs <strong className="text-slate-900">
                 {selectedDroneState?.ground_truth_severity || (selectedDroneState?.active_faults?.length ? 'FAULT' : 'NONE')}
               </strong>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded bg-slate-50 border border-slate-200 font-mono">
+            <span>
+              Feature Contract (18D):{' '}
+              <strong className="text-slate-900">
+                {selectedDroneState?.feature_contract?.available_count ?? 18}/18 Available
+              </strong>
+              {' '}| Unavailable Sensor: <strong className="text-amber-700">{selectedDroneState?.feature_contract?.unavailable_count ?? 0}</strong>
+              {' '}| Invalid Measurement: <strong className="text-rose-700">{selectedDroneState?.feature_contract?.invalid_features?.length ?? 0}</strong>
+            </span>
+            <span className="text-slate-700">
+              States: Healthy | Confirmed | Suspected | Insufficient Evidence | Unavailable | Invalid
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2 font-mono">
             <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">

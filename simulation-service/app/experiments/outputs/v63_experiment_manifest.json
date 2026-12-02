@@ -1,0 +1,33 @@
+{
+  "version": "V6.3",
+  "git_commit": "8ddbd3e9985f127f485ebd3c93f8dc7cafdb04cb",
+  "git_diff_sha256_start": "0c575c0379bc69aff288d5f9c1d5f63003fe8003c0b5178025febf579a971274",
+  "docker_image": "px4_sitl-px4_sitl:latest",
+  "docker_image_id": "sha256:de369aeaf737b6874ada886e6420896b15b0f12951163d22f4486d6ae16ee084",
+  "tcn_v62_checkpoint_sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de",
+  "versions_ref": [
+    "=== VERSIONS ===",
+    "PRETTY_NAME=\"Ubuntu 22.04.5 LTS\"",
+    "px4_autopilot: v1.15.2",
+    "px4_msgs: release/1.15",
+    "Gazebo Sim, version 7.9.0",
+    "torch: 2.5.1+cpu numpy: 2.2.6"
+  ],
+  "v62_preserved": true,
+  "git_diff_sha256_final": "ad19fd5e12cfc0207f079114a042faccd52a4d1a40d6f24cdeda13b867de0930",
+  "v63_tcn_checkpoint_sha256": "c8dabbf756f97c1b1c7f91d8a54fa0fae7f9df416414dac39294695581a3bb5d",
+  "v63_artifacts": [
+    "px4_v63_single.log",
+    "px4_v63_uav1.log",
+    "px4_v63_uav2.log",
+    "px4_v63_uav3.log",
+    "v63_flight_lifecycle_report.json",
+    "v63_model_comparison.json",
+    "v63_multi_vehicle_report.json",
+    "v63_single_bench_1k.json",
+    "xrce_agent_v63_multi.log",
+    "xrce_agent_v63_single.log"
+  ],
+  "unit_tests": "Ran 64 tests in 10.661s - OK",
+  "frontend_build": "2304 modules transformed, built in 26.77s (0 errors)"
+}

@@ -1,0 +1,282 @@
+{
+  "workloads": {
+    "normal": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 101.8212,
+        "p50": 101.6651,
+        "p95": 103.1248,
+        "p99": 103.1294,
+        "max": 103.1305,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 5.0866,
+        "p50": 4.5177,
+        "p95": 8.4871,
+        "p99": 11.7035,
+        "max": 19.0846,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.5862,
+        "p50": 0.4579,
+        "p95": 1.1266,
+        "p99": 2.2516,
+        "max": 8.118,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0194,
+        "p50": 0.0172,
+        "p95": 0.0334,
+        "p99": 0.0609,
+        "max": 0.11,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 12.3936,
+        "p50": 11.366,
+        "p95": 19.2651,
+        "p99": 28.7501,
+        "max": 42.5824,
+        "count": 1000
+      }
+    },
+    "single_fault": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 101.4667,
+        "p50": 100.9237,
+        "p95": 103.8191,
+        "p99": 104.1513,
+        "max": 104.2343,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 4.5819,
+        "p50": 4.1278,
+        "p95": 8.0508,
+        "p99": 10.5906,
+        "max": 15.1951,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.0153,
+        "p50": 0.0133,
+        "p95": 0.0234,
+        "p99": 0.0495,
+        "max": 0.1947,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0173,
+        "p50": 0.0147,
+        "p95": 0.0266,
+        "p99": 0.0555,
+        "max": 0.4186,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 10.845,
+        "p50": 10.073,
+        "p95": 16.3861,
+        "p99": 20.6304,
+        "max": 83.4608,
+        "count": 1000
+      }
+    },
+    "multi_fault": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 101.1526,
+        "p50": 100.7991,
+        "p95": 103.0136,
+        "p99": 103.6481,
+        "max": 103.8068,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 3.9302,
+        "p50": 3.5609,
+        "p95": 6.3612,
+        "p99": 8.5847,
+        "max": 15.565,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.0141,
+        "p50": 0.0116,
+        "p95": 0.0209,
+        "p99": 0.035,
+        "max": 0.6408,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0143,
+        "p50": 0.0127,
+        "p95": 0.0242,
+        "p99": 0.0372,
+        "max": 0.1025,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 9.6181,
+        "p50": 8.9102,
+        "p95": 14.1561,
+        "p99": 21.1988,
+        "max": 74.2894,
+        "count": 1000
+      }
+    },
+    "comm_loss": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 101.0351,
+        "p50": 101.0352,
+        "p95": 102.0041,
+        "p99": 102.0394,
+        "max": 102.0482,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 3.9087,
+        "p50": 3.6684,
+        "p95": 5.9588,
+        "p99": 8.0295,
+        "max": 12.4696,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.4431,
+        "p50": 0.3636,
+        "p95": 0.8589,
+        "p99": 1.7003,
+        "max": 3.3794,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0163,
+        "p50": 0.0145,
+        "p95": 0.0261,
+        "p99": 0.0447,
+        "max": 0.3232,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 9.7626,
+        "p50": 9.3173,
+        "p95": 13.6131,
+        "p99": 17.3636,
+        "max": 24.1847,
+        "count": 1000
+      }
+    },
+    "recovery": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 102.5072,
+        "p50": 102.1264,
+        "p95": 104.9312,
+        "p99": 105.3422,
+        "max": 105.445,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 4.3325,
+        "p50": 4.0315,
+        "p95": 6.9135,
+        "p99": 9.4151,
+        "max": 18.1519,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.4802,
+        "p50": 0.405,
+        "p95": 0.8841,
+        "p99": 1.5009,
+        "max": 2.6621,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0175,
+        "p50": 0.0158,
+        "p95": 0.0271,
+        "p99": 0.0476,
+        "max": 0.2296,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 10.5452,
+        "p50": 10.0589,
+        "p95": 15.2126,
+        "p99": 19.3158,
+        "max": 25.3821,
+        "count": 1000
+      }
+    },
+    "event_triggered_mc": {
+      "control_cycles_executed": 1000,
+      "control_deadline_misses_100ms": 0,
+      "telemetry_probe_count": 10,
+      "telemetry_probe_timeouts": 10,
+      "telemetry_probe_ms": {
+        "mean": 102.7136,
+        "p50": 102.4417,
+        "p95": 106.438,
+        "p99": 106.5393,
+        "max": 106.5647,
+        "count": 10
+      },
+      "tcn_inference_ms": {
+        "mean": 5.4213,
+        "p50": 4.7196,
+        "p95": 10.1817,
+        "p99": 16.0023,
+        "max": 20.7572,
+        "count": 1000
+      },
+      "role_selection_ms": {
+        "mean": 0.56,
+        "p50": 0.4862,
+        "p95": 1.058,
+        "p99": 1.7581,
+        "max": 3.3834,
+        "count": 1000
+      },
+      "safety_check_ms": {
+        "mean": 0.0205,
+        "p50": 0.0177,
+        "p95": 0.0301,
+        "p99": 0.0554,
+        "max": 0.6728,
+        "count": 1000
+      },
+      "end_to_end_ms": {
+        "mean": 12.2897,
+        "p50": 11.4506,
+        "p95": 18.1573,
+        "p99": 25.9885,
+        "max": 32.1201,
+        "count": 1000
+      }
+    }
+  },
+  "peak_alloc_kb": 468.9,
+  "max_rss_mb": 287.99
+}

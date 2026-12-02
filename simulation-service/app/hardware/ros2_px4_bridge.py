@@ -9,6 +9,7 @@ from app.adaptation.role_selector import SafetyConstrainedRoleSelector
 from app.communication.p2p_mesh import P2PCommunicationMesh
 from app.hardware.hil_interface import HardwareSafetyGuard, FlightState
 from app.hardware.px4_sitl_adapter import PX4SITLAdapter, enu_to_ned
+from app.hardware.feature_contract import evaluate_raw_features_against_contract
 
 try:
     import rclpy  # type: ignore
@@ -206,12 +207,57 @@ class PX4ROS2VehicleBridge:
             pkt_loss = min(1.0, 0.02 + 0.85 * self.injected_faults.get("comm_radio", 0.0))
             rad_hw = max(0.0, min(1.0, rad_h))
 
+        cpu_load = min(100.0, 35.0 + 60.0 * self.injected_faults.get("compute", 0.0))
+        gps_hdop_val = hdop + (5.0 * self.injected_faults.get("gps", 0.0))
+        gps_drift_val = 0.2 + (4.5 * self.injected_faults.get("gps", 0.0))
+        bat_drain_val = 0.35 + (1.5 if "battery" in self.injected_faults else 0.0)
+
+        # Contract evaluation across all 18 features
+        raw_18 = [
+            rem_pct if (bat and float(bat.get("remaining", -1.0)) >= 0.0) else None,
+            float(bat["voltage_v"]) if ("voltage_v" in bat) else None,
+            float(bat["temperature"]) if ("temperature" in bat) else None,
+            bat_drain_val if bool(bat) else None,
+            vib_g if bool(imu) else None,
+            mot_temp if payload_present["motor_temp_c"] else None,
+            rgb_fps if payload_present["rgb_camera"] else None,
+            rgb_clarity if payload_present["rgb_camera"] else None,
+            thm_netd if payload_present["thermal_camera"] else None,
+            thm_drift if payload_present["thermal_camera"] else None,
+            lid_rate if payload_present["lidar"] else None,
+            lid_noise if payload_present["lidar"] else None,
+            gps_hdop_val if bool(gps) else None,
+            gps_drift_val if bool(gps) else None,
+            rssi if payload_present["comm_radio"] else None,
+            pkt_loss if payload_present["comm_radio"] else None,
+            cpu_load,
+            smoke if smoke_present else None,
+        ]
+        supported_18 = [
+            True, True, True, True, True,
+            payload_present["motor_temp_c"],
+            payload_present["rgb_camera"], payload_present["rgb_camera"],
+            payload_present["thermal_camera"], payload_present["thermal_camera"],
+            payload_present["lidar"], payload_present["lidar"],
+            True, True,
+            payload_present["comm_radio"], payload_present["comm_radio"],
+            True,
+            smoke_present,
+        ]
+        contract_eval = evaluate_raw_features_against_contract(
+            raw_18,
+            supported_18,
+            timestamps=[msg_ts] * 18,
+            now_sec=ts,
+        )
+
         return {
             "drone_id": self.drone_id,
             "timestamp_sec": msg_ts,
             "telemetry_stale": stale,
             "heartbeat_lost": stale,
             "rc_override": bool(v_stat.get("rc_override", False)),
+            "feature_contract": contract_eval,
             "provenance_audit": {
                 "timestamp_sec": msg_ts,
                 "freshness_sec": round(max(0.0, ts - msg_ts), 4),
