@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 17/17 Passing](https://img.shields.io/badge/Unit%20Tests-17%2F17%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 25/25 Passing](https://img.shields.io/badge/Unit%20Tests-25%2F25%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -24,8 +24,8 @@ Each autonomous UAV executes a 5-stage local edge intelligence pipeline onboard 
 |  [Stage 02: Lightweight Edge Anomaly Detection (Rolling Z-Score & Channel Limits)]                |
 |        │ (Low-latency 15-step rolling envelope screening; triggers deep diagnosis on flag)         |
 |        ▼                                                                                          |
-|  [Stage 03: Deep Fault Diagnosis & Smoke Disambiguation (PyTorch SwarmHealthNet-v2)]              |
-|        │ (Separates atmospheric smoke occlusion from physical hardware faults + Confidence Γ_i)    |
+|  [Stage 03: Multi-Task Temporal Convolutional Network (SwarmHealthTCN-v1)]                         |
+|        │ (Dilated causal TCN + temporal attention over 30x18 windows + temperature calibration)     |
 |        ▼                                                                                          |
 |  [Stage 04: 8D Capability Vector [c_RGB ... c_Compute] + Latched Operational Status]              |
 |        │ (Decouples diagnostic confidence Γ_i from raw capability magnitudes; anti-flicker latch) |
@@ -51,12 +51,10 @@ Each autonomous UAV executes a 5-stage local edge intelligence pipeline onboard 
 2. **Stage 02 — Lightweight Edge Anomaly Detection (`app/edge_ai/anomaly_detector.py`)**  
    Monitors `15`-step rolling baselines across 9 telemetry channels (`motor_vibration`, `motor_temp`, `battery_voltage`, `rgb_fps`, `thermal_netd`, `lidar_noise`, `gps_hdop`, `comm_rssi`, `compute_load`) using nominal limits and statistical Z-scores (`anomaly_threshold = 0.55`). Only persistent or severe anomalies wake Stage 3 inference.
 
-3. **Stage 03 — Deep Fault Diagnosis & Environmental Disambiguation (`app/edge_ai/fault_diagnoser.py`, `app/edge_ai/torch_health_model.py`)**  
-   Runs `SwarmHealthNet` (`PyTorch-SwarmHealthNet-v2`), a multi-head MLP (`12 -> 64 -> 32` backbone) outputting:
-   - Per-component health scores across 7 subsystems (`rgb_camera`, `thermal_camera`, `lidar`, `motor`, `battery`, `gps`, `comm_radio`),
-   - A scalar **Diagnostic Confidence** score ($\Gamma_i \in [0, 1]$),
-   - A 3-class severity head (`NOMINAL`, `MODERATE`, `CRITICAL`).
-   Crucially distinguishes **external atmospheric smoke occlusion** (camera undamaged, FLIR still valid) from **intrinsic hardware failure** (e.g., `0 FPS` dead optical pipeline).
+3. **Stage 03 — Trained Multi-Task TCN Fault Diagnosis (`app/edge_ai/torch_health_model.py`, `app/edge_ai/train_tcn.py`, `app/edge_ai/dataset_generator.py`, `app/edge_ai/fault_diagnoser.py`)**  
+   Replaces rule-based fault classification with **`SwarmHealthTCN-v1`**, a residual dilated causal Temporal Convolutional Network (`18` channels -> `64` hidden -> dilations `1, 2, 4` -> temporal attention pooling -> 4 heads; `91,605` parameters, `387.76 KB` checkpoint at `app/edge_ai/checkpoints/swarm_health_tcn.pt`).  
+   - **Dataset (`data/tcn_dataset/`):** `21,760` episode-split windows (`15,232` train / `3,264` val / `3,264` test across `640` disjoint episodes & `16` scenario types including sudden, gradual, intermittent, compound faults, recovery, and smoke without hardware fault).
+   - **Multi-Task Objective & Calibration:** Trained with weighted `BCEWithLogitsLoss` (multi-label 7-component faults), `CrossEntropyLoss` (3-class severity & 3-class smoke/hardware disambiguation), and `SmoothL1Loss` (7 continuous health scores), plus post-training temperature scaling (`ECE` reduced from `0.0522` to `0.0357`, `Brier = 0.1584`, `fault_macro_f1 = 0.9205`, `severity_accuracy = 0.9007`, `env_accuracy = 0.9994`, `health_mae = 0.0263`) and MC Dropout uncertainty.
 
 4. **Stage 04 — Decoupled 8D Capability Vector & Latched Status (`app/edge_ai/capability_estimator.py`, `app/agents/uav_agent.py`)**  
    Produces a normalized 8-dimensional capability vector:
@@ -202,11 +200,13 @@ cd simulation-service
 $env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
 python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 17 tests in 1.380s` — `OK`.
+Verified output: `Ran 25 tests` — `OK`.
 
 ### Training Scripts (Checkpoints Included)
 ```bash
 cd simulation-service
+python -m app.edge_ai.dataset_generator    # generates data/tcn_dataset/ (21,760 windows)
+python -m app.edge_ai.train_tcn            # saves app/edge_ai/checkpoints/swarm_health_tcn.pt
 python -m app.adaptation.train_role_policy   # saves app/adaptation/checkpoints/role_policy.pt
 python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoints/swarm_rl_ppo.pt
 ```

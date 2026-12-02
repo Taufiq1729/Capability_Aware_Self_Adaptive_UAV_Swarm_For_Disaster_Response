@@ -181,12 +181,20 @@ class TelemetryGenerator:
             packet_loss_rate = 0.02 + random.uniform(0.0, 0.02)
 
         # 9. Compute load: Relay powers down vision compute (only 18% CPU vs 62% for Search)
-        compute_health = 1.0
-        if current_role == "Communication relay":
+        compute_fault = self.injected_faults.get("compute")
+        if compute_fault:
+            sev = compute_fault["current_severity"]
+            compute_health = max(0.05, 1.0 - sev)
+            self.compute_load = min(99.5, 65.0 + sev * 34.0 + random.uniform(-1.5, 1.5))
+            self.compute_temp = 62.0 + sev * 28.0 + random.uniform(-1.0, 1.0)
+            inference_latency_ms = 2.0 + sev * 18.0
+        elif current_role == "Communication relay":
+            compute_health = 1.0
             self.compute_load = 18.0 + random.uniform(-2.0, 2.0)
             self.compute_temp = 44.0 + random.uniform(-0.5, 0.5)
             inference_latency_ms = 0.6
         else:
+            compute_health = 1.0
             self.compute_load = 24.0 + min(22.0, flight_speed * 1.1) + random.uniform(-2.0, 2.0)
             self.compute_temp = 46.0 + min(12.0, flight_speed * 0.65) + random.uniform(-0.8, 0.8)
             inference_latency_ms = 1.2

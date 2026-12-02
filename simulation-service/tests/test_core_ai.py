@@ -43,11 +43,13 @@ class TestCoreAIArchitecture(unittest.TestCase):
         if diag["primary_fault"]["component"] == "rgb_camera":
             self.assertEqual(diag["primary_fault"]["category"], "ENVIRONMENTAL_SMOKE_OCCLUSION")
 
-        # Scenario B: Hardware sensor broken (0 FPS), no smoke
+        # Scenario B: Hardware sensor broken (0 FPS), no smoke (independent episode)
+        from app.edge_ai.fault_diagnoser import EdgeFaultDiagnoser
+        diag_b_engine = EdgeFaultDiagnoser("UAV-Test-B")
         self.telemetry_gen.inject_fault("rgb_camera", "hardware_failure", severity=1.0)
         t_broken = self.telemetry_gen.step(local_smoke_density=0.0)
         anom_broken = self.anomaly_detector.process(t_broken)
-        diag_broken = self.fault_diagnoser.assess_fault(t_broken, anom_broken)
+        diag_broken = diag_b_engine.assess_fault(t_broken, anom_broken)
         self.assertEqual(diag_broken["primary_fault"]["category"], "OPTICAL_HARDWARE_FAILURE")
         self.assertGreaterEqual(diag_broken["diagnostic_confidence"], 0.85)
 
@@ -285,7 +287,8 @@ class TestCoreAIArchitecture(unittest.TestCase):
         evaluator = PyTorchHealthEvaluator()
         t = self.telemetry_gen.step()
         res = evaluator.evaluate(t)
-        self.assertEqual(res["model_type"], "PyTorch-SwarmHealthNet-v2")
+        self.assertEqual(res["model_type"], "SwarmHealthTCN-v1")
+        self.assertTrue(res["model_trained"])
         self.assertIn("diagnostic_confidence", res)
         self.assertIn("component_health", res)
         self.assertIn("rgb_camera", res["component_health"])

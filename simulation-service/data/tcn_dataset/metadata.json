@@ -1,0 +1,124 @@
+{
+  "window_len": 30,
+  "stride": 2,
+  "episode_len": 96,
+  "num_features": 18,
+  "feature_names": [
+    "battery_remaining_pct",
+    "battery_voltage_v",
+    "battery_temp_c",
+    "battery_drain_rate",
+    "motor_vibration_g",
+    "motor_temp_c",
+    "rgb_fps",
+    "rgb_clarity_index",
+    "thermal_netd_mk",
+    "thermal_drift_offset",
+    "lidar_point_rate_hz",
+    "lidar_range_noise_cm",
+    "gps_hdop",
+    "gps_position_drift_m",
+    "comm_rssi_dbm",
+    "comm_packet_loss_rate",
+    "compute_cpu_load_pct",
+    "smoke_density"
+  ],
+  "fault_components": [
+    "rgb_camera",
+    "thermal_camera",
+    "lidar",
+    "motor",
+    "battery",
+    "gps",
+    "comm_radio"
+  ],
+  "severity_classes": [
+    "NOMINAL",
+    "MODERATE",
+    "CRITICAL"
+  ],
+  "env_classes": [
+    "NO_FAULT",
+    "ENVIRONMENTAL_SMOKE_OCCLUSION",
+    "OPTICAL_HARDWARE_FAILURE"
+  ],
+  "split_strategy": "disjoint_episode_seeds_70_15_15",
+  "train_episodes": 448,
+  "val_episodes": 96,
+  "test_episodes": 96,
+  "train_windows": 15232,
+  "val_windows": 3264,
+  "test_windows": 3264,
+  "total_windows": 21760,
+  "norm_mean": [
+    71.554931640625,
+    23.527225494384766,
+    46.99081802368164,
+    0.3155101537704468,
+    1.491619348526001,
+    54.2247428894043,
+    26.96277618408203,
+    0.9069263339042664,
+    58.717018127441406,
+    0.4723406434059143,
+    91795.3984375,
+    3.4629242420196533,
+    1.2050654888153076,
+    1.327878713607788,
+    -58.04792022705078,
+    0.09739957749843597,
+    37.39830017089844,
+    0.1692197322845459
+  ],
+  "norm_std": [
+    13.733305931091309,
+    0.7144542932510376,
+    15.271337509155273,
+    0.230465367436409,
+    1.679325819015503,
+    8.722925186157227,
+    8.036354064941406,
+    0.08943028002977371,
+    37.036598205566406,
+    1.631291389465332,
+    20195.490234375,
+    7.338842391967773,
+    1.004601240158081,
+    3.703895092010498,
+    8.672545433044434,
+    0.19026736915111542,
+    16.51030158996582,
+    0.16261710226535797
+  ],
+  "label_distribution": {
+    "train_severity_counts": [
+      3986,
+      4675,
+      6571
+    ],
+    "val_severity_counts": [
+      740,
+      1188,
+      1336
+    ],
+    "test_severity_counts": [
+      756,
+      1041,
+      1467
+    ],
+    "train_env_counts": [
+      12051,
+      952,
+      2229
+    ],
+    "train_fault_positive_counts": [
+      2229,
+      1448,
+      1585,
+      2629,
+      1251,
+      1587,
+      2071
+    ]
+  }
+}

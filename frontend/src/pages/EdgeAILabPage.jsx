@@ -348,6 +348,75 @@ export const EdgeAILabPage = () => {
         </div>
       </div>
 
+      {/* Row 1.5: Trained Multi-Task TCN Fault Diagnosis Inspector */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <div className="flex items-center space-x-2">
+            <Cpu className="w-4 h-4 text-indigo-600" />
+            <span className="text-sm font-semibold text-slate-900">
+              Trained Multi-Task TCN Diagnosis ({selectedDroneState?.diagnosis?.model_type || 'SwarmHealthTCN-v1'})
+            </span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className={`px-2 py-0.5 rounded-full font-semibold border ${
+              selectedDroneState?.diagnosis?.model_trained
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
+            }`}>
+              {selectedDroneState?.diagnosis?.model_trained ? 'Trained TCN Checkpoint Active' : 'Checkpoint Not Active'}
+            </span>
+            <span className="font-mono text-slate-500">
+              Inference: {selectedDroneState?.diagnosis?.model_inference_ms ?? '—'} ms
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 block">Predicted Primary Fault</span>
+            <strong className="text-slate-900 block">
+              {selectedDroneState?.diagnosis?.primary_fault?.category || 'NOMINAL_HEALTH'}
+            </strong>
+            <span className="font-mono text-slate-600">
+              p = {selectedDroneState?.diagnosis?.primary_fault?.probability ?? 0}
+            </span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 block">Predicted Severity</span>
+            <strong className="text-slate-900 block">
+              {selectedDroneState?.diagnosis?.overall_severity || 'NONE'}
+            </strong>
+            <span className="font-mono text-slate-600">
+              Env: {selectedDroneState?.diagnosis?.env_disambiguation || 'NO_FAULT'}
+            </span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 block">Calibrated Confidence</span>
+            <strong className="text-blue-700 block font-mono">
+              {Math.round((selectedDroneState?.diagnosis?.diagnostic_confidence ?? 0.98) * 100)}%
+            </strong>
+            <span className="text-slate-600">
+              {selectedDroneState?.diagnosis?.confidence_source || 'calibrated_temperature_tcn'}
+            </span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 block">Ground Truth vs Prediction</span>
+            <strong className="text-slate-900 block font-mono">
+              {selectedDroneState?.telemetry?.rgb_camera?.hardware_health < 0.6 ||
+               selectedDroneState?.telemetry?.motor?.health < 0.6 ||
+               selectedDroneState?.telemetry?.thermal_camera?.hardware_health < 0.6 ||
+               selectedDroneState?.telemetry?.lidar?.hardware_health < 0.6 ||
+               selectedDroneState?.telemetry?.communication?.radio_health < 0.6
+                ? 'INJECTED FAULT'
+                : 'NOMINAL'}
+            </strong>
+            <span className="text-slate-600">
+              Status: {selectedDroneState?.operational_status || 'HEALTHY'}
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Row 2: Optical vs. Thermal Smoke Disambiguation Sandbox */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">

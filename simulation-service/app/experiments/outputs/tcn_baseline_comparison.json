@@ -1,0 +1,176 @@
+{
+  "A_Rule_Baseline": {
+    "fault_macro_f1": 0.8064,
+    "severity_accuracy": 0.5208,
+    "severity_macro_f1": 0.5324,
+    "env_accuracy": 0.9899,
+    "avg_batch_sample_ms": 0.0004,
+    "param_count": 0
+  },
+  "B_RandomForest": {
+    "fault_macro_f1": 0.9165,
+    "severity_accuracy": 0.9338,
+    "severity_macro_f1": 0.9311,
+    "env_accuracy": 1.0,
+    "health_mae": 0.0111,
+    "health_rmse": 0.0563,
+    "health_r2": 0.9314,
+    "avg_batch_sample_ms": 0.1882
+  },
+  "C_1D_CNN": {
+    "param_count": 17428,
+    "fault_macro_f1": {
+      "mean": 0.9043,
+      "std": 0.0028
+    },
+    "severity_accuracy": {
+      "mean": 0.8483,
+      "std": 0.0177
+    },
+    "severity_macro_f1": {
+      "mean": 0.8439,
+      "std": 0.0217
+    },
+    "env_accuracy": {
+      "mean": 0.9952,
+      "std": 0.0001
+    },
+    "health_mae": {
+      "mean": 0.0386,
+      "std": 0.0004
+    },
+    "health_r2": {
+      "mean": 0.8779,
+      "std": 0.004
+    },
+    "ece_after": {
+      "mean": 0.0455,
+      "std": 0.0016
+    },
+    "brier_after": {
+      "mean": 0.2211,
+      "std": 0.0054
+    },
+    "avg_batch_sample_ms": {
+      "mean": 0.0124,
+      "std": 0.0024
+    }
+  },
+  "D_CNN_BiGRU": {
+    "param_count": 14276,
+    "fault_macro_f1": {
+      "mean": 0.9125,
+      "std": 0.0116
+    },
+    "severity_accuracy": {
+      "mean": 0.8747,
+      "std": 0.0049
+    },
+    "severity_macro_f1": {
+      "mean": 0.873,
+      "std": 0.0053
+    },
+    "env_accuracy": {
+      "mean": 0.9979,
+      "std": 0.0007
+    },
+    "health_mae": {
+      "mean": 0.0284,
+      "std": 0.0002
+    },
+    "health_r2": {
+      "mean": 0.9059,
+      "std": 0.0108
+    },
+    "ece_after": {
+      "mean": 0.0322,
+      "std": 0.0019
+    },
+    "brier_after": {
+      "mean": 0.1744,
+      "std": 0.0029
+    },
+    "avg_batch_sample_ms": {
+      "mean": 0.0675,
+      "std": 0.003
+    }
+  },
+  "E_TCN_Proposed": {
+    "param_count": 91605,
+    "fault_macro_f1": {
+      "mean": 0.9251,
+      "std": 0.0001
+    },
+    "severity_accuracy": {
+      "mean": 0.8758,
+      "std": 0.0109
+    },
+    "severity_macro_f1": {
+      "mean": 0.8782,
+      "std": 0.0103
+    },
+    "env_accuracy": {
+      "mean": 0.9994,
+      "std": 0.0
+    },
+    "health_mae": {
+      "mean": 0.0219,
+      "std": 0.0
+    },
+    "health_r2": {
+      "mean": 0.9096,
+      "std": 0.0031
+    },
+    "ece_after": {
+      "mean": 0.0399,
+      "std": 0.0018
+    },
+    "brier_after": {
+      "mean": 0.184,
+      "std": 0.005
+    },
+    "avg_batch_sample_ms": {
+      "mean": 0.262,
+      "std": 0.2115
+    }
+  },
+  "Ablation_TCN_NoAttention": {
+    "param_count": 89492,
+    "fault_macro_f1": {
+      "mean": 0.9147,
+      "std": 0.003
+    },
+    "severity_accuracy": {
+      "mean": 0.8722,
+      "std": 0.0107
+    },
+    "severity_macro_f1": {
+      "mean": 0.8716,
+      "std": 0.0116
+    },
+    "env_accuracy": {
+      "mean": 0.9889,
+      "std": 0.0102
+    },
+    "health_mae": {
+      "mean": 0.0227,
+      "std": 0.0011
+    },
+    "health_r2": {
+      "mean": 0.9087,
+      "std": 0.0071
+    },
+    "ece_after": {
+      "mean": 0.0389,
+      "std": 0.0055
+    },
+    "brier_after": {
+      "mean": 0.1842,
+      "std": 0.0046
+    },
+    "avg_batch_sample_ms": {
+      "mean": 0.2358,
+      "std": 0.163
+    }
+  }
+}
