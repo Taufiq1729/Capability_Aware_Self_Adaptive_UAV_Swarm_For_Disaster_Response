@@ -1,0 +1,87 @@
+{
+  "total_windows": 10000,
+  "per_component": {
+    "rgb_camera": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "support": 1209
+    },
+    "thermal_camera": {
+      "precision": 1.0,
+      "recall": 0.6755,
+      "f1": 0.8063,
+      "fpr": 0.0,
+      "support": 1134
+    },
+    "lidar": {
+      "precision": 0.2677,
+      "recall": 1.0,
+      "f1": 0.4223,
+      "fpr": 0.3327,
+      "support": 1084
+    },
+    "motor": {
+      "precision": 0.929,
+      "recall": 0.9118,
+      "f1": 0.9203,
+      "fpr": 0.0089,
+      "support": 1134
+    },
+    "battery": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "support": 1109
+    },
+    "gps": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "support": 895
+    },
+    "comm_radio": {
+      "precision": 0.984,
+      "recall": 0.9248,
+      "f1": 0.9535,
+      "fpr": 0.0037,
+      "support": 1995
+    }
+  },
+  "macro_f1": 0.4432,
+  "micro_f1": 0.578,
+  "severity_accuracy": 0.7468,
+  "severity_macro_f1": 0.5328,
+  "health_mae": 0.1638,
+  "confidence_ece": 0.0976,
+  "regime_breakdown": {
+    "nominal_px4": {
+      "windows": 3000,
+      "severity_accuracy": 1.0,
+      "health_mae": 0.1083
+    },
+    "single_component_fault": {
+      "windows": 3000,
+      "severity_accuracy": 0.425,
+      "health_mae": 0.1714
+    },
+    "compound_fault": {
+      "windows": 2000,
+      "severity_accuracy": 0.9125,
+      "health_mae": 0.2218
+    },
+    "recovery": {
+      "windows": 1000,
+      "severity_accuracy": 0.518,
+      "health_mae": 0.149
+    },
+    "comm_interruption": {
+      "windows": 1000,
+      "severity_accuracy": 0.85,
+      "health_mae": 0.2068
+    }
+  }
+}

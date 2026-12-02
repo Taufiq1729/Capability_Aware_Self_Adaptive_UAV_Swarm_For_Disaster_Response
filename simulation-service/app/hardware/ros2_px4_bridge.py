@@ -98,11 +98,13 @@ class PX4ROS2VehicleBridge:
     def clear_sitl_faults(self) -> None:
         self.injected_faults.clear()
 
-    def ingest_px4_bundle(self, px4_msgs: Dict[str, Any], now_sec: Optional[float] = None) -> Dict[str, Any]:
+    def ingest_px4_bundle(self, px4_msgs: Dict[str, Any], now_sec: Optional[float] = None, strict_missing: bool = False) -> Dict[str, Any]:
         """
         Converts a PX4 uXRCE-DDS topic bundle (vehicle_status, vehicle_odometry,
         battery_status, sensor_combined, vehicle_gps_position) into SAFE-SWARM's
-        canonical telemetry dictionary without inventing nominal values for missing fields.
+        canonical telemetry dictionary and attaches a 18-feature provenance_audit.
+        When strict_missing=True, unavailable payload/radio sensors are marked
+        explicitly degraded/missing rather than filled with nominal defaults.
         """
         ts = now_sec if now_sec is not None else time.time()
         v_stat = px4_msgs.get("vehicle_status", {})
@@ -150,7 +152,59 @@ class PX4ROS2VehicleBridge:
             rem_pct = min(rem_pct, max(5.0, 100.0 * (1.0 - self.injected_faults["battery"])))
         if "motor" in self.injected_faults:
             vib_g += 4.5 * self.injected_faults["motor"]
+        smoke_present = "environment" in px4_msgs and "smoke_density" in px4_msgs.get("environment", {})
         smoke = float(px4_msgs.get("environment", {}).get("smoke_density", 0.0))
+
+        payload_present = {
+            "motor_temp_c": "motor" in self.injected_faults,
+            "rgb_camera": "rgb_camera" in px4_msgs or "rgb_camera" in self.injected_faults,
+            "thermal_camera": "thermal_camera" in px4_msgs or "thermal_camera" in self.injected_faults,
+            "lidar": "lidar" in px4_msgs or "lidar" in self.injected_faults,
+            "comm_radio": "communication" in px4_msgs or "comm_radio" in self.injected_faults,
+        }
+        missing_features: List[str] = []
+        if not payload_present["motor_temp_c"]:
+            missing_features.append("motor_temp_c")
+        if not payload_present["rgb_camera"]:
+            missing_features.extend(["rgb_fps", "rgb_clarity_index"])
+        if not payload_present["thermal_camera"]:
+            missing_features.extend(["thermal_netd_mk", "thermal_drift_offset"])
+        if not payload_present["lidar"]:
+            missing_features.extend(["lidar_point_rate_hz", "lidar_range_noise_cm"])
+        if not payload_present["comm_radio"]:
+            missing_features.extend(["comm_rssi_dbm", "comm_packet_loss_rate"])
+        if not smoke_present:
+            missing_features.append("smoke_density")
+
+        # When strict_missing=True, do not fill unavailable payload/radio sensors with nominal values
+        if strict_missing:
+            mot_temp = 42.0 + (35.0 * self.injected_faults["motor"]) if payload_present["motor_temp_c"] else 0.0
+            rgb_fps = 30.0 * rgb_h if payload_present["rgb_camera"] else 0.0
+            rgb_clarity = max(0.0, rgb_h * (1.0 - 0.55 * smoke)) if payload_present["rgb_camera"] else 0.0
+            rgb_hw = max(0.0, min(1.0, rgb_h)) if payload_present["rgb_camera"] else 0.0
+            thm_netd = 48.0 + 180.0 * self.injected_faults.get("thermal_camera", 0.0) if payload_present["thermal_camera"] else 0.0
+            thm_drift = 3.5 * self.injected_faults.get("thermal_camera", 0.0) if payload_present["thermal_camera"] else 0.0
+            thm_hw = max(0.0, min(1.0, thm_h)) if payload_present["thermal_camera"] else 0.0
+            lid_rate = 98000.0 * lid_h if payload_present["lidar"] else 0.0
+            lid_noise = 1.2 + 20.0 * self.injected_faults.get("lidar", 0.0) if payload_present["lidar"] else 0.0
+            lid_hw = max(0.0, min(1.0, lid_h)) if payload_present["lidar"] else 0.0
+            rssi = -55.0 - 40.0 * self.injected_faults.get("comm_radio", 0.0) if payload_present["comm_radio"] else -110.0
+            pkt_loss = min(1.0, 0.02 + 0.85 * self.injected_faults.get("comm_radio", 0.0)) if payload_present["comm_radio"] else 1.0
+            rad_hw = max(0.0, min(1.0, rad_h)) if payload_present["comm_radio"] else 0.0
+        else:
+            mot_temp = 42.0 + (35.0 * self.injected_faults.get("motor", 0.0))
+            rgb_fps = 30.0 * rgb_h
+            rgb_clarity = max(0.0, rgb_h * (1.0 - 0.55 * smoke))
+            rgb_hw = max(0.0, min(1.0, rgb_h))
+            thm_netd = 48.0 + 180.0 * self.injected_faults.get("thermal_camera", 0.0)
+            thm_drift = 3.5 * self.injected_faults.get("thermal_camera", 0.0)
+            thm_hw = max(0.0, min(1.0, thm_h))
+            lid_rate = 98000.0 * lid_h
+            lid_noise = 1.2 + 20.0 * self.injected_faults.get("lidar", 0.0)
+            lid_hw = max(0.0, min(1.0, lid_h))
+            rssi = -55.0 - 40.0 * self.injected_faults.get("comm_radio", 0.0)
+            pkt_loss = min(1.0, 0.02 + 0.85 * self.injected_faults.get("comm_radio", 0.0))
+            rad_hw = max(0.0, min(1.0, rad_h))
 
         return {
             "drone_id": self.drone_id,
@@ -158,6 +212,15 @@ class PX4ROS2VehicleBridge:
             "telemetry_stale": stale,
             "heartbeat_lost": stale,
             "rc_override": bool(v_stat.get("rc_override", False)),
+            "provenance_audit": {
+                "timestamp_sec": msg_ts,
+                "freshness_sec": round(max(0.0, ts - msg_ts), 4),
+                "strict_missing": strict_missing,
+                "missing_features": missing_features,
+                "available_count": 18 - len(missing_features),
+                "unavailable_count": len(missing_features),
+                "fault_injection_active": sorted(self.injected_faults.keys()),
+            },
             "battery": {
                 "remaining_pct": rem_pct,
                 "voltage_v": volt_v,
@@ -166,23 +229,23 @@ class PX4ROS2VehicleBridge:
             },
             "motor": {
                 "vibration_g": vib_g,
-                "temperature_c": 42.0 + (35.0 * self.injected_faults.get("motor", 0.0)),
+                "temperature_c": mot_temp,
                 "health": max(0.0, min(1.0, mot_h)),
             },
             "rgb_camera": {
-                "fps": 30.0 * rgb_h,
-                "clarity_index": max(0.0, rgb_h * (1.0 - 0.55 * smoke)),
-                "hardware_health": max(0.0, min(1.0, rgb_h)),
+                "fps": rgb_fps,
+                "clarity_index": rgb_clarity,
+                "hardware_health": rgb_hw,
             },
             "thermal_camera": {
-                "netd_mk": 48.0 + 180.0 * self.injected_faults.get("thermal_camera", 0.0),
-                "drift_offset": 3.5 * self.injected_faults.get("thermal_camera", 0.0),
-                "hardware_health": max(0.0, min(1.0, thm_h)),
+                "netd_mk": thm_netd,
+                "drift_offset": thm_drift,
+                "hardware_health": thm_hw,
             },
             "lidar": {
-                "point_rate_hz": 98000.0 * lid_h,
-                "range_noise_cm": 1.2 + 20.0 * self.injected_faults.get("lidar", 0.0),
-                "hardware_health": max(0.0, min(1.0, lid_h)),
+                "point_rate_hz": lid_rate,
+                "range_noise_cm": lid_noise,
+                "hardware_health": lid_hw,
             },
             "localization": {
                 "hdop": hdop + (5.0 * self.injected_faults.get("gps", 0.0)),
@@ -190,9 +253,9 @@ class PX4ROS2VehicleBridge:
                 "accuracy": max(0.0, min(1.0, gps_acc * (1.0 - self.injected_faults.get("gps", 0.0)))),
             },
             "communication": {
-                "rssi_dbm": -55.0 - 40.0 * self.injected_faults.get("comm_radio", 0.0),
-                "packet_loss_rate": min(1.0, 0.02 + 0.85 * self.injected_faults.get("comm_radio", 0.0)),
-                "radio_health": max(0.0, min(1.0, rad_h)),
+                "rssi_dbm": rssi,
+                "packet_loss_rate": pkt_loss,
+                "radio_health": rad_hw,
             },
             "compute": {
                 "cpu_load_pct": min(100.0, 35.0 + 60.0 * self.injected_faults.get("compute", 0.0)),

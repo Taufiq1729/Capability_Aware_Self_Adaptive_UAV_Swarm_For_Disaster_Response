@@ -5,7 +5,7 @@ An academic-grade, full-stack autonomous multi-agent research platform demonstra
 ![UI Theme: Light Clinical Dashboard](https://img.shields.io/badge/UI%20Theme-Clean%20Light%20Dashboard-2563EB?style=flat-square)
 ![Stack: React 18 + Three.js + Express + FastAPI + PyTorch](https://img.shields.io/badge/Stack-React%2018%20%2B%20Three.js%20%2B%20FastAPI%20%2B%20PyTorch-10B981?style=flat-square)
 ![P2P Mesh: NetworkX Dynamic Graph](https://img.shields.io/badge/Mesh-NetworkX%20Ad--Hoc%20P2P-4F46E5?style=flat-square)
-![Unit Tests: 52/52 Passing](https://img.shields.io/badge/Unit%20Tests-52%2F52%20Passed-brightgreen?style=flat-square)
+![Unit Tests: 58/58 Passing](https://img.shields.io/badge/Unit%20Tests-58%2F58%20Passed-brightgreen?style=flat-square)
 ![Build: Vite Production Verified](https://img.shields.io/badge/Vite%20Build-Passing%20(0%20errors)-blue?style=flat-square)
 
 ---
@@ -200,7 +200,7 @@ cd simulation-service
 $env:PYTHONPATH="."   # macOS/Linux: export PYTHONPATH=.
 python -m unittest discover -s tests -v
 ```
-Verified output: `Ran 52 tests in 20.011s` — `OK`.
+Verified output: `Ran 58 tests in 19.576s` — `OK`.
 
 ### Training Scripts (Checkpoints Included)
 ```bash
@@ -216,7 +216,9 @@ python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoint
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `29.60s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `11.74s` with 0 errors.
+
+> **V6.2 Flight-Lifecycle & Multi-UAV Validation**: Completed full airborne 1-UAV PX4 SITL lifecycle (`DISARMED -> ARMED -> AUTO_TAKEOFF -> reposition -> AUTO_RTL -> return -> Landing detected -> DISARMED`, `124` trajectory points), ground-truth-aligned 10,000-window TCN evaluation (`Macro-F1=0.4432`, `Micro-F1=0.5780`, `Severity Acc=0.7468`), 18D provenance & `strict_missing` audit, 3-UAV heartbeat/XRCE (`Tests A-E`) & command isolation, 5-scenario `STATIONARY_RELAY` validation, and 1,000-cycle benchmarks (`3-UAV p99=49.82 ms`, `0` misses; `v62_runtime_evidence/`).
 
 > **V6.1 Closed-Loop PX4 SITL Validation**: Locked V6 baseline (`v6_locked_baseline/`), added 18D `FEATURE_PROVENANCE_MATRIX` & `STATIONARY_RELAY` (`HOLD_STATIONARY`, `speed_mps=0.0` under `c_Localization < 0.40`), verified controlled RTL enum transitions (`DISARMED (1)` + `AUTO_LOITER (4)` -> `TAKEOFF (17)` -> `AUTO_RTL (5)`), `10,000`-window shadow mode, `1,000`-cycle 1-UAV (6 workloads, `0/6,000` misses) & 3-UAV (`p99=64.54 ms`, `0` misses) latency benchmarks, and 3-UAV fault/command isolation (`v61_runtime_evidence/`).
 

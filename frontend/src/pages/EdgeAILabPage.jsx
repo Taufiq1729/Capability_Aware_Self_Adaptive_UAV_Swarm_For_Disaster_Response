@@ -569,13 +569,54 @@ export const EdgeAILabPage = () => {
             <span className="text-slate-600 font-mono">Deadline: 100 ms (10 Hz)</span>
           </div>
         </div>
-        <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-          <span>
-            PX4 SITL Instance: <strong className="font-mono text-slate-800">{selectedDroneState?.system_id ?? 'N/A (Sim UAV)'}</strong> | Nav State: <strong className="font-mono text-slate-800">{selectedDroneState?.px4_nav_state || 'SIM_MODE'}</strong> | Relay Mode: <strong className="font-mono text-slate-800">{selectedDroneState?.relay_mode || 'STANDARD'}</strong>
-          </span>
-          <span className="font-mono">
-            ACK ≠ Flight Transition (verified via VehicleStatus enum)
-          </span>
+        <div className="pt-2 border-t border-slate-200 space-y-2 text-[11px] text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Vehicle ID: <strong className="font-mono text-slate-800">{selectedDroneState?.drone_id || 'UAV-1'} (sysid {selectedDroneState?.system_id ?? 'N/A'})</strong>
+              {' '}| Arming: <strong className="font-mono text-slate-800">{selectedDroneState?.arming_label || (selectedDroneState?.armed ? 'ARMING_STATE_ARMED (2)' : 'ARMING_STATE_DISARMED (1)')}</strong>
+              {' '}| Nav State: <strong className="font-mono text-slate-800">{selectedDroneState?.px4_nav_state || 'SIM_MODE'}</strong>
+              {' '}| Relay: <strong className="font-mono text-slate-800">{selectedDroneState?.relay_mode || 'STANDARD'}</strong>
+            </span>
+            <span className="font-mono text-slate-700">
+              Fault Isolation: <strong className="text-emerald-700">{selectedDroneState?.fault_isolation_status || 'ISOLATED_PER_NS'}</strong>
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 font-mono">
+            <div className="p-2 rounded bg-slate-50 border border-slate-200">
+              Alt / Pos (Sim): <strong className="text-slate-900">
+                z={Number(selectedDroneState?.position?.z ?? 0).toFixed(2)}m
+              </strong> ({Number(selectedDroneState?.position?.x ?? 0).toFixed(1)}, {Number(selectedDroneState?.position?.y ?? 0).toFixed(1)})
+            </div>
+            <div className="p-2 rounded bg-slate-50 border border-slate-200">
+              Vel (Sim): <strong className="text-slate-900">
+                ({Number(selectedDroneState?.velocity?.vx ?? 0).toFixed(2)}, {Number(selectedDroneState?.velocity?.vy ?? 0).toFixed(2)}, {Number(selectedDroneState?.velocity?.vz ?? 0).toFixed(2)}) m/s
+              </strong>
+            </div>
+            <div className="p-2 rounded bg-slate-50 border border-slate-200">
+              TCN vs GT: <strong className="text-slate-900">
+                {selectedDroneState?.diagnosis?.overall_severity || 'NONE'}
+              </strong> vs <strong className="text-slate-900">
+                {selectedDroneState?.ground_truth_severity || (selectedDroneState?.active_faults?.length ? 'FAULT' : 'NONE')}
+              </strong>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 font-mono">
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+              1. Cmd Ack: {selectedDroneState?.lifecycle?.command_accepted ? 'YES' : 'PENDING'}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+              2. Mode Transition: {selectedDroneState?.lifecycle?.mode_transition_observed ? 'YES' : 'PENDING'}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+              3. Movement Observed: {selectedDroneState?.lifecycle?.vehicle_movement_observed ? 'YES' : 'PENDING'}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+              4. Landing Detected: {selectedDroneState?.lifecycle?.landing_detected ? 'YES' : 'PENDING'}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+              5. Disarming Completed: {selectedDroneState?.lifecycle?.disarming_completed ? 'YES' : 'PENDING'}
+            </span>
+          </div>
         </div>
       </div>
     </div>

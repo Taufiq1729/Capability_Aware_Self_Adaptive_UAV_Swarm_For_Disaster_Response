@@ -1,0 +1,31 @@
+{
+  "version": "V6.2",
+  "git_commit": "8ddbd3e9985f127f485ebd3c93f8dc7cafdb04cb",
+  "git_status": [
+    "?? simulation-service/app/experiments/outputs/v61_locked_baseline/"
+  ],
+  "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "docker_image": "px4_sitl-px4_sitl:latest",
+  "docker_image_id": "sha256:de369aeaf737b6874ada886e6420896b15b0f12951163d22f4486d6ae16ee084",
+  "tcn_checkpoint_sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de",
+  "v61_locked_baseline": "simulation-service\\app\\experiments\\outputs\\v61_locked_baseline",
+  "git_diff_sha256_final": "b75be320e12b96127b077fb34f5ab493cca292bc69c0bc7a0d1133a6d7423bf6",
+  "v62_artifacts": [
+    "px4_v62_eval.log",
+    "px4_v62_single.log",
+    "px4_v62_uav1.log",
+    "px4_v62_uav2.log",
+    "px4_v62_uav3.log",
+    "v62_flight_lifecycle_report.json",
+    "v62_multi_vehicle_report.json",
+    "v62_provenance_audit.json",
+    "v62_single_bench_1k.json",
+    "v62_tcn_10k_eval.json",
+    "v62_tcn_10k_records.jsonl",
+    "xrce_agent_v62_eval.log",
+    "xrce_agent_v62_multi.log",
+    "xrce_agent_v62_single.log"
+  ],
+  "unit_tests": "Ran 58 tests in 19.576s - OK",
+  "frontend_build": "2304 modules transformed, built in 11.74s (0 errors)"
+}

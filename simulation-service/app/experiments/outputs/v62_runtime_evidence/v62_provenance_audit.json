@@ -1,0 +1,264 @@
+{
+  "schema_dim": 18,
+  "feature_audit": [
+    {
+      "idx": 0,
+      "name": "battery_remaining_pct",
+      "source": "/fmu/out/battery_status",
+      "expected_unit": "%",
+      "actual_unit": "%",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 100.0]",
+      "classification": "A_DIRECT_PX4"
+    },
+    {
+      "idx": 1,
+      "name": "battery_voltage_v",
+      "source": "/fmu/out/battery_status",
+      "expected_unit": "V",
+      "actual_unit": "V",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[18.0, 26.0]",
+      "classification": "A_DIRECT_PX4"
+    },
+    {
+      "idx": 2,
+      "name": "battery_temp_c",
+      "source": "/fmu/out/battery_status",
+      "expected_unit": "degC",
+      "actual_unit": "degC",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 90.0]",
+      "classification": "A_DIRECT_PX4"
+    },
+    {
+      "idx": 3,
+      "name": "battery_drain_rate",
+      "source": "/fmu/out/battery_status",
+      "expected_unit": "%/step",
+      "actual_unit": "%/step",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 10.0]",
+      "classification": "C_DERIVED"
+    },
+    {
+      "idx": 4,
+      "name": "motor_vibration_g",
+      "source": "/fmu/out/sensor_combined",
+      "expected_unit": "G",
+      "actual_unit": "G",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 15.0]",
+      "classification": "C_DERIVED"
+    },
+    {
+      "idx": 5,
+      "name": "motor_temp_c",
+      "source": "none (fault_adapter)",
+      "expected_unit": "degC",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[20.0, 120.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 6,
+      "name": "rgb_fps",
+      "source": "none (payload_adapter)",
+      "expected_unit": "Hz",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 60.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 7,
+      "name": "rgb_clarity_index",
+      "source": "none (payload_adapter)",
+      "expected_unit": "0-1",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 1.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 8,
+      "name": "thermal_netd_mk",
+      "source": "none (payload_adapter)",
+      "expected_unit": "mK",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[20.0, 500.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 9,
+      "name": "thermal_drift_offset",
+      "source": "none (payload_adapter)",
+      "expected_unit": "degC",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 10.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 10,
+      "name": "lidar_point_rate_hz",
+      "source": "none (payload_adapter)",
+      "expected_unit": "Hz",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 150000.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 11,
+      "name": "lidar_range_noise_cm",
+      "source": "none (payload_adapter)",
+      "expected_unit": "cm",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 50.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 12,
+      "name": "gps_hdop",
+      "source": "/fmu/out/vehicle_gps_position",
+      "expected_unit": "m",
+      "actual_unit": "m",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.3, 20.0]",
+      "classification": "A_DIRECT_PX4"
+    },
+    {
+      "idx": 13,
+      "name": "gps_position_drift_m",
+      "source": "/fmu/out/vehicle_gps_position",
+      "expected_unit": "m",
+      "actual_unit": "m",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 20.0]",
+      "classification": "C_DERIVED"
+    },
+    {
+      "idx": 14,
+      "name": "comm_rssi_dbm",
+      "source": "none (radio_adapter)",
+      "expected_unit": "dBm",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[-110.0, -20.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 15,
+      "name": "comm_packet_loss_rate",
+      "source": "none (radio_adapter)",
+      "expected_unit": "0-1",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 1.0]",
+      "classification": "E_UNAVAILABLE"
+    },
+    {
+      "idx": 16,
+      "name": "compute_cpu_load_pct",
+      "source": "/proc/stat or adapter",
+      "expected_unit": "%",
+      "actual_unit": "%",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": true,
+      "normalization": "minmax[0.0, 100.0]",
+      "classification": "C_DERIVED"
+    },
+    {
+      "idx": 17,
+      "name": "smoke_density",
+      "source": "gazebo_env/smoke",
+      "expected_unit": "0-1",
+      "actual_unit": "unavailable",
+      "timestamp_sec": 1796244007.834,
+      "freshness_sec": 0.0,
+      "available": false,
+      "normalization": "minmax[0.0, 1.0]",
+      "classification": "B_GAZEBO_SENSOR"
+    }
+  ],
+  "available_count": 8,
+  "unavailable_count": 10,
+  "missing_features": [
+    "motor_temp_c",
+    "rgb_fps",
+    "rgb_clarity_index",
+    "thermal_netd_mk",
+    "thermal_drift_offset",
+    "lidar_point_rate_hz",
+    "lidar_range_noise_cm",
+    "comm_rssi_dbm",
+    "comm_packet_loss_rate",
+    "smoke_density"
+  ],
+  "missing_sensor_impact_on_inference": {
+    "nominal_fallback": {
+      "overall_severity": "NONE",
+      "diagnostic_confidence": 0.827,
+      "fault_probabilities": {
+        "rgb_camera": 0.0006,
+        "thermal_camera": 0.0,
+        "lidar": 0.2672,
+        "motor": 0.0057,
+        "battery": 0.0421,
+        "gps": 0.0,
+        "comm_radio": 0.0001
+      }
+    },
+    "strict_unavailable": {
+      "overall_severity": "CRITICAL",
+      "diagnostic_confidence": 0.8282,
+      "fault_probabilities": {
+        "rgb_camera": 0.0164,
+        "thermal_camera": 0.0,
+        "lidar": 0.594,
+        "motor": 0.0,
+        "battery": 0.0087,
+        "gps": 0.0,
+        "comm_radio": 0.171
+      }
+    },
+    "note": "With strict_missing=True, unavailable E_UNAVAILABLE payload sensors are not filled with nominal defaults, shifting TCN fault probabilities toward degraded payload detection."
+  }
+}

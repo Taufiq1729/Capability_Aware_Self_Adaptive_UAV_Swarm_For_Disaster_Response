@@ -1,0 +1,61 @@
+{
+  "multi_vehicle_isolation_A_to_J": {
+    "A_motor_uav1_only": {
+      "UAV-1": "Return to Home / Land",
+      "UAV-2": "Search and exploration",
+      "UAV-3": "Search and exploration"
+    },
+    "B_battery_uav2_only": {
+      "UAV-1": "Search and exploration",
+      "UAV-2": "Return to Home / Land",
+      "UAV-3": "Search and exploration"
+    },
+    "C_comm_uav3_only": {
+      "UAV-1": "CONNECTED_AUTONOMY",
+      "UAV-2": "CONNECTED_AUTONOMY",
+      "UAV-3": "ISOLATED_AUTONOMY"
+    },
+    "D_simultaneous_uav1_uav2": {
+      "UAV-1": {
+        "role": "Return to Home / Land",
+        "relay_mode": null
+      },
+      "UAV-2": {
+        "role": "Communication relay",
+        "relay_mode": "STATIONARY_RELAY"
+      },
+      "UAV-3": {
+        "role": "Search and exploration",
+        "relay_mode": null
+      }
+    },
+    "E_rtl_uav1_ack": {
+      "ack_received": true,
+      "uav2_acks": 0,
+      "uav3_acks": 0
+    },
+    "F_wrong_target_sys_rejected": {
+      "wrong_sys_acked": false
+    },
+    "G_wrong_namespace_rejected": true,
+    "HIJ_stale_hb_uav2_only": {
+      "UAV-1": "EMERGENCY",
+      "UAV-2": "EMERGENCY",
+      "UAV-3": "EMERGENCY"
+    }
+  },
+  "fleet_1k_latency": {
+    "fleet_step_ms": {
+      "mean": 39.6146,
+      "p50": 36.884,
+      "p95": 55.9198,
+      "p99": 64.5445,
+      "max": 73.4818,
+      "count": 1000
+    },
+    "deadline_misses_100ms": 0,
+    "cpu_pct": 103.49,
+    "peak_alloc_kb": 660.98,
+    "max_rss_mb": 255.82
+  }
+}
