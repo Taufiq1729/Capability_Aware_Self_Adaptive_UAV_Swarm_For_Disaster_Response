@@ -1,0 +1,17 @@
+role,strategy,episodes,area_coverage_pct,victim_detection_pct,path_length,steps_to_first_victim,collision_count,episode_reward,energy_consumption,avg_relay_degree
+Search and exploration,A_RANDOM,3,40.23,0.0,587.4,35.0,0.0,20.154,11.12,0.0
+Search and exploration,B_WAYPOINT,3,56.33,0.0,770.0,35.0,3.33,39.869,12.95,0.0
+Search and exploration,C_RL_ONLY,3,62.4,0.0,681.7,35.0,0.33,38.796,12.07,0.0
+Search and exploration,D_HYBRID_RL_WAYPOINT,3,56.5,0.0,689.1,35.0,3.0,38.437,12.14,0.0
+Victim detection,A_RANDOM,3,40.23,61.9,587.4,2.7,0.0,13.486,11.12,0.0
+Victim detection,B_WAYPOINT,3,56.33,100.0,770.0,1.0,3.33,18.723,12.95,0.0
+Victim detection,C_RL_ONLY,3,50.67,80.95,510.0,1.0,2.33,15.728,10.35,0.0
+Victim detection,D_HYBRID_RL_WAYPOINT,3,53.87,100.0,634.9,1.0,3.33,17.654,11.6,0.0
+Mapping and reconnaissance,A_RANDOM,3,40.23,0.0,587.4,35.0,0.0,23.032,11.12,0.0
+Mapping and reconnaissance,B_WAYPOINT,3,56.33,0.0,770.0,35.0,3.33,37.046,12.95,0.0
+Mapping and reconnaissance,C_RL_ONLY,3,61.93,0.0,604.4,35.0,6.33,36.436,11.29,0.0
+Mapping and reconnaissance,D_HYBRID_RL_WAYPOINT,3,54.33,0.0,665.7,35.0,1.0,35.335,11.91,0.0
+Communication relay,A_RANDOM,3,40.23,0.0,587.4,35.0,0.0,4.24,11.12,0.84
+Communication relay,B_WAYPOINT,3,56.33,0.0,770.0,35.0,3.33,6.249,12.95,1.23
+Communication relay,C_RL_ONLY,3,50.73,0.0,570.4,35.0,35.0,6.981,10.95,1.07
+Communication relay,D_HYBRID_RL_WAYPOINT,3,53.17,0.0,506.6,35.0,7.0,3.172,10.32,0.74

@@ -5,6 +5,7 @@ from typing import Dict, Any, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.distributions import Normal
 
 RL_ROLES = [
@@ -21,21 +22,27 @@ DEFAULT_RL_METRICS = Path(__file__).resolve().parent / "checkpoints" / "swarm_rl
 
 class SwarmActorCritic(nn.Module):
     """
-    Lightweight CTDE Parameter-Shared Actor-Critic network (PPO).
+    Lightweight CTDE Parameter-Shared Actor-Critic network (Squashed-Gaussian PPO).
     Input: 18D local observation + role one-hot.
-    Actor outputs 2D continuous steering mean (vx_norm, vy_norm) in [-1, 1].
+    Actor outputs unconstrained Gaussian mean; actions are tanh-squashed to (-1, 1)
+    with exact Jacobian log-probability correction so PPO ratios are mathematically consistent.
     Critic outputs state value V(s).
     """
 
+    ARCH_ID = "SquashedPPO"
+    OBS_DIM = 18
+    ACTION_DIM = 2
+
     def __init__(self, obs_dim: int = 18, hidden_dim: int = 64, action_dim: int = 2):
         super().__init__()
+        self.obs_dim = obs_dim
+        self.action_dim = action_dim
         self.actor = nn.Sequential(
             nn.Linear(obs_dim, hidden_dim),
             nn.Tanh(),
             nn.Linear(hidden_dim, hidden_dim),
             nn.Tanh(),
             nn.Linear(hidden_dim, action_dim),
-            nn.Tanh(),
         )
         self.critic = nn.Sequential(
             nn.Linear(obs_dim, hidden_dim),
@@ -55,13 +62,23 @@ class SwarmActorCritic(nn.Module):
         self, obs: torch.Tensor, action: Optional[torch.Tensor] = None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         mean, value = self.forward(obs)
-        std = torch.exp(self.log_std).expand_as(mean)
-        dist = Normal(mean, std)
+        std = torch.exp(self.log_std.clamp(-5.0, 2.0)).expand_as(mean)
+        base_dist = Normal(mean, std)
+
         if action is None:
-            action = dist.sample()
-        log_prob = dist.log_prob(action).sum(dim=-1)
-        entropy = dist.entropy().sum(dim=-1)
-        return action, log_prob, entropy, value
+            u = base_dist.rsample()
+            squashed = torch.tanh(u)
+        else:
+            squashed = action.clamp(-0.99999, 0.99999)
+            u = torch.atanh(squashed)
+
+        # Change-of-variables Jacobian correction:
+        # log pi(a|s) = log N(u|mu, sigma) - sum log(1 - tanh^2(u))
+        # Using stable identity: log(1 - tanh^2(u)) = 2 * (log(2) - u - softplus(-2*u))
+        jacobian = 2.0 * (math.log(2.0) - u - F.softplus(-2.0 * u))
+        log_prob = (base_dist.log_prob(u) - jacobian).sum(dim=-1)
+        entropy = base_dist.entropy().sum(dim=-1)
+        return squashed, log_prob, entropy, value
 
 
 def build_drone_rl_observation(
@@ -113,35 +130,72 @@ def build_drone_rl_observation(
 
 
 class SwarmRLController:
-    """Runtime inference wrapper for the trained PPO SwarmActorCritic policy."""
+    """
+    Runtime inference wrapper for the trained Squashed-Gaussian PPO policy.
+    Explicitly tracks whether RL mode is active or whether waypoint fallback is active.
+    """
 
     def __init__(self, checkpoint_path: Optional[Path] = None):
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else DEFAULT_RL_CKPT
         self.model = SwarmActorCritic()
         self.checkpoint_loaded = False
+        self.rl_active = False
+        self.navigation_mode = "FALLBACK_WAYPOINT"
+        self.load_status = "Checkpoint not loaded"
         self.metrics: Dict[str, Any] = {}
         self._load()
         self.model.eval()
 
     def _load(self) -> None:
-        if self.checkpoint_path.exists():
-            try:
-                ckpt = torch.load(self.checkpoint_path, map_location="cpu", weights_only=True)
-                self.model.load_state_dict(ckpt["model_state_dict"])
-                self.checkpoint_loaded = True
-            except Exception:
+        if not self.checkpoint_path.exists():
+            self.checkpoint_loaded = False
+            self.rl_active = False
+            self.navigation_mode = "FALLBACK_WAYPOINT"
+            self.load_status = f"Missing checkpoint at {self.checkpoint_path.name}; using FALLBACK_WAYPOINT"
+            return
+
+        try:
+            ckpt = torch.load(self.checkpoint_path, map_location="cpu", weights_only=True)
+            if (
+                ckpt.get("arch") != SwarmActorCritic.ARCH_ID
+                or ckpt.get("obs_dim") != SwarmActorCritic.OBS_DIM
+                or ckpt.get("action_dim") != SwarmActorCritic.ACTION_DIM
+            ):
                 self.checkpoint_loaded = False
+                self.rl_active = False
+                self.navigation_mode = "FALLBACK_WAYPOINT"
+                self.load_status = "Incompatible checkpoint metadata; using FALLBACK_WAYPOINT"
+                return
+
+            self.model.load_state_dict(ckpt["model_state_dict"])
+            self.checkpoint_loaded = True
+            self.rl_active = True
+            self.navigation_mode = "RL"
+            self.load_status = f"Loaded compatible {SwarmActorCritic.ARCH_ID} checkpoint"
+        except Exception as exc:
+            self.checkpoint_loaded = False
+            self.rl_active = False
+            self.navigation_mode = "FALLBACK_WAYPOINT"
+            self.load_status = f"Checkpoint load error ({exc}); using FALLBACK_WAYPOINT"
+
         if DEFAULT_RL_METRICS.exists():
             try:
                 self.metrics = json.loads(DEFAULT_RL_METRICS.read_text(encoding="utf-8"))
             except Exception:
                 self.metrics = {}
 
+    def get_status(self) -> Dict[str, Any]:
+        return {
+            "rl_active": self.rl_active,
+            "navigation_mode": self.navigation_mode,
+            "load_status": self.load_status,
+            "checkpoint_path": str(self.checkpoint_path),
+        }
+
     def predict_steering(self, obs_vec: List[float]) -> Tuple[float, float]:
-        """Returns deterministic normalized steering (vx, vy) in [-1, 1]^2."""
+        """Returns deterministic squashed steering mean (vx, vy) in (-1, 1)^2."""
         x = torch.tensor([obs_vec], dtype=torch.float32)
         with torch.no_grad():
             mean, _ = self.model(x)
-        vx = float(mean[0, 0].clamp(-1.0, 1.0).item())
-        vy = float(mean[0, 1].clamp(-1.0, 1.0).item())
-        return vx, vy
+            squashed = torch.tanh(mean)
+        return float(squashed[0, 0].item()), float(squashed[0, 1].item())

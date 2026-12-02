@@ -1,0 +1,253 @@
+{
+  "rl_status": {
+    "rl_active": true,
+    "navigation_mode": "RL",
+    "load_status": "Loaded compatible SquashedPPO checkpoint",
+    "checkpoint_path": "D:\\SAFE-SWARM\\Capability_Aware_Self_Adaptive_UAV_Swarm_For_Disaster_Response\\simulation-service\\app\\coordination\\checkpoints\\swarm_rl_ppo.pt"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "per_role_results": [
+    {
+      "role": "Search and exploration",
+      "strategy": "A_RANDOM",
+      "episodes": 3,
+      "area_coverage_pct": 40.23,
+      "victim_detection_pct": 0.0,
+      "path_length": 587.4,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 0.0,
+      "episode_reward": 20.154,
+      "energy_consumption": 11.12,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Search and exploration",
+      "strategy": "B_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 56.33,
+      "victim_detection_pct": 0.0,
+      "path_length": 770.0,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 3.33,
+      "episode_reward": 39.869,
+      "energy_consumption": 12.95,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Search and exploration",
+      "strategy": "C_RL_ONLY",
+      "episodes": 3,
+      "area_coverage_pct": 62.4,
+      "victim_detection_pct": 0.0,
+      "path_length": 681.7,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 0.33,
+      "episode_reward": 38.796,
+      "energy_consumption": 12.07,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Search and exploration",
+      "strategy": "D_HYBRID_RL_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 56.5,
+      "victim_detection_pct": 0.0,
+      "path_length": 689.1,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 3.0,
+      "episode_reward": 38.437,
+      "energy_consumption": 12.14,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Victim detection",
+      "strategy": "A_RANDOM",
+      "episodes": 3,
+      "area_coverage_pct": 40.23,
+      "victim_detection_pct": 61.9,
+      "path_length": 587.4,
+      "steps_to_first_victim": 2.7,
+      "collision_count": 0.0,
+      "episode_reward": 13.486,
+      "energy_consumption": 11.12,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Victim detection",
+      "strategy": "B_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 56.33,
+      "victim_detection_pct": 100.0,
+      "path_length": 770.0,
+      "steps_to_first_victim": 1.0,
+      "collision_count": 3.33,
+      "episode_reward": 18.723,
+      "energy_consumption": 12.95,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Victim detection",
+      "strategy": "C_RL_ONLY",
+      "episodes": 3,
+      "area_coverage_pct": 50.67,
+      "victim_detection_pct": 80.95,
+      "path_length": 510.0,
+      "steps_to_first_victim": 1.0,
+      "collision_count": 2.33,
+      "episode_reward": 15.728,
+      "energy_consumption": 10.35,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Victim detection",
+      "strategy": "D_HYBRID_RL_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 53.87,
+      "victim_detection_pct": 100.0,
+      "path_length": 634.9,
+      "steps_to_first_victim": 1.0,
+      "collision_count": 3.33,
+      "episode_reward": 17.654,
+      "energy_consumption": 11.6,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Mapping and reconnaissance",
+      "strategy": "A_RANDOM",
+      "episodes": 3,
+      "area_coverage_pct": 40.23,
+      "victim_detection_pct": 0.0,
+      "path_length": 587.4,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 0.0,
+      "episode_reward": 23.032,
+      "energy_consumption": 11.12,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Mapping and reconnaissance",
+      "strategy": "B_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 56.33,
+      "victim_detection_pct": 0.0,
+      "path_length": 770.0,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 3.33,
+      "episode_reward": 37.046,
+      "energy_consumption": 12.95,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Mapping and reconnaissance",
+      "strategy": "C_RL_ONLY",
+      "episodes": 3,
+      "area_coverage_pct": 61.93,
+      "victim_detection_pct": 0.0,
+      "path_length": 604.4,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 6.33,
+      "episode_reward": 36.436,
+      "energy_consumption": 11.29,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Mapping and reconnaissance",
+      "strategy": "D_HYBRID_RL_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 54.33,
+      "victim_detection_pct": 0.0,
+      "path_length": 665.7,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 1.0,
+      "episode_reward": 35.335,
+      "energy_consumption": 11.91,
+      "avg_relay_degree": 0.0
+    },
+    {
+      "role": "Communication relay",
+      "strategy": "A_RANDOM",
+      "episodes": 3,
+      "area_coverage_pct": 40.23,
+      "victim_detection_pct": 0.0,
+      "path_length": 587.4,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 0.0,
+      "episode_reward": 4.24,
+      "energy_consumption": 11.12,
+      "avg_relay_degree": 0.84
+    },
+    {
+      "role": "Communication relay",
+      "strategy": "B_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 56.33,
+      "victim_detection_pct": 0.0,
+      "path_length": 770.0,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 3.33,
+      "episode_reward": 6.249,
+      "energy_consumption": 12.95,
+      "avg_relay_degree": 1.23
+    },
+    {
+      "role": "Communication relay",
+      "strategy": "C_RL_ONLY",
+      "episodes": 3,
+      "area_coverage_pct": 50.73,
+      "victim_detection_pct": 0.0,
+      "path_length": 570.4,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 35.0,
+      "episode_reward": 6.981,
+      "energy_consumption": 10.95,
+      "avg_relay_degree": 1.07
+    },
+    {
+      "role": "Communication relay",
+      "strategy": "D_HYBRID_RL_WAYPOINT",
+      "episodes": 3,
+      "area_coverage_pct": 53.17,
+      "victim_detection_pct": 0.0,
+      "path_length": 506.6,
+      "steps_to_first_victim": 35.0,
+      "collision_count": 7.0,
+      "episode_reward": 3.172,
+      "energy_consumption": 10.32,
+      "avg_relay_degree": 0.74
+    }
+  ],
+  "summary_by_strategy": {
+    "A_RANDOM": {
+      "mean_area_coverage_pct": 40.23,
+      "mean_victim_detection_pct": 15.47,
+      "mean_episode_reward": 15.228,
+      "mean_collision_count": 0.0,
+      "mean_path_length": 587.4
+    },
+    "B_WAYPOINT": {
+      "mean_area_coverage_pct": 56.33,
+      "mean_victim_detection_pct": 25.0,
+      "mean_episode_reward": 25.472,
+      "mean_collision_count": 3.33,
+      "mean_path_length": 770.0
+    },
+    "C_RL_ONLY": {
+      "mean_area_coverage_pct": 56.43,
+      "mean_victim_detection_pct": 20.24,
+      "mean_episode_reward": 24.485,
+      "mean_collision_count": 11.0,
+      "mean_path_length": 591.6
+    },
+    "D_HYBRID_RL_WAYPOINT": {
+      "mean_area_coverage_pct": 54.47,
+      "mean_victim_detection_pct": 25.0,
+      "mean_episode_reward": 23.649,
+      "mean_collision_count": 3.58,
+      "mean_path_length": 624.1
+    }
+  }
+}

@@ -62,7 +62,7 @@ class TestEvaluatorLiveMetricsAndRL(unittest.TestCase):
             seed=42,
         )
         # B detects anomalies and aborts without task recovery auctions
-        self.assertEqual(single["taskRecoveryRate"], 0.0)
+        self.assertEqual(single["taskReassignmentRate"], 0.0)
         self.assertGreaterEqual(single["detectionRecall"], 0.0)
 
     def test_swarm_manager_live_run_metrics_tracking(self):

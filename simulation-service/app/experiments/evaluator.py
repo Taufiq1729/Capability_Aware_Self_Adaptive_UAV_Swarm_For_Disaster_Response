@@ -106,15 +106,20 @@ class ResearchExperimentEvaluator:
             "detectionPrecision",
             "detectionRecall",
             "f1Score",
+            "falsePositiveRate",
             "falseAlarmRate",
             "detectionLatencyMs",
             "roleAdaptationTimeSec",
             "victimDetectionRate",
             "areaCoveragePct",
+            "compositePerformanceScore",
             "missionCompletionRate",
+            "taskReassignmentRate",
             "taskRecoveryRate",
             "energyConsumptionJoules",
             "commOverheadMsgs",
+            "modelInferenceTimeMs",
+            "diagnosticPipelineTimeMs",
             "diagnosticInferenceTimeMs",
         ]
 
@@ -236,7 +241,8 @@ class ResearchExperimentEvaluator:
         adapted_fault_drones: set = set()
         detection_latencies_ms: List[float] = []
         role_adaptation_times_sec: List[float] = []
-        inference_times_ms: List[float] = []
+        model_inference_times_ms: List[float] = []
+        pipeline_times_ms: List[float] = []
 
         true_positives = 0
         false_positives = 0
@@ -328,7 +334,11 @@ class ResearchExperimentEvaluator:
 
                 drone.latest_capabilities = cap
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
-                inference_times_ms.append(elapsed_ms)
+                pipeline_times_ms.append(elapsed_ms)
+                if baseline == "D_PROPOSED_CONFIDENCE_AWARE" and anomaly_res["trigger_deep_assessment"]:
+                    model_inference_times_ms.append(float(diag.get("inference_time_ms", elapsed_ms)))
+                else:
+                    model_inference_times_ms.append(elapsed_ms)
 
                 # Ground-truth sample-level fault detection metrics
                 has_fault = did in injected_at_time
@@ -401,28 +411,41 @@ class ResearchExperimentEvaluator:
         victim_det_rate = (victims_found / max(1, len(env.victims))) * 100.0
 
         if tasks_needing_recovery > 0:
-            task_rec_pct = min(100.0, (tasks_recovered / tasks_needing_recovery) * 100.0)
+            task_reassignment_pct = min(100.0, (tasks_recovered / tasks_needing_recovery) * 100.0)
         else:
-            task_rec_pct = 100.0 if not injected_at_time else 0.0
+            task_reassignment_pct = 100.0 if not injected_at_time else 0.0
 
-        mission_comp_pct = (0.50 * victim_det_rate) + (0.30 * cov_pct) + (0.20 * task_rec_pct)
+        # Distinguish task reassignment success from actual mission task completion
+        completed_tasks = sum(
+            1 for tsk in tasks if tsk.get("taskStatus") == "IN_PROGRESS" and tsk.get("assignedDrone") is not None
+        )
+        task_completion_pct = min(100.0, (completed_tasks / max(1, len(tasks))) * 100.0)
+
+        composite_score = (0.50 * victim_det_rate) + (0.30 * cov_pct) + (0.20 * task_reassignment_pct)
         total_energy_joules = sum((100.0 - d.telemetry_gen.battery_level) * 165.0 for d in drones.values())
+        avg_model_ms = sum(model_inference_times_ms) / max(1, len(model_inference_times_ms))
+        avg_pipe_ms = sum(pipeline_times_ms) / max(1, len(pipeline_times_ms))
 
         return {
             "baseline": baseline,
             "detectionPrecision": round(precision, 4),
             "detectionRecall": round(recall, 4),
             "f1Score": round(f1, 4),
+            "falsePositiveRate": round(false_alarm_rate, 4),
             "falseAlarmRate": round(false_alarm_rate, 4),
             "detectionLatencyMs": round(sum(detection_latencies_ms) / max(1, len(detection_latencies_ms)), 2) if detection_latencies_ms else 0.0,
             "roleAdaptationTimeSec": round(sum(role_adaptation_times_sec) / max(1, len(role_adaptation_times_sec)), 2) if role_adaptation_times_sec else 0.0,
             "victimDetectionRate": round(victim_det_rate, 2),
             "areaCoveragePct": round(cov_pct, 2),
-            "missionCompletionRate": round(mission_comp_pct, 2),
-            "taskRecoveryRate": round(task_rec_pct, 2),
+            "compositePerformanceScore": round(composite_score, 2),
+            "missionCompletionRate": round(composite_score, 2),
+            "taskReassignmentRate": round(task_reassignment_pct, 2),
+            "taskRecoveryRate": round(task_completion_pct, 2),
             "energyConsumptionJoules": round(total_energy_joules, 2),
             "commOverheadMsgs": int(total_comm_msgs),
-            "diagnosticInferenceTimeMs": round(sum(inference_times_ms) / max(1, len(inference_times_ms)), 3),
+            "modelInferenceTimeMs": round(avg_model_ms, 3),
+            "diagnosticPipelineTimeMs": round(avg_pipe_ms, 3),
+            "diagnosticInferenceTimeMs": round(avg_pipe_ms, 3),
         }
 
 

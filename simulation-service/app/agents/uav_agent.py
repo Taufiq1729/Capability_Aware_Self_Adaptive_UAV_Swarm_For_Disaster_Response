@@ -120,7 +120,7 @@ class UAVAgent:
         dy = self.target_y - self.y
         dist = math.hypot(dx, dy)
 
-        if self.current_role != "Return to Home / Land" and rl_obs is not None and self.rl_controller.checkpoint_loaded:
+        if self.current_role != "Return to Home / Land" and rl_obs is not None and self.rl_controller.rl_active:
             rl_vx, rl_vy = self.rl_controller.predict_steering(rl_obs)
             w_dx = (dx / dist) if dist > 1e-6 else 0.0
             w_dy = (dy / dist) if dist > 1e-6 else 0.0
@@ -333,6 +333,8 @@ class UAVAgent:
             "diagnostic_confidence": self.latest_diagnosis.get("diagnostic_confidence", 0.98),
             "anomaly_score": self.latest_anomaly.get("anomaly_score", 0.0),
             "assigned_tasks": self.assigned_tasks,
+            "rl_active": bool(self.rl_controller.rl_active and self.current_role != "Return to Home / Land"),
+            "navigation_mode": "FALLBACK_WAYPOINT" if self.current_role == "Return to Home / Land" else self.rl_controller.navigation_mode,
             "feasible_roles": self.feasible_roles,
             "active_faults": list(self.telemetry_gen.injected_faults.keys()),
             "role_history": self.role_history,

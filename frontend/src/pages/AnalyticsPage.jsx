@@ -704,12 +704,12 @@ export const AnalyticsPage = () => {
         </div>
       </div>
 
-      {/* Statistical Validation Summary Card */}
+      {/* Exploratory Multi-Seed Comparison Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
           <span className="font-semibold text-slate-900 flex items-center">
             <ShieldCheck className="w-4 h-4 mr-2 text-blue-600" />
-            Multi-Seed Statistical Validation
+            Exploratory Multi-Seed Comparison (Composite Score)
           </span>
           <span className="text-[11px] text-slate-600 font-semibold bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
             {results?.statistical_tests
@@ -720,7 +720,7 @@ export const AnalyticsPage = () => {
 
         {!results?.statistical_tests ? (
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
-            Click <strong>Run Benchmark</strong> above to execute independent multi-seed simulations for Paradigms A–D and compute real paired statistics.
+            Click <strong>Run Benchmark</strong> above to execute independent multi-seed simulations for Paradigms A–D and compute exploratory paired metrics.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
@@ -730,7 +730,7 @@ export const AnalyticsPage = () => {
                 <div key={compKey} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <strong className="text-blue-700 block">{compKey.replace(/_/g, ' ')}</strong>
                   <p>
-                    Mission Completion Paired t = <span className="font-mono font-semibold">{comp.t_stat ?? '—'}</span>,{' '}
+                    Composite Score Paired t = <span className="font-mono font-semibold">{comp.t_stat ?? '—'}</span>,{' '}
                     p = <span className="font-mono font-semibold">{comp.p_value ?? '—'}</span> (n = {comp.n ?? '—'})
                   </p>
                 </div>

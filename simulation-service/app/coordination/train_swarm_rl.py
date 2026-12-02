@@ -21,14 +21,15 @@ def train_mappo(
     clip_eps: float = 0.2,
     lr: float = 1.5e-3,
     ppo_epochs: int = 4,
-) -> Dict[str, float]:
+    seed: int = 42,
+) -> Dict[str, object]:
     """
     Trains a parameter-shared Multi-Agent PPO policy inside DisasterSwarmParallelEnv
-    across diverse role assignments so each role learns distinct flight behavior.
+    using tanh-squashed Gaussian actions with exact Jacobian log-probability corrections.
     """
     t_start = time.time()
-    torch.manual_seed(42)
-    np.random.seed(42)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
 
     env = DisasterSwarmParallelEnv(num_drones=6, num_floors=3)
     model = SwarmActorCritic(obs_dim=18, hidden_dim=64, action_dim=2)
@@ -37,7 +38,6 @@ def train_mappo(
     episode_rewards: List[float] = []
 
     for ep in range(num_episodes):
-        # Cycle through diverse role mixes so every role gets balanced experience
         if ep % 3 == 0:
             roles = ["Search and exploration"] * 4 + ["Victim detection", "Communication relay"]
         elif ep % 3 == 1:
@@ -45,7 +45,7 @@ def train_mappo(
         else:
             roles = [RL_ROLES[i % 4] for i in range(6)]
 
-        obs_dict, _ = env.reset(seed=100 + ep, options={"roles": roles})
+        obs_dict, _ = env.reset(seed=seed + 100 + ep, options={"roles": roles})
 
         buf_obs: Dict[str, List[np.ndarray]] = {a: [] for a in env.agents}
         buf_act: Dict[str, List[np.ndarray]] = {a: [] for a in env.agents}
@@ -59,8 +59,9 @@ def train_mappo(
             with torch.no_grad():
                 for a in env.agents:
                     o_t = torch.tensor(obs_dict[a], dtype=torch.float32).unsqueeze(0)
+                    # act_t is already tanh-squashed to (-1, 1) and logp_t includes Jacobian
                     act_t, logp_t, _, val_t = model.get_action_and_value(o_t)
-                    act_np = act_t[0].numpy().clip(-1.0, 1.0)
+                    act_np = act_t[0].numpy()
                     actions_env[a] = np.array([act_np[0], act_np[1], 0.0, 1.0], dtype=np.float32)
                     buf_obs[a].append(obs_dict[a])
                     buf_act[a].append(act_np)
@@ -75,9 +76,8 @@ def train_mappo(
             if all(terms.values()):
                 break
 
-        episode_rewards.append(ep_total_r / max(1, len(env.agents)))
+        episode_rewards.append(round(ep_total_r / max(1, len(env.agents)), 4))
 
-        # Compute GAE returns & advantages across all agents
         all_obs, all_act, all_logp, all_ret, all_adv = [], [], [], [], []
         for a in env.agents:
             T = len(buf_rew[a])
@@ -118,14 +118,25 @@ def train_mappo(
 
     elapsed = round(time.time() - t_start, 2)
     DEFAULT_RL_CKPT.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"model_state_dict": model.state_dict()}, DEFAULT_RL_CKPT)
+    torch.save(
+        {
+            "arch": SwarmActorCritic.ARCH_ID,
+            "obs_dim": SwarmActorCritic.OBS_DIM,
+            "action_dim": SwarmActorCritic.ACTION_DIM,
+            "seed": seed,
+            "model_state_dict": model.state_dict(),
+        },
+        DEFAULT_RL_CKPT,
+    )
 
     metrics = {
-        "algorithm": "Parameter-Shared Multi-Agent PPO (MAPPO)",
+        "algorithm": "Parameter-Shared Multi-Agent PPO (SquashedPPO)",
+        "seed": seed,
         "episodes": num_episodes,
         "training_time_sec": elapsed,
         "initial_avg_reward": round(float(np.mean(episode_rewards[:10])), 3),
         "final_avg_reward": round(float(np.mean(episode_rewards[-10:])), 3),
+        "episode_rewards": episode_rewards,
     }
     DEFAULT_RL_METRICS.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return metrics
@@ -133,4 +144,4 @@ def train_mappo(
 
 if __name__ == "__main__":
     res = train_mappo()
-    print(json.dumps(res, indent=2))
+    print(json.dumps({k: v for k, v in res.items() if k != "episode_rewards"}, indent=2))

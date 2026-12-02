@@ -128,12 +128,21 @@ class DisasterSwarmParallelEnv(ParallelEnv):
             return 0.0, 0.0, 0.0
         return dx / d, dy / d, d
 
+    def _get_reachable_peer_positions(self, agent: str, snapshot: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Tuple[float, float]]:
+        """Returns positions only for peers reachable from `agent` in the P2P communication graph."""
+        src = snapshot if snapshot is not None else self.drone_state
+        if agent not in self.mesh.graph:
+            return []
+        neighbors = list(self.mesh.graph.neighbors(agent))
+        return [(src[n]["x"], src[n]["y"]) for n in neighbors if n in src]
+
     def _build_obs(self, agent: str) -> np.ndarray:
         st = self.drone_state[agent]
         x, y, floor = st["x"], st["y"], st["floor"]
         role = st["role"]
 
-        peer_pts = [(o["x"], o["y"]) for oa, o in self.drone_state.items() if oa != agent]
+        # Only observe reachable connected peers (never leak disconnected agents)
+        peer_pts = self._get_reachable_peer_positions(agent)
         fx, fy = self.sim_env.get_next_frontier_target(x, y, peer_pts)
         fdx, fdy, _ = self._unit_vec(x, y, fx, fy)
 
@@ -146,14 +155,14 @@ class DisasterSwarmParallelEnv(ParallelEnv):
 
         smoke = self.sim_env.get_smoke_density_at(x, y)
 
-        # Thermal/smoke hotspot: nearest smoke zone or undetected victim room center
+        # Thermal/smoke hotspot: nearest local smoke zone
         if self.sim_env.smoke_zones:
             sz = min(self.sim_env.smoke_zones, key=lambda z: math.hypot(z["x"] - x, z["y"] - y))
             hdx, hdy, _ = self._unit_vec(x, y, sz["x"], sz["y"])
         else:
             hdx, hdy = fdx, fdy
 
-        # Relay anchor: centroid of peers
+        # Relay anchor: centroid of reachable peers only
         if peer_pts:
             cx = sum(p[0] for p in peer_pts) / len(peer_pts)
             cy = sum(p[1] for p in peer_pts) / len(peer_pts)
@@ -186,35 +195,57 @@ class DisasterSwarmParallelEnv(ParallelEnv):
         self, actions: Dict[str, np.ndarray]
     ) -> Tuple[Dict[str, np.ndarray], Dict[str, float], Dict[str, bool], Dict[str, bool], Dict[str, Dict]]:
         self.step_idx += 1
-        rewards: Dict[str, float] = {}
         speed = 22.0
 
+        # 1. Snapshot previous state so all agent transitions are simultaneous (zero order bias)
+        prev_snapshot = {a: dict(st) for a, st in self.drone_state.items()}
+        prev_obs = {a: self._build_obs(a) for a in self.agents}
+        prev_cov = int(np.sum(self.sim_env.coverage_grid))
+
+        # 2. Compute next positions for all agents from prev_snapshot
+        next_positions: Dict[str, Tuple[float, float]] = {}
         for agent in self.agents:
-            st = self.drone_state[agent]
+            st = prev_snapshot[agent]
             act = np.asarray(actions.get(agent, np.zeros(4, dtype=np.float32)), dtype=np.float32)
             vx = float(np.clip(act[0], -1.0, 1.0)) * speed
             vy = float(np.clip(act[1], -1.0, 1.0)) * speed
+            nx = max(85.0, min(self.width - 85.0, st["x"] + vx))
+            ny = max(85.0, min(self.height - 85.0, st["y"] + vy))
+            next_positions[agent] = (nx, ny)
 
-            prev_x, prev_y = st["x"], st["y"]
-            st["x"] = max(85.0, min(self.width - 85.0, st["x"] + vx))
-            st["y"] = max(85.0, min(self.height - 85.0, st["y"] + vy))
+        # 3. Commit all agent updates simultaneously, then update mesh & coverage
+        for agent, (nx, ny) in next_positions.items():
+            self.drone_state[agent]["x"] = nx
+            self.drone_state[agent]["y"] = ny
 
-            role = st["role"]
-            prev_cov = int(np.sum(self.sim_env.coverage_grid))
+        self._sync_mesh()
+
+        per_agent_new_cells: Dict[str, int] = {}
+        running_cov = prev_cov
+        for agent in self.agents:
+            st = self.drone_state[agent]
             self.sim_env.mark_coverage(st["x"], st["y"], fov_radius=65.0)
-            new_cells = max(0, int(np.sum(self.sim_env.coverage_grid)) - prev_cov)
+            after_cov = int(np.sum(self.sim_env.coverage_grid))
+            per_agent_new_cells[agent] = max(0, after_cov - running_cov)
+            running_cov = after_cov
 
-            # Peer crowding penalty
-            peer_pts = [(o["x"], o["y"]) for oa, o in self.drone_state.items() if oa != agent]
+        # 4. Compute rewards and post-update observations after all state updates are committed
+        rewards: Dict[str, float] = {}
+        for agent in self.agents:
+            prev_st = prev_snapshot[agent]
+            st = self.drone_state[agent]
+            role = st["role"]
+            new_cells = per_agent_new_cells[agent]
+
+            peer_pts = [(self.drone_state[oa]["x"], self.drone_state[oa]["y"]) for oa in self.agents if oa != agent]
             min_peer_d = min((math.hypot(st["x"] - px, st["y"] - py) for px, py in peer_pts), default=300.0)
             crowd_pen = max(0.0, (70.0 - min_peer_d) / 70.0) * 0.35
 
-            # Movement alignment with role-relevant vector
-            move_norm = math.hypot(st["x"] - prev_x, st["y"] - prev_y)
-            mdx = (st["x"] - prev_x) / max(1e-6, move_norm)
-            mdy = (st["y"] - prev_y) / max(1e-6, move_norm)
+            move_norm = math.hypot(st["x"] - prev_st["x"], st["y"] - prev_st["y"])
+            mdx = (st["x"] - prev_st["x"]) / max(1e-6, move_norm)
+            mdy = (st["y"] - prev_st["y"]) / max(1e-6, move_norm)
 
-            obs = self._build_obs(agent)
+            obs = prev_obs[agent]
             fdx, fdy = float(obs[3]), float(obs[4])
             hdx, hdy = float(obs[9]), float(obs[10])
             rdx, rdy = float(obs[11]), float(obs[12])
@@ -231,14 +262,12 @@ class DisasterSwarmParallelEnv(ParallelEnv):
                 align = mdx * hdx + mdy * hdy
                 r = 2.0 * v_found + 0.15 * new_cells + 0.30 * align - crowd_pen
             elif role == "Mapping and reconnaissance":
-                # Encourage sweeping outer room perimeters
                 edge_dist = min(st["x"] - 85.0, self.width - 85.0 - st["x"], st["y"] - 85.0, self.height - 85.0 - st["y"])
                 perimeter_bonus = 0.20 if edge_dist < 110.0 else 0.0
                 align = mdx * fdx + mdy * fdy
                 r = 0.22 * new_cells + perimeter_bonus + 0.25 * align - crowd_pen
             elif role == "Communication relay":
                 align = mdx * rdx + mdy * rdy
-                self._sync_mesh()
                 deg = self.mesh.graph.degree(agent) if agent in self.mesh.graph else 0
                 r = 0.15 * deg + 0.30 * align
             else:
@@ -247,7 +276,6 @@ class DisasterSwarmParallelEnv(ParallelEnv):
 
             rewards[agent] = float(round(r, 4))
 
-        self._sync_mesh()
         observations = {agent: self._build_obs(agent) for agent in self.agents}
         done = self.step_idx >= self.max_steps
         terminations = {agent: done for agent in self.agents}
