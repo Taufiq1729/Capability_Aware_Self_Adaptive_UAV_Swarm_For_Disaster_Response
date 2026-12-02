@@ -1,0 +1,20 @@
+{
+  "git_head": "86eeff5ed941f209c7ebbc2adc4334895993e321",
+  "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_files_count": 1,
+  "untracked_file_hashes": {},
+  "v2_ckpt_sha256": "78b6519fb788ef41c039e920842c2c69088c57e3df5cd853ebc08467e0a057d3",
+  "v3_ckpt_sha256": "65cba00fa6bc7d65c29de187a6d84fd8a0a468af8288d4ffd5fc936e9068fc9e",
+  "v4_ckpt_sha256": "4f810ddfc1642f962808e2a72d799c0978204b6ebc7a6fd7677e243123c5e8de",
+  "env": {
+    "python": "3.13.5",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"
+  },
+  "locked_v4_files": [
+    "swarm_health_tcn.pt",
+    "tcn_eval_report.json",
+    "v4_experiment_manifest.json",
+    "v4_full_evaluation_report.json"
+  ]
+}

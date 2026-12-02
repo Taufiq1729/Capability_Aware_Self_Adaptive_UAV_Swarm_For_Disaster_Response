@@ -513,6 +513,56 @@ export const EdgeAILabPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Row 3: V5 Validation Provenance & Execution Domain Separation */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <span className="text-sm font-semibold text-slate-900">
+            Edge AI Validation Domain &amp; Hardware Readiness Status
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
+              SIMULATION ACTIVE
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold">
+              PX4 SITL: SCHEMA-VALIDATED DRY-RUN
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 font-semibold">
+              PHYSICAL FLIGHT: NOT PERFORMED
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <span className="text-slate-500 block">Live Drone Role &amp; Mode</span>
+            <strong className="text-slate-900 block mt-0.5">{selectedDroneState?.current_role || 'Search and exploration'}</strong>
+            <span className="text-slate-600 font-mono">{selectedDroneState?.autonomy_mode || 'CONNECTED_AUTONOMY'}</span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <span className="text-slate-500 block">Diagnostic Uncertainty</span>
+            <strong className="text-slate-900 block mt-0.5 font-mono">
+              σ_MC = {selectedDroneState?.diagnosis?.uncertainty_std ?? 0}
+            </strong>
+            <span className="text-slate-600 font-mono">
+              H = {selectedDroneState?.diagnosis?.predictive_entropy ?? 0}
+            </span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <span className="text-slate-500 block">Env Coexistence (Multi-Label)</span>
+            <strong className="text-slate-900 block mt-0.5 font-mono">
+              Smoke={selectedDroneState?.diagnosis?.env_multilabel?.smoke_present ?? 0} | HW={selectedDroneState?.diagnosis?.env_multilabel?.optical_hw_fault ?? 0}
+            </strong>
+            <span className="text-slate-600">Independent smoke/optical heads</span>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <span className="text-slate-500 block">Telemetry Freshness</span>
+            <strong className="text-emerald-700 block mt-0.5">
+              {selectedDroneState ? 'Live Sim Tick Active' : 'Awaiting Telemetry'}
+            </strong>
+            <span className="text-slate-600 font-mono">Deadline: 100 ms (10 Hz)</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

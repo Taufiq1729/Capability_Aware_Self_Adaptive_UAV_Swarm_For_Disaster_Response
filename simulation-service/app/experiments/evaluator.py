@@ -317,19 +317,30 @@ class ResearchExperimentEvaluator:
                     "c_Mobility": 1.0, "c_Localization": 1.0, "c_Energy": telemetry["battery"]["remaining_pct"] / 100.0, "c_Compute": 1.0,
                 }
 
-                if baseline == "A_FIXED_ROLES":
-                    pass
-                elif baseline == "B_ANOMALY_ONLY":
+                if baseline in ("A_FIXED_ROLES", "A_FIXED_ROLES_SAFE"):
+                    if baseline == "A_FIXED_ROLES_SAFE":
+                        diag = {"diagnostic_confidence": 0.70, "overall_severity": "MODERATE", "primary_fault": {"category": "SAFETY_SUPERVISOR"}}
+                        cap = drone.capability_estimator.estimate(telemetry, diag)["capability_vector"]
+                        if (telemetry["battery"]["remaining_pct"] < 18.0 or cap.get("c_Energy", 1.0) < 0.18 or cap.get("c_Mobility", 1.0) < 0.22) and drone.current_role != "Return to Home / Land":
+                            drone.current_role = "Return to Home / Land"
+                            role_adapted = True
+                elif baseline in ("B_ANOMALY_ONLY", "B_ANOMALY_ONLY_SAFE"):
                     diag = {"diagnostic_confidence": 0.70, "overall_severity": "MODERATE", "primary_fault": {"category": "ANOMALY"}}
                     cap = drone.capability_estimator.estimate(telemetry, diag)["capability_vector"]
-                    if anomaly_res["is_anomalous"] and drone.current_role != "Return to Home / Land":
-                        # Conservative safety reflex: halt mission and RTL without role repurposing or task auction
+                    phys_rtl = (telemetry["battery"]["remaining_pct"] < 18.0 or cap.get("c_Energy", 1.0) < 0.18 or cap.get("c_Mobility", 1.0) < 0.22)
+                    if (anomaly_res["is_anomalous"] or (baseline == "B_ANOMALY_ONLY_SAFE" and phys_rtl)) and drone.current_role != "Return to Home / Land":
                         drone.current_role = "Return to Home / Land"
                         role_adapted = True
-                elif baseline == "C_BASIC_ADAPTATION":
+                elif baseline in ("C_BASIC_ADAPTATION", "C_BASIC_ADAPTATION_SAFE"):
                     diag = {"diagnostic_confidence": 0.75, "overall_severity": "MODERATE", "primary_fault": {"category": "RULE_FAULT"}}
                     cap = drone.capability_estimator.estimate(telemetry, diag)["capability_vector"]
-                    if anomaly_res["is_anomalous"]:
+                    if baseline == "C_BASIC_ADAPTATION_SAFE" and (
+                        telemetry["battery"]["remaining_pct"] < 18.0 or cap.get("c_Energy", 1.0) < 0.18 or cap.get("c_Mobility", 1.0) < 0.22
+                    ):
+                        if drone.current_role != "Return to Home / Land":
+                            drone.current_role = "Return to Home / Land"
+                            role_adapted = True
+                    elif anomaly_res["is_anomalous"]:
                         # Basic rule-only immediate switch without RolePolicyNet or confidence gating
                         new_role = "Victim detection" if cap.get("c_Thermal", 0.0) >= 0.55 else "Communication relay"
                         if new_role != drone.current_role:
@@ -388,7 +399,7 @@ class ResearchExperimentEvaluator:
 
                 # Ground-truth sample-level fault detection metrics
                 has_fault = did in injected_at_time
-                detected = anomaly_res["is_anomalous"] if baseline != "A_FIXED_ROLES" else False
+                detected = anomaly_res["is_anomalous"] if baseline not in ("A_FIXED_ROLES", "A_FIXED_ROLES_SAFE") else False
                 if detected and has_fault:
                     true_positives += 1
                     if did not in detected_fault_drones:
@@ -404,7 +415,7 @@ class ResearchExperimentEvaluator:
                     role_adaptation_times_sec.append(round(t - injected_at_time[did], 2))
 
                 # Mark tasks for handover when role adapts
-                if role_adapted and baseline in ("C_BASIC_ADAPTATION", "D_PROPOSED_CONFIDENCE_AWARE"):
+                if role_adapted and baseline in ("C_BASIC_ADAPTATION", "C_BASIC_ADAPTATION_SAFE", "D_PROPOSED_CONFIDENCE_AWARE"):
                     for tsk in tasks:
                         if tsk.get("assignedDrone") == did and tsk.get("taskStatus") == "IN_PROGRESS":
                             tsk["taskStatus"] = "BIDDING"
@@ -424,7 +435,7 @@ class ResearchExperimentEvaluator:
                                     v["detected"] = True
 
             # Process open & pending BIDDING tasks (with retry across steps on partition recovery)
-            if baseline in ("C_BASIC_ADAPTATION", "D_PROPOSED_CONFIDENCE_AWARE"):
+            if baseline in ("C_BASIC_ADAPTATION", "C_BASIC_ADAPTATION_SAFE", "D_PROPOSED_CONFIDENCE_AWARE"):
                 for tsk in tasks:
                     if tsk.get("taskStatus") == "BIDDING":
                         owner_prev = tsk.get("previousDrone") or "UAV-1"

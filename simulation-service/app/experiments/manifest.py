@@ -35,8 +35,9 @@ def _git_commit() -> str:
 
 def _git_changeset() -> Dict[str, Any]:
     try:
-        status = subprocess.check_output(["git", "status", "--short"], stderr=subprocess.DEVNULL, text=True).strip()
-        diff_bytes = subprocess.check_output(["git", "diff"], stderr=subprocess.DEVNULL)
+        top = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], stderr=subprocess.DEVNULL, text=True).strip()
+        status = subprocess.check_output(["git", "-C", top, "status", "--short"], stderr=subprocess.DEVNULL, text=True).strip()
+        diff_bytes = subprocess.check_output(["git", "-C", top, "diff"], stderr=subprocess.DEVNULL)
         return {
             "uncommitted_changes_present": bool(status),
             "git_diff_sha256": hashlib.sha256(diff_bytes).hexdigest(),
