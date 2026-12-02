@@ -142,7 +142,7 @@ Drone_SEC/
 |---|---|
 | **Frontend UI** | React 18, Vite 6, Three.js, Tailwind CSS (Clean Light Theme), Recharts, Framer Motion, Lucide React, Socket.IO Client, Axios |
 | **Backend Gateway** | Node.js, Express, Socket.IO, MongoDB & Mongoose (with automatic in-memory fallback), Helmet, CORS, Zod, `express-rate-limit` |
-| **Simulation & Edge AI** | Python 3, FastAPI, Uvicorn, PyTorch (`SwarmHealthNet-v2`), NetworkX, PettingZoo, NumPy, Pandas, Scikit-learn, Pydantic |
+| **Simulation & Edge AI** | Python 3, FastAPI, Uvicorn, PyTorch (`SwarmHealthTCN-v1`, `RolePolicyNet`, `SquashedPPO`), NetworkX, PettingZoo, Gymnasium, SciPy, NumPy, Pandas, Scikit-learn, Pydantic |
 
 ---
 
@@ -216,7 +216,7 @@ python -m app.coordination.train_swarm_rl    # saves app/coordination/checkpoint
 cd frontend
 npm run build
 ```
-Verified output: `2304 modules transformed`, production bundle built in `10.37s` with 0 errors.
+Verified output: `2304 modules transformed`, production bundle built in `1m 45s` with 0 errors.
 
 ---
 
